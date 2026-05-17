@@ -1,49 +1,51 @@
 /**
- * Simon Ives | Strategic Briefing Backend
+ * Simon Ives | Strategic Briefing Backend V2 (Hardened)
  *
- * This script acts as a bespoke, serverless API for the Simons-Website-Project.
- * It receives JSON data via POST, appends it to a Google Sheet, and returns
- * a clean JSON response to the static frontend.
- *
- * Architecture: Google Apps Script (Headless API)
+ * This version uses standard parameter extraction for maximum compatibility
+ * with static HTML form submissions.
  */
 
 function doPost(e) {
+  // 1. Locate the target spreadsheet
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  
+  // 2. Implement a lock to prevent concurrent write failures
   const lock = LockService.getScriptLock();
   
   try {
     lock.waitLock(10000); // 10 second timeout
     
-    // Parse the incoming JSON payload
-    const data = JSON.parse(e.postData.contents);
+    // 3. Extract parameters from the form-encoded payload
+    const params = e.parameter;
     
-    // Append the data to the spreadsheet
-    // Columns: Timestamp, Name, Email, Headcount, Technology, Challenge
+    // 4. Append row: Timestamp, Name, Email, Scale, Tech, Challenge
     sheet.appendRow([
       new Date(),
-      data.name,
-      data.email,
-      data.headcount,
-      data.technology,
-      data.request
+      params.name || "Missing Name",
+      params.email || "Missing Email",
+      params.headcount || "Missing Scale",
+      params.technology || "Missing Tech",
+      params.request || "Missing Parameters"
     ]);
     
+    // 5. Return success signal
     return ContentService
-      .createTextOutput(JSON.stringify({ "result": "success", "message": "Parameters received." }))
-      .setMimeType(ContentService.MimeType.JSON);
+      .createTextOutput("SUCCESS")
+      .setMimeType(ContentService.MimeType.TEXT);
       
   } catch (err) {
     return ContentService
-      .createTextOutput(JSON.stringify({ "result": "error", "error": err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
+      .createTextOutput("ERROR: " + err.toString())
+      .setMimeType(ContentService.MimeType.TEXT);
       
   } finally {
     lock.releaseLock();
   }
 }
 
-// Enable CORS for the fetch request
+/**
+ * Health check endpoint
+ */
 function doGet(e) {
   return ContentService
     .createTextOutput("System Active.")
