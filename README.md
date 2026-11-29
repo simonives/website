@@ -34,7 +34,7 @@ The site is intentionally static: no CMS, no server-side processing, no dependen
 |---|---|---|
 | `index.html` | Home | Hero, positioning, primary CTAs |
 | `doctrine.html` | Approach | The three foundational practices |
-| `portfolio.html` | Track Record | Career case studies and credentials |
+| `track-record.html` | Track Record | First-person biographical arc and career governance record (`portfolio.html` redirects here) |
 | `now.html` | Now | Current focus and activity |
 | `governance.html` | Privacy Policy | Data governance and privacy statement |
 | `404.html` | Not Found | Custom 404 page |
@@ -118,7 +118,7 @@ Notes:
 
 - Edit the corresponding `.html` file to update any page's content
 - Australian English is non-negotiable throughout
-- Page titles follow the format: `[Page name] — Simon Ives`
+- Page titles follow the format: `[Page name] | Simon Ives`
 - The `lang` attribute should remain `en-AU`
 - Do not commit sensitive credentials, environment files, test payloads, or form artefacts
 - Run changes through `dev` before merging to `main`
