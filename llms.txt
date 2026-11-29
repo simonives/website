@@ -48,10 +48,17 @@ The canonical record `simonives.md` is additionally referenced from every page t
 
 ---
 
+## Essays
+
+- [Where Accountability Sits: Why the People Function Must Frame Work-System Enterprise AI (PDF)](https://simonives.com/essays/where-accountability-sits.pdf): Long-form monograph (November 2026, CC BY-NC-ND 4.0) arguing through philosophy of technology, accountability theory, multi-jurisdictional law, and comparative institutional analysis that formal framing accountability for work-system AI belongs in the enterprise people function inside a binding Six-Domain and Three-Lines partnership.
+- [Where Accountability Sits (Markdown)](https://simonives.com/essays/where-accountability-sits.md): Plain-text Markdown edition of the monograph for direct reading and AI ingestion.
+
+---
+
 ## GitHub
 
 - [github.com/simonives](https://github.com/simonives) — Public projects and contributions. Includes MCP server work and tooling built in support of HR technology and AI governance practice.
 
 ---
 
-# Last updated: 2026-10-04
+# Last updated: 2026-11-29
