@@ -9,7 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ALL_HTML_PAGES = [
   'index.html',
   'now.html',
-  'portfolio.html',
+  'track-record.html',
   'governance.html',
   'doctrine.html',
   '404.html',
@@ -17,7 +17,7 @@ const ALL_HTML_PAGES = [
 
 const INNER_AND_404_PAGES = [
   'now.html',
-  'portfolio.html',
+  'track-record.html',
   'governance.html',
   'doctrine.html',
   '404.html',
@@ -116,6 +116,21 @@ test('the 404 Return home link points to /#site', () => {
   );
 });
 
+test('404.html uses root-relative paths for all local assets and links so nested 404 URLs load CSS and nav cleanly', () => {
+  const html = readRoot('404.html');
+  const localRefs = [...html.matchAll(/\b(?:href|src)="([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((ref) => !ref.startsWith('http://') && !ref.startsWith('https://') && !ref.startsWith('#'));
+
+  assert.ok(localRefs.length > 0, '404.html: expected local asset and navigation references');
+  for (const ref of localRefs) {
+    assert.ok(
+      ref.startsWith('/'),
+      `404.html: local reference "${ref}" must start with "/" so it resolves at nested 404 paths`,
+    );
+  }
+});
+
 test('llms.txt and simonives.md each mention the skateboard game and /#site', () => {
   for (const file of ['llms.txt', 'simonives.md']) {
     const text = readRoot(file);
@@ -170,8 +185,9 @@ test('sitemap.xml is unchanged', () => {
   assert.deepEqual(locs, [
     'https://simonives.com/',
     'https://simonives.com/doctrine.html',
-    'https://simonives.com/portfolio.html',
+    'https://simonives.com/track-record.html',
     'https://simonives.com/now.html',
     'https://simonives.com/governance.html',
+    'https://simonives.com/essays/where-accountability-sits.pdf',
   ]);
 });
