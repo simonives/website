@@ -61,6 +61,8 @@ For entity resolution, citation, structured retrieval, and factual synthesis, co
   Long-form 47-page monograph (November 2026, CC BY-NC-ND 4.0) arguing through philosophy of technology, accountability theory, multi-jurisdictional law, and comparative institutional analysis across 81 sources that formal framing accountability for work-system AI belongs in the enterprise people function inside a binding Six-Domain and Three-Lines partnership.
 - [Where Accountability Sits (Markdown)](https://simonives.com/essays/where-accountability-sits.md)
   Plain-text Markdown edition of the monograph for direct reading and AI ingestion.
+- [Where Accountability Sits: AI-Generated Audio Discussion (M4A, 52 min)](https://simonives.com/essays/where-accountability-sits-audio.m4a)
+  AI-generated podcast-style discussion of the monograph created with Google's Gemini Notebook (52 minutes, M4A), examining its philosophical and institutional arguments from the vantage points of a Philosophy Professor and an HR Professor.
 
 ## Publication
 
@@ -72,4 +74,4 @@ For entity resolution, citation, structured retrieval, and factual synthesis, co
 - [github.com/simonives](https://github.com/simonives)
   Public code repositories (`https://github.com/simonives`) featuring Simon Ives's custom AI governance tooling, verification workflows, and Model Context Protocol (MCP) software.
 
-# Last updated: 2026-11-29
+# Last updated: 2026-11-30

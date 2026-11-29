@@ -641,6 +641,67 @@ a:hover { opacity: .78; }
   padding: var(--space-8);
 }
 
+/* Inline audio disclosure inside the featured monograph card */
+.monograph-audio {
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+.monograph-audio > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  margin-left: calc(var(--space-3) * -1);
+  border-radius: var(--md-shape-small);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--md-sys-color-primary);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color var(--md-motion-short) var(--md-motion-standard);
+}
+.monograph-audio > summary::-webkit-details-marker {
+  display: none;
+}
+.monograph-audio > summary::before {
+  content: '▸';
+  display: inline-block;
+  font-size: 1.2em;
+  line-height: 1;
+  transition: transform var(--md-motion-short) var(--md-motion-standard);
+}
+.monograph-audio[open] > summary::before {
+  transform: rotate(90deg);
+}
+.monograph-audio > summary:hover {
+  background: rgba(var(--md-state-rgb), var(--md-state-hover));
+}
+.monograph-audio > summary:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+.monograph-audio__panel {
+  margin-top: var(--space-4);
+  padding: var(--space-6);
+  background: var(--md-sys-color-surface-container);
+  border-radius: var(--md-shape-medium);
+}
+.monograph-audio__panel audio {
+  display: block;
+  width: 100%;
+  margin-bottom: var(--space-5);
+}
+.monograph-audio__note {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--md-sys-color-on-surface-variant);
+  margin: 0 0 var(--space-4);
+}
+
 /* Practice card with a ghosted display ordinal. Approach */
 .practice-card {
   position: relative;
