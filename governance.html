@@ -11,16 +11,16 @@
         }
     })();
     </script>
-    <meta name="description" content="Information governance for simonives.com. This site sets no cookies and uses Cloudflare Analytics: server-side, no personal data collected.">
-    <meta property="og:title" content="Information Governance — Simon Ives">
-    <meta property="og:description" content="Information governance for simonives.com. This site sets no cookies and uses Cloudflare Analytics: server-side, no personal data collected.">
+    <meta name="description" content="How simonives.com handles data: aggregated edge analytics via Cloudflare, zero cookies or personal data collection, and Australian privacy compliance.">
+    <meta property="og:title" content="Information Governance | Simon Ives">
+    <meta property="og:description" content="How simonives.com handles data: aggregated edge analytics via Cloudflare, zero cookies or personal data collection, and Australian privacy compliance.">
     <meta property="og:url" content="https://simonives.com/governance.html">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://simonives.com/og-image.png">
     <meta property="og:site_name" content="Simon Ives">
     <link rel="canonical" href="https://simonives.com/governance.html">
     <link rel="llms" href="/llms.txt" type="text/plain" />
-    <title>Information Governance — Simon Ives</title>
+    <title>Information Governance | Simon Ives</title>
     <link rel="icon" type="image/svg+xml" href="favicon/phi-mark.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16.png">
@@ -38,15 +38,12 @@
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Simon Ives",
-      "jobTitle": "Principal, HR Technology Strategy — BHP",
-      "description": "Simon Ives, FCPHR, MBA — practitioner and writer. Holds strategic accountability for HR Technology Strategy, HR Capital Investments, and HR AI Governance at BHP. Publishes Phronesis on Substack.",
+      "jobTitle": "Manager Digital Integrity, BHP",
+      "description": "Simon Ives (FCPHR, MBA), practitioner and writer. Manager Digital Integrity at BHP, governing HR technology investment and HR AI governance, executive advisor to SAP and ServiceNow, and author of Phronesis on Substack.",
       "url": "https://simonives.com",
       "sameAs": ["https://www.linkedin.com/in/simonives", "https://enterprisephronesis.substack.com", "https://github.com/simonives"],
-      "knowsAbout": ["HR Technology Strategy", "AI Governance", "HR Capital Investments", "Enterprise Transformation", "Workforce Strategy", "Organisational Design"],
-      "worksFor": {
-        "@type": "Organization",
-        "name": "BHP"
-      }
+      "knowsAbout": ["AI Governance", "HR Technology Strategy", "Digital Integrity", "HR Capital Governance", "Enterprise Transformation", "Workforce Strategy", "Organisational Design"],
+      "worksFor": {"@type": "Organization", "name": "BHP"}
     }
     </script>
 </head>
@@ -70,7 +67,7 @@
                 <ul class="nav-links">
                     <li><a href="/#site">Home</a></li>
                     <li><a href="doctrine.html">Approach</a></li>
-                    <li><a href="portfolio.html">Track Record</a></li>
+                    <li><a href="track-record.html">Track Record</a></li>
                     <li><a href="now.html">Now</a></li>
                     <li><a href="https://enterprisephronesis.substack.com" target="_blank" rel="noopener noreferrer" class="phronesis-link">Phronesis ↗</a></li>
                 </ul>
@@ -99,8 +96,9 @@
                 <span class="eyebrow">Information Governance</span>
                 <h1>How this site handles data.</h1>
                 <p class="lead">
-                    This site does not collect personal information. It is a static publication.
-                    Analytics are provided by Cloudflare, described below.
+                    This site collects zero personal data, sets zero cookies, and runs zero client-side
+                    tracking scripts. Static infrastructure serves every page directly and records
+                    aggregated traffic metrics at the network edge.
                 </p>
             </div>
         </section>
@@ -110,16 +108,15 @@
                 <div class="governance-section">
                     <h2>ANALYTICS</h2>
                     <p>
-                        This site uses Cloudflare Analytics to understand how visitors engage with the content.
-                        That choice was deliberate. Cloudflare Analytics operates server-side at the network
-                        edge. It runs no JavaScript in your browser, sets no cookies, performs no fingerprinting,
-                        and collects no personal data. Traffic data is aggregated only and cannot identify
-                        individuals.
+                        Traffic measurement relies exclusively on server-side Cloudflare Analytics operating
+                        at the network edge to record aggregated traffic counts. This edge-level approach
+                        executes zero browser JavaScript, sets zero cookies, performs zero device
+                        fingerprinting, and captures zero personal data.
                     </p>
                     <p>
-                        The result is that there is no cookie banner, no consent prompt, and no tracking of any
-                        kind on your device. The analytics exist to tell the site owner roughly how many visitors
-                        a page receives — nothing more.
+                        Visitors encounter no cookie banner and no consent prompt because the site performs
+                        no device tracking across pages or sessions. Analytics reporting covers aggregated
+                        page visit counts alone.
                     </p>
                 </div>
 
@@ -128,9 +125,9 @@
                 <div class="governance-section">
                     <h2>COOKIES</h2>
                     <p>
-                        This site sets no cookies. The only browser storage this site uses is
-                        <code>localStorage</code> to remember your colour theme preference (light or dark).
-                        That preference is local to your device and is never transmitted anywhere.
+                        This site sets zero cookies. The interface uses device-local
+                        <code>localStorage</code> solely to remember a visitor's light or dark colour theme
+                        preference, and the browser never transmits that value over the network.
                     </p>
                 </div>
 
@@ -139,11 +136,10 @@
                 <div class="governance-section">
                     <h2>INFRASTRUCTURE</h2>
                     <p>
-                        This site is served via GitHub Pages and proxied through the Cloudflare content delivery
-                        network. As part of normal network operations, Cloudflare processes IP addresses and
-                        standard request metadata. This is an infrastructure function, not site-level analytics
-                        or tracking, and is governed by
-                        <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.
+                        GitHub Pages hosts the static origin files for this site, and the Cloudflare CDN
+                        proxies incoming traffic.
+                        <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>
+                        governs standard network-layer IP address and request metadata handling at the edge.
                     </p>
                 </div>
 
@@ -152,10 +148,10 @@
                 <div class="governance-section">
                     <h2>JURISDICTION &amp; COMPLIANCE</h2>
                     <p>
-                        This site is operated from Australia under the Privacy Act 1988. Because this site
-                        collects no personal data through its own mechanisms and sets no cookies, the consent
-                        and data-subject-rights requirements of the GDPR and CCPA do not apply in practice.
-                        There is nothing to consent to and no personal record to access, correct, or delete.
+                        This site operates from Australia under the Commonwealth Privacy Act 1988. Because the
+                        site collects zero personal data and sets zero cookies, European Union GDPR and
+                        California CCPA consent workflows and data-subject-rights mechanisms do not apply in
+                        practice.
                     </p>
                 </div>
 
@@ -164,7 +160,7 @@
                 <div class="governance-section">
                     <h2>CONTACT</h2>
                     <p>
-                        Questions about this policy can be directed via
+                        Visitors can direct questions regarding this information governance statement via
                         <a href="https://www.linkedin.com/in/simonives" target="_blank" rel="noopener noreferrer">LinkedIn</a>.
                     </p>
                 </div>
@@ -179,19 +175,19 @@
           <a href="https://enterprisephronesis.substack.com" target="_blank" rel="noopener noreferrer" class="engage-block">
             <span class="engage-tag">Read</span>
             <span class="engage-title">Phronesis</span>
-            <p class="engage-body">Practical wisdom for enterprise transformation, published fortnightly on Substack.</p>
+            <p class="engage-body">Long-form essays on workforce strategy, AI governance, and judgement inside enterprise decisions.</p>
             <span class="engage-link">Read on Substack ↗</span>
           </a>
           <a href="https://www.linkedin.com/in/simonives" target="_blank" rel="noopener noreferrer" class="engage-block">
             <span class="engage-tag">Connect</span>
             <span class="engage-title">LinkedIn</span>
-            <p class="engage-body">Where the arguments in Phronesis get tested in the open.</p>
+            <p class="engage-body">Governance commentary, arguments from Phronesis, and dialogue with enterprise practitioners.</p>
             <span class="engage-link">Connect on LinkedIn ↗</span>
           </a>
-          <a href="portfolio.html" class="engage-block">
+          <a href="track-record.html" class="engage-block">
             <span class="engage-tag">See</span>
             <span class="engage-title">The track record</span>
-            <p class="engage-body">How the work was governed, in practice.</p>
+            <p class="engage-body">How a bush school, philosophy, and enterprise leadership converged in this work.</p>
             <span class="engage-link">Read the track record →</span>
           </a>
         </div>
