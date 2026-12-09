@@ -23,9 +23,24 @@ class TestSiteIntegration(unittest.TestCase):
             self.assertNotIn("/resume", content, f"Found /resume link in GUI page {page}")
             self.assertIsNone(resume_href_re.search(content), f"Found relative resume href in GUI page {page}")
 
-    def test_sitemap_omits_resume(self):
-        sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-        self.assertNotIn("/resume", sitemap, "sitemap.xml must omit /resume URLs")
+    def test_sitemap_ai_first_and_complete(self):
+        import xml.etree.ElementTree as ET
+
+        sitemap_text = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", sitemap_text)
+        self.assertNotIn("www.simonives.com", sitemap_text)
+        root = ET.fromstring(sitemap_text)
+        ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        locs = [el.text.strip() for el in root.findall("sm:url/sm:loc", ns)]
+        self.assertEqual(len(locs), 19)
+        self.assertEqual(locs[0], "https://simonives.com/llms.txt")
+        self.assertEqual(locs[1], "https://simonives.com/simonives.md")
+        self.assertNotIn("https://simonives.com/404.html", locs)
+        self.assertNotIn("https://simonives.com/portfolio.html", locs)
+        for url in locs:
+            rel = url.removeprefix("https://simonives.com/")
+            target = ROOT / ("index.html" if rel == "" else (f"{rel}index.html" if rel.endswith("/") else rel))
+            self.assertTrue(target.is_file(), f"Sitemap URL missing on disk: {url} -> {target}")
 
     def test_robots_remains_open(self):
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8")

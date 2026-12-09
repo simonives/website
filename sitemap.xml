@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
+  <!-- Tier 1: AI & Machine-Readable Entry Points -->
+  <url>
+    <loc>https://simonives.com/llms.txt</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <url>
+    <loc>https://simonives.com/simonives.md</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- Tier 2: Core Editorial Pages -->
   <url>
     <loc>https://simonives.com/</loc>
     <lastmod>2026-11-30</lastmod>
@@ -36,11 +52,91 @@
     <priority>0.5</priority>
   </url>
 
+  <!-- Tier 3: Executive Resume and Global Skills Matrix -->
+  <url>
+    <loc>https://simonives.com/resume/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://simonives.com/resume/skills-matrix.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://simonives.com/resume/simon-ives-resume.md</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://simonives.com/resume/simon-ives-skills-matrix.md</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://simonives.com/resume/simon-ives-resume.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://simonives.com/resume/simon-ives-skills-matrix.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://simonives.com/resume/simon-ives-resume-and-skills.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Tier 4: Open-Source NoSQL Capability Databases -->
+  <url>
+    <loc>https://simonives.com/resume/simon-ives-skills-matrix.jsonld</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://simonives.com/resume/simon-ives-skills-matrix.ndjson</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Tier 5: Long-Form Publications and Audio -->
   <url>
     <loc>https://simonives.com/essays/where-accountability-sits.pdf</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://simonives.com/essays/where-accountability-sits.md</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://simonives.com/essays/where-accountability-sits-audio.m4a</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 
 </urlset>

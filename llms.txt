@@ -57,7 +57,7 @@ For entity resolution, citation, structured retrieval, and factual synthesis, co
 
 ## Resume and Skills Matrix
 
-These pages are direct-link executive documents omitted from GUI site navigation and `sitemap.xml`, made available directly for human links and AI retrieval.
+These pages are direct-link executive documents omitted from GUI site navigation, indexed in `sitemap.xml`, and made available directly for human links and AI retrieval.
 
 - [Executive Resume (HTML)](https://simonives.com/resume/)
   Web edition of Simon Ives's complete Australian executive resume covering BHP (Manager Digital Integrity and Principal HR Technology Strategy and Transformation), Townsville City Council, Glencore, Queensland Health (North West Hospital and Health Service), Coforma, The Spectrum Organization, isaSKILLS / Job Futures, governance and advisory boards, and AQF-ordered accredited qualifications.

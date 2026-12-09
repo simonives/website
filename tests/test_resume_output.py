@@ -20,7 +20,7 @@ class StructuralParser(HTMLParser):
         self.tables = []
         self._table = None
         self.external_links = []
-        self.has_noindex = False
+        self.has_index_follow = False
         self.has_skip_link = False
         self.canonical = None
         self.scroll_regions = 0
@@ -33,8 +33,8 @@ class StructuralParser(HTMLParser):
             self.headings.append(int(tag[1]))
         if tag in ("header", "nav", "main", "footer"):
             self.landmarks.add(tag)
-        if tag == "meta" and d.get("name") == "robots" and "noindex" in d.get("content", ""):
-            self.has_noindex = True
+        if tag == "meta" and d.get("name") == "robots" and d.get("content", "") == "index, follow":
+            self.has_index_follow = True
         if tag == "link" and d.get("rel") == "canonical":
             self.canonical = d.get("href")
         if tag == "div" and d.get("role") == "region" and d.get("tabindex") == "0":
@@ -109,7 +109,7 @@ class TestResumeOutput(unittest.TestCase):
                 self.assertLessEqual(curr - prev, 1, f"Skipped heading level in {fname}: h{prev} -> h{curr}")
             self.assertEqual(p.landmarks, {"header", "nav", "main", "footer"})
             self.assertTrue(p.has_skip_link)
-            self.assertTrue(p.has_noindex)
+            self.assertTrue(p.has_index_follow)
             self.assertEqual(p.canonical, canon)
             self.assertGreater(len(p.external_links), 5, f"Expected external links in {fname}")
             for link in p.external_links:

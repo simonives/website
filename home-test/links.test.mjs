@@ -179,15 +179,28 @@ test('no em dash appears in the lines you added', () => {
   );
 });
 
-test('sitemap.xml is unchanged', () => {
+test('sitemap.xml is AI-first and exhaustive', () => {
   const xml = readRoot('sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.deepEqual(locs, [
+    'https://simonives.com/llms.txt',
+    'https://simonives.com/simonives.md',
     'https://simonives.com/',
     'https://simonives.com/doctrine.html',
     'https://simonives.com/track-record.html',
     'https://simonives.com/now.html',
     'https://simonives.com/governance.html',
+    'https://simonives.com/resume/',
+    'https://simonives.com/resume/skills-matrix.html',
+    'https://simonives.com/resume/simon-ives-resume.md',
+    'https://simonives.com/resume/simon-ives-skills-matrix.md',
+    'https://simonives.com/resume/simon-ives-resume.pdf',
+    'https://simonives.com/resume/simon-ives-skills-matrix.pdf',
+    'https://simonives.com/resume/simon-ives-resume-and-skills.pdf',
+    'https://simonives.com/resume/simon-ives-skills-matrix.jsonld',
+    'https://simonives.com/resume/simon-ives-skills-matrix.ndjson',
     'https://simonives.com/essays/where-accountability-sits.pdf',
+    'https://simonives.com/essays/where-accountability-sits.md',
+    'https://simonives.com/essays/where-accountability-sits-audio.m4a',
   ]);
 });
