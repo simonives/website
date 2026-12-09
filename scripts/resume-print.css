@@ -429,8 +429,8 @@ a {
 }
 
 .pdf-masthead-meta {
-  font-size: 9pt;
-  line-height: 1.42;
+  font-size: 8.5pt;
+  line-height: 1.4;
   color: #DFDAE8;
   margin: 0;
 }
@@ -443,7 +443,7 @@ a {
 
 .pdf-meta-sep {
   color: #8D85A3;
-  margin: 0 4pt;
+  margin: 0 3pt;
 }
 
 /* ============================================================
@@ -690,25 +690,25 @@ p {
   border: 0.6pt solid #D3CCC0;
   border-left: 3pt solid #C4962A;
   border-radius: 0 4pt 4pt 0;
-  padding: 9pt 12pt;
-  margin: 10pt 0 4pt 0;
+  padding: 7pt 11pt;
+  margin: 7pt 0 2pt 0;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
 .engineering-callout-label {
   display: block;
-  font-size: 8.5pt;
+  font-size: 8pt;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #78590C;
-  margin: 0 0 3pt 0;
+  margin: 0 0 2pt 0;
 }
 
 .engineering-callout p {
-  font-size: 11.5pt;
-  line-height: 1.44;
+  font-size: 10.8pt;
+  line-height: 1.38;
   margin: 0;
 }
 
@@ -847,6 +847,21 @@ p {
   font-weight: 600;
   line-height: 1.38;
   color: #1D1832;
+}
+
+.reporting-badge {
+  display: inline-block;
+  margin-left: 5pt;
+  padding: 0.5pt 5pt;
+  border-radius: 999pt;
+  background: #F7F4EE;
+  border: 0.5pt solid #C4962A;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 8pt;
+  font-weight: 600;
+  color: #1D1832;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
 .accountabilities-list {
