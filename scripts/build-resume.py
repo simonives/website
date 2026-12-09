@@ -1144,6 +1144,8 @@ def render_skills_matrix_html(
                     <a href="/resume/" class="btn-filled">\u2190 Back to Executive Resume</a>
                     <a href="simon-ives-skills-matrix.pdf" class="btn-outlined" download>Skills Matrix (PDF)</a>
                     <a href="simon-ives-skills-matrix.md" class="btn-outlined" download>Skills Matrix (Markdown)</a>
+                    <a href="simon-ives-skills-matrix.jsonld" class="btn-outlined" download>Database (JSON-LD)</a>
+                    <a href="simon-ives-skills-matrix.ndjson" class="btn-outlined" download>Database (NDJSON)</a>
                     <a href="simon-ives-resume-and-skills.pdf" class="btn-outlined" download>Combined Pack (PDF)</a>
                 </div>
             </div>
@@ -1541,7 +1543,8 @@ def render_skills_matrix_markdown(
         f"# Global Skills Matrix: {full_name}",
         "",
         f'**{resume["title"]}**  ',
-        "Companion resume: [Executive Resume](https://simonives.com/resume/) ([Markdown](simon-ives-resume.md))",
+        "Companion resume: [Executive Resume](https://simonives.com/resume/) ([Markdown](simon-ives-resume.md))  ",
+        "NoSQL database editions: [JSON-LD Graph](simon-ives-skills-matrix.jsonld) | [NDJSON Stream](simon-ives-skills-matrix.ndjson)",
         "",
         *(
             [method["hero_lead"], ""]
