@@ -430,10 +430,16 @@ def render_resume_body_sections(
                     f"                            <li>{esc(item)}</li>"
                     for item in sub["accountabilities"]
                 )
+                rep_lvl = sub.get("reporting_level", "")
+                lvl_badge = (
+                    f' <span class="reporting-badge" title="Reporting level relative to CEO">{esc(rep_lvl)}</span>'
+                    if rep_lvl
+                    else ""
+                )
                 inner_parts.append(
                     f"""                    <div class="subrole-block">
                         <div class="subrole-header">
-                            <h4>{esc(sub["title"])}</h4>
+                            <h4>{esc(sub["title"])}{lvl_badge}</h4>
                             <span class="subrole-dates">{esc(sub["dates"])}</span>
                         </div>
                         <p class="subrole-summary">{esc(sub["summary"])}</p>
@@ -443,7 +449,17 @@ def render_resume_body_sections(
                     </div>"""
                 )
         else:
-            pos_items = "\n".join(f"                        <li>{esc(pos)}</li>" for pos in role["positions"])
+            pos_levels = role.get("position_levels", [])
+            pos_lines: list[str] = []
+            for p_idx, pos in enumerate(role["positions"]):
+                rep_lvl = pos_levels[p_idx] if p_idx < len(pos_levels) else ""
+                lvl_badge = (
+                    f' <span class="reporting-badge" title="Reporting level">{esc(rep_lvl)}</span>'
+                    if rep_lvl
+                    else ""
+                )
+                pos_lines.append(f"                        <li>{esc(pos)}{lvl_badge}</li>")
+            pos_items = "\n".join(pos_lines)
             acc_items = "\n".join(
                 f"                        <li>{esc(item)}</li>" for item in role["accountabilities"]
             )
@@ -1399,7 +1415,9 @@ def render_resume_markdown(frameworks: dict[str, Any], resume: dict[str, Any]) -
         lines.append("")
         if role.get("subroles"):
             for sub in role["subroles"]:
-                lines.append(f'#### {sub["title"]} ({sub["dates"]})')
+                rep_lvl = sub.get("reporting_level", "")
+                lvl_md = f" [{rep_lvl}]" if rep_lvl else ""
+                lines.append(f'#### {sub["title"]} ({sub["dates"]}){lvl_md}')
                 lines.append("")
                 lines.append(sub["summary"])
                 lines.append("")
@@ -1407,8 +1425,11 @@ def render_resume_markdown(frameworks: dict[str, Any], resume: dict[str, Any]) -
                     lines.append(f"- {acc}")
                 lines.append("")
         else:
-            for pos in role["positions"]:
-                lines.append(f"- **{pos}**")
+            pos_levels = role.get("position_levels", [])
+            for p_idx, pos in enumerate(role["positions"]):
+                rep_lvl = pos_levels[p_idx] if p_idx < len(pos_levels) else ""
+                lvl_md = f" [{rep_lvl}]" if rep_lvl else ""
+                lines.append(f"- **{pos}**{lvl_md}")
             lines.append("")
             for acc in role["accountabilities"]:
                 lines.append(f"- {acc}")
@@ -1643,6 +1664,436 @@ def render_skills_matrix_markdown(
     return "\n".join(lines)
 
 
+def slugify_id(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug or "item"
+
+
+def build_denormalised_db_model(
+    frameworks: dict[str, Any],
+    resume: dict[str, Any],
+    matrix: list[dict[str, Any]],
+) -> dict[str, Any]:
+    idx = build_indexes(frameworks)
+    links = idx["links"]
+    method = resume["method"]
+    sfia_level_names = {lvl["level"]: lvl["name"] for lvl in method["sfia_levels"]}
+    base_jsonld_url = "https://simonives.com/resume/simon-ives-skills-matrix.jsonld"
+    base_ndjson_url = "https://simonives.com/resume/simon-ives-skills-matrix.ndjson"
+
+    standards = [
+        {"key": k, "label": links[k]["label"], "url": links[k]["url"]}
+        for k in STANDARDS_LINK_KEYS
+        if k in links
+    ]
+
+    roles_out: list[dict[str, Any]] = []
+    for pos_idx, role in enumerate(resume["roles"], 1):
+        lkey = role.get("link_key", "")
+        role_id = f"role-{slugify_id(role['employer'])}"
+        pos_levels = role.get("position_levels", [])
+        positions_structured = [
+            {
+                "title": pos,
+                "reportingLevel": pos_levels[i] if i < len(pos_levels) else "",
+            }
+            for i, pos in enumerate(role.get("positions", []))
+        ]
+        roles_out.append(
+            {
+                "@id": f"{base_jsonld_url}#{role_id}",
+                "@type": "OrganizationRole",
+                "id": role_id,
+                "order": pos_idx,
+                "employer": role["employer"],
+                "employerUrl": links[lkey]["url"] if lkey and lkey in links else "",
+                "dates": role["dates"],
+                "subroles": role.get("subroles", []),
+                "positions": role.get("positions", []),
+                "positionsWithLevels": positions_structured,
+                "accountabilities": role.get("accountabilities", []),
+            }
+        )
+
+    advisory_out: list[dict[str, Any]] = []
+    for adv_idx, item in enumerate(resume["advisory"], 1):
+        lkey = item.get("link_key", "")
+        adv_id = f"advisory-{adv_idx:02d}"
+        advisory_out.append(
+            {
+                "@id": f"{base_jsonld_url}#{adv_id}",
+                "@type": "Role",
+                "id": adv_id,
+                "order": adv_idx,
+                "role": item["role"],
+                "organisation": item["organisation"],
+                "organisationUrl": links[lkey]["url"] if lkey and lkey in links else "",
+                "status": item["status"],
+                "dates": item["dates"],
+            }
+        )
+
+    qualifications_out: list[dict[str, Any]] = []
+    qual_order = 0
+    for group in resume["education"]:
+        for item in group["items"]:
+            qual_order += 1
+            qual_id = f"qual-{qual_order:02d}"
+            lkey = item.get("link_key", "")
+            provider_links = [
+                {"key": pk, "label": links[pk]["label"], "url": links[pk]["url"]}
+                for pk in item.get("provider_links", [])
+                if pk in links
+            ]
+            qualifications_out.append(
+                {
+                    "@id": f"{base_jsonld_url}#{qual_id}",
+                    "@type": "EducationalOccupationalCredential",
+                    "id": qual_id,
+                    "order": qual_order,
+                    "group": group["heading"],
+                    "title": item["title"],
+                    "provider": item["provider"],
+                    "providerUrl": links[lkey]["url"] if lkey and lkey in links else "",
+                    "year": item["year"],
+                    "note": item.get("note", ""),
+                    "providerLinks": provider_links,
+                }
+            )
+
+    capabilities_out: list[dict[str, Any]] = []
+    for cap_idx, row in enumerate(matrix, 1):
+        fw = row["framework"]
+        code = row["code"]
+        cap_id = f"{fw.lower()}-{code}"
+        level_str = str(row["level"])
+        sfia_meta = idx["sfia9"].get(code) if fw == "SFIA9" else None
+
+        cipd_resolved = [
+            {
+                "id": cid,
+                "area": idx["cipd"][cid]["area"],
+                "category": idx["cipd"][cid]["category"],
+                "url": idx["cipd"][cid]["url"],
+            }
+            for cid in row.get("cipd_refs", [])
+            if cid in idx["cipd"]
+        ]
+
+        ont_refs = row.get("ontology_refs", {})
+        lc_resolved = [
+            {
+                "id": lid,
+                "name": idx["lightcast"][lid]["name"],
+                "domain": idx["lightcast"][lid]["domain"],
+                "url": idx["lightcast"][lid]["url"],
+            }
+            for lid in ont_refs.get("lightcast", [])
+            if lid in idx["lightcast"]
+        ]
+        esco_resolved = [
+            {
+                "uri": uri,
+                "label": idx["esco"][uri]["label"],
+                "domain": idx["esco"][uri]["domain"],
+                "portalUrl": esco_portal_url(uri),
+            }
+            for uri in ont_refs.get("esco", [])
+            if uri in idx["esco"]
+        ]
+        onet_resolved = [
+            {
+                "code": ocode,
+                "name": idx["onet"][ocode]["name"],
+                "category": idx["onet"][ocode]["category"],
+                "domain": idx["onet"][ocode]["domain"],
+                "url": idx["onet"][ocode]["url"],
+            }
+            for ocode in ont_refs.get("onet", [])
+            if ocode in idx["onet"]
+        ]
+
+        same_as: list[str] = []
+        if sfia_meta:
+            same_as.append(sfia_meta["url"])
+        same_as.extend(o["url"] for o in lc_resolved)
+        same_as.extend(o["url"] for o in onet_resolved)
+        same_as.extend(c["url"] for c in cipd_resolved)
+
+        capabilities_out.append(
+            {
+                "@id": f"{base_jsonld_url}#{cap_id}",
+                "@type": "DefinedTerm",
+                "id": cap_id,
+                "order": cap_idx,
+                "framework": fw,
+                "frameworkName": (
+                    links["sfia"]["label"]
+                    if fw == "SFIA9"
+                    else links["ahrcf"]["label"]
+                ),
+                "kind": row["kind"],
+                "code": code,
+                "name": row["name"],
+                "capabilityArea": row.get("capability_area", ""),
+                "level": level_str,
+                "levelDescriptor": (
+                    sfia_level_names.get(level_str, "")
+                    if fw == "SFIA9"
+                    else level_str
+                ),
+                "url": sfia_meta["url"] if sfia_meta else links["ahrcf"]["url"],
+                "sfiaSummary": sfia_meta.get("summary", "") if sfia_meta else "",
+                "sfiaAvailableLevels": sfia_meta.get("levels", []) if sfia_meta else [],
+                "evidence": row["evidence"],
+                "primaryRole": row["role"],
+                "roleEducationAndEarlierSupport": row["earlier_support"],
+                "cipdCrosswalk": cipd_resolved,
+                "ontologies": {
+                    "lightcast": lc_resolved,
+                    "esco": esco_resolved,
+                    "onet": onet_resolved,
+                },
+                "skos:exactMatch": [o["uri"] for o in esco_resolved],
+                "sameAs": same_as,
+            }
+        )
+
+    ontology_index_out: list[dict[str, Any]] = []
+    for dom_idx, (domain, groups) in enumerate(collect_ontology_domains(frameworks), 1):
+        dom_id = f"ontology-{dom_idx:02d}-{slugify_id(domain)}"
+        ontology_index_out.append(
+            {
+                "@id": f"{base_jsonld_url}#{dom_id}",
+                "@type": "DefinedTermSet",
+                "id": dom_id,
+                "order": dom_idx,
+                "domain": domain,
+                "lightcast": [
+                    {"id": o["id"], "name": o["name"], "url": o["url"]}
+                    for o in groups["lightcast"]
+                ],
+                "esco": [
+                    {"uri": o["uri"], "label": o["label"], "portalUrl": esco_portal_url(o["uri"])}
+                    for o in groups["esco"]
+                ],
+                "onet": [
+                    {"code": o["code"], "name": o["name"], "category": o["category"], "url": o["url"]}
+                    for o in groups["onet"]
+                ],
+            }
+        )
+
+    glossary_out: list[dict[str, Any]] = []
+    for gl_idx, entry in enumerate(resume["glossary"], 1):
+        gl_id = f"glossary-{slugify_id(entry['term'])}"
+        glossary_out.append(
+            {
+                "@id": f"{base_jsonld_url}#{gl_id}",
+                "@type": "DefinedTerm",
+                "id": gl_id,
+                "order": gl_idx,
+                "term": entry["term"],
+                "meaning": entry["meaning"],
+            }
+        )
+
+    sfia_count = sum(1 for r in matrix if r["framework"] == "SFIA9")
+    beh_count = sum(1 for r in matrix if r["framework"] == "AHRCF" and r["kind"] == "behaviour")
+    skill_count = sum(1 for r in matrix if r["framework"] == "AHRCF" and r["kind"] == "skill")
+
+    return {
+        "base_jsonld_url": base_jsonld_url,
+        "base_ndjson_url": base_ndjson_url,
+        "standards": standards,
+        "roles": roles_out,
+        "advisory": advisory_out,
+        "qualifications": qualifications_out,
+        "capabilities": capabilities_out,
+        "ontology_index": ontology_index_out,
+        "glossary": glossary_out,
+        "stats": {
+            "totalCapabilities": len(capabilities_out),
+            "sfia9Count": sfia_count,
+            "ahrcfBehaviourCount": beh_count,
+            "ahrcfSkillCount": skill_count,
+            "roleCount": len(roles_out),
+            "advisoryCount": len(advisory_out),
+            "qualificationCount": len(qualifications_out),
+            "ontologyDomainCount": len(ontology_index_out),
+            "lightcastCount": len(frameworks["ontologies"]["lightcast"]),
+            "escoCount": len(frameworks["ontologies"]["esco"]),
+            "onetCount": len(frameworks["ontologies"]["onet"]),
+            "glossaryCount": len(glossary_out),
+        },
+    }
+
+
+def render_skills_matrix_jsonld(
+    frameworks: dict[str, Any],
+    resume: dict[str, Any],
+    matrix: list[dict[str, Any]],
+) -> str:
+    model = build_denormalised_db_model(frameworks, resume, matrix)
+    full_name = f'{resume["name"]}, {resume["postnominals"]}'
+    payload = {
+        "@context": {
+            "@vocab": "https://schema.org/",
+            "skos": "http://www.w3.org/2004/02/skos/core#",
+            "dct": "http://purl.org/dc/terms/",
+        },
+        "@id": model["base_jsonld_url"],
+        "@type": "Dataset",
+        "name": f"Global Skills Matrix and Capability Database: {full_name}",
+        "description": resume["method"].get("hero_lead", ""),
+        "version": "1.0.0",
+        "inLanguage": "en-AU",
+        "dateModified": resume["last_updated"],
+        "url": "https://simonives.com/resume/skills-matrix.html",
+        "isBasedOn": [
+            "https://simonives.com/resume/",
+            "https://simonives.com/resume/skills-matrix.html",
+        ],
+        "distribution": [
+            {
+                "@type": "DataDownload",
+                "name": "JSON-LD Document Graph",
+                "encodingFormat": "application/ld+json",
+                "contentUrl": model["base_jsonld_url"],
+            },
+            {
+                "@type": "DataDownload",
+                "name": "NDJSON Streaming Document Collection",
+                "encodingFormat": "application/x-ndjson",
+                "contentUrl": model["base_ndjson_url"],
+            },
+        ],
+        "subject": {
+            "@id": "https://simonives.com/#person",
+            "@type": "Person",
+            "name": resume["name"],
+            "honorificSuffix": resume["postnominals"],
+            "jobTitle": resume["title"],
+            "location": resume["location"],
+            "url": "https://simonives.com",
+            "publicLinks": resume["public_links"],
+            "profile": resume["profile"],
+            "engineeringNote": resume["engineering_note"],
+            "languages": resume["languages"],
+        },
+        "methodology": {
+            "heading": resume["method"]["heading"],
+            "heroLead": resume["method"].get("hero_lead", ""),
+            "paragraphs": resume["method"]["paragraphs"],
+            "standards": model["standards"],
+            "ratingScales": {
+                "sfia9": resume["method"]["sfia_levels"],
+                "ahrcf": resume["method"]["ahrcf_levels"],
+            },
+        },
+        "roles": model["roles"],
+        "earlierCareer": {
+            "@id": f"{model['base_jsonld_url']}#earlier-career",
+            "dates": "2004 to 2009",
+            "summary": resume["earlier_career"],
+        },
+        "governanceAndAdvisory": model["advisory"],
+        "qualifications": model["qualifications"],
+        "capabilities": model["capabilities"],
+        "ontologyIndex": model["ontology_index"],
+        "glossary": model["glossary"],
+        "stats": model["stats"],
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
+
+def render_skills_matrix_ndjson(
+    frameworks: dict[str, Any],
+    resume: dict[str, Any],
+    matrix: list[dict[str, Any]],
+) -> str:
+    model = build_denormalised_db_model(frameworks, resume, matrix)
+    full_name = f'{resume["name"]}, {resume["postnominals"]}'
+    records: list[dict[str, Any]] = [
+        {
+            "id": "meta",
+            "doc_type": "metadata",
+            "name": f"Global Skills Matrix and Capability Database: {full_name}",
+            "version": "1.0.0",
+            "inLanguage": "en-AU",
+            "dateModified": resume["last_updated"],
+            "canonicalResumeUrl": "https://simonives.com/resume/",
+            "canonicalMatrixUrl": "https://simonives.com/resume/skills-matrix.html",
+            "jsonldUrl": model["base_jsonld_url"],
+            "ndjsonUrl": model["base_ndjson_url"],
+            "stats": model["stats"],
+        },
+        {
+            "id": "profile",
+            "doc_type": "profile",
+            "name": resume["name"],
+            "postnominals": resume["postnominals"],
+            "title": resume["title"],
+            "location": resume["location"],
+            "publicLinks": resume["public_links"],
+            "profile": resume["profile"],
+            "engineeringNote": resume["engineering_note"],
+            "languages": resume["languages"],
+        },
+        {
+            "id": "methodology",
+            "doc_type": "methodology",
+            "heading": resume["method"]["heading"],
+            "heroLead": resume["method"].get("hero_lead", ""),
+            "paragraphs": resume["method"]["paragraphs"],
+            "standards": model["standards"],
+            "sfiaLevels": resume["method"]["sfia_levels"],
+            "ahrcfLevels": resume["method"]["ahrcf_levels"],
+        },
+    ]
+
+    for role in model["roles"]:
+        rec = {k: v for k, v in role.items() if not k.startswith("@")}
+        rec["doc_type"] = "role"
+        records.append(rec)
+
+    records.append(
+        {
+            "id": "earlier-career",
+            "doc_type": "earlier_career",
+            "dates": "2004 to 2009",
+            "summary": resume["earlier_career"],
+        }
+    )
+
+    for adv in model["advisory"]:
+        rec = {k: v for k, v in adv.items() if not k.startswith("@")}
+        rec["doc_type"] = "advisory"
+        records.append(rec)
+
+    for qual in model["qualifications"]:
+        rec = {k: v for k, v in qual.items() if not k.startswith("@")}
+        rec["doc_type"] = "qualification"
+        records.append(rec)
+
+    for cap in model["capabilities"]:
+        rec = {k: v for k, v in cap.items() if not k.startswith("@")}
+        rec["doc_type"] = "capability"
+        records.append(rec)
+
+    for dom in model["ontology_index"]:
+        rec = {k: v for k, v in dom.items() if not k.startswith("@")}
+        rec["doc_type"] = "ontology_domain"
+        records.append(rec)
+
+    for gl in model["glossary"]:
+        rec = {k: v for k, v in gl.items() if not k.startswith("@")}
+        rec["doc_type"] = "glossary"
+        records.append(rec)
+
+    return "\n".join(json.dumps(rec, ensure_ascii=False, separators=(",", ":")) for rec in records) + "\n"
+
+
 def write_checked(path: Path, content: str) -> Path:
     if "\u2014" in content:
         raise ValueError(f"Em dash found in generated output for {path}")
@@ -1676,6 +2127,14 @@ def build_all(root: Path = ROOT) -> dict[str, Path]:
         "skills_matrix_md": write_checked(
             resume_dir / "simon-ives-skills-matrix.md",
             render_skills_matrix_markdown(frameworks, resume, matrix),
+        ),
+        "skills_matrix_jsonld": write_checked(
+            resume_dir / "simon-ives-skills-matrix.jsonld",
+            render_skills_matrix_jsonld(frameworks, resume, matrix),
+        ),
+        "skills_matrix_ndjson": write_checked(
+            resume_dir / "simon-ives-skills-matrix.ndjson",
+            render_skills_matrix_ndjson(frameworks, resume, matrix),
         ),
         "resume_print_html": write_checked(
             print_dir / "resume-print.html",

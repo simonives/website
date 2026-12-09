@@ -19,17 +19,17 @@ Companion capability register: [Global Skills Matrix](https://simonives.com/resu
 
 Twenty years of executive leadership across global mining, public health, local government, and disability and vocational education, focused on enterprise HR technology, people transformation, and AI governance. As Manager Digital Integrity at BHP, leads two governance streams across the HR function. The first directs the multi-year HR technology portfolio, investment trade-offs, and value realisation across a capital programme spanning hundreds of millions of dollars. The second governs responsible AI adoption, risk controls, and workforce readiness, including chairing BHP's HR AI Governance Committee, which approves HR AI capabilities. Previously authored BHP's HR Technology Strategy (2026 to 2031) and built the operating, investment, and delivery models moving digital and AI initiatives from early experiment into governed enterprise capability.
 
-Has secured multi-year capital and led technology, workforce, and operating model transformation across unionised, high-risk, and statutory environments. Prior executive appointments include Global Head HXM Transformation at Glencore, two concurrent Senior Officer roles authoring the council-wide Workforce Strategy and internal HR Strategy at Townsville City Council, and Executive Director People and Performance at Queensland Health (North West Hospital and Health Service), carrying senior statutory HR and work health and safety accountability across 11 remote health facilities. That digital governance record rests on direct operational practice across site employee relations, Fair Work Commission bargaining, accessible learning technology transformation in the disability sector, and national Registered Training Organisation governance.
+Has secured multi-year capital and led technology, workforce, and operating model transformation across unionised, high-risk, and statutory environments. Prior executive appointments include Head HXM Transformation (Global) at Glencore, two concurrent Senior Officer roles authoring the council-wide Workforce Strategy and internal HR Strategy at Townsville City Council, and Executive Director People and Performance at Queensland Health (North West Hospital and Health Service), carrying senior statutory HR and work health and safety accountability across 11 remote health facilities. That digital governance record rests on direct operational practice across site employee relations, Fair Work Commission bargaining, accessible learning technology transformation in the disability sector, and national Registered Training Organisation governance.
 
 Fellow Certified Practitioner HR (FCPHR) with the Australian HR Institute and Master of Business Administration (MBA) graduate. Sits on the SAP SuccessFactors Executive Innovation Board, the ServiceNow HR Advisory Council, the AHRI Queensland State Council, and the Australian Institute of Business MBA Advisory Committee. Writes Phronesis, examining AI governance, organisational design, and practical judgement in complex enterprises.
 
-> **Personal Engineering Practice:** Builds and runs AI governance and Model Context Protocol (MCP) tools at [github.com/simonives](https://github.com/simonives), outside BHP. AI coding agents write the code; Simon remains accountable for design, testing, deployment, and security.
+> **Personal Engineering Practice:** Simon has been coding since primary school. He builds and runs a bunch of hobby projects, including in AI governance and Model Context Protocol (MCP) tools, at [github.com/simonives](https://github.com/simonives), outside BHP. Simon unashamedly uses AI to assist in coding, however Simon remains accountable for design, architecture, testing, deployment, and security.
 
 ## Career History
 
 ### [BHP](https://www.bhp.com/) (2024 to present)
 
-#### Manager Digital Integrity (From December 2026)
+#### Manager Digital Integrity (Global) (From December 2026) [CEO-3]
 
 Leads two enterprise governance streams within BHP's HR Governance and Digital Integrity function: directing the multi-year HR technology investment portfolio, and governing AI, digital risk, and data integrity across global HR systems and workflows. Serves as strategic advisor to the HR Leadership Team on portfolio trade-offs, responsible AI deployment, and functional capability readiness.
 
@@ -41,7 +41,7 @@ Leads two enterprise governance streams within BHP's HR Governance and Digital I
 - Builds AI fluency and transformation capability across the HR function through practical practitioner enablement and workflow redesign for human-AI collaboration.
 - Applies Lean and Toyota Production System principles through the BHP Operating System (BOS) to embed sustained operational behaviour change, leading cross-functional delivery teams through governance and influence.
 
-#### Principal HR Technology Strategy and Transformation (2024 to 2026)
+#### Principal HR Technology Strategy and Transformation (Global) (2024 to 2026) [CEO-3]
 
 Set BHP's multi-year HR technology direction and built the operating, investment, delivery, and AI governance models translating enterprise people priorities into governed global execution.
 
@@ -54,8 +54,8 @@ Set BHP's multi-year HR technology direction and built the operating, investment
 
 ### [Townsville City Council](https://www.townsville.qld.gov.au/) (April 2022 to December 2023)
 
-- **Head of People Strategy, Transformation and Change (Senior Officer, April 2022 to December 2023)**
-- **Head of Business Partnering and Employee Relations (Senior Officer, concurrent, April 2022 to August 2023)**
+- **Head of People Strategy, Transformation and Change (Senior Officer, April 2022 to December 2023)** [CEO-3]
+- **Head of Business Partnering and Employee Relations (Senior Officer, concurrent, April 2022 to August 2023)** [CEO-3]
 
 - Authored both the outward-facing Workforce Strategy for Council's operational and administrative workforce and the inward-facing HR Strategy for the People and Culture function, fulfilling the primary strategic mandate of the appointment.
 - Transformed the People and Culture function and redesigned the council-wide HR service delivery model to align functional capability, governance, and service workflows with the new strategic direction.
@@ -65,11 +65,11 @@ Set BHP's multi-year HR technology direction and built the operating, investment
 
 ### [Glencore](https://www.glencore.com/) (July 2017 to March 2022)
 
-- **Global Head HXM Transformation (Glencore, December 2020 to March 2022)**
-- **Manager Human Resources and Training (Queensland Metals, Glencore, 2020)**
-- **Superintendent Human Resources (Glencore Mount Isa Mines, July 2017 to December 2020)**
+- **Head HXM Transformation (Global) (Glencore, December 2020 to March 2022)** [CEO-4]
+- **Manager Human Resources and Training (Queensland Metals, Glencore, 2020)** [COO-1]
+- **Superintendent Human Resources (Glencore Mount Isa Mines, July 2017 to December 2020)** [COO-2]
 
-- Promoted to Global Head HXM Transformation to run the global programme after authoring and winning approval for the five-year HXM business case as Manager Human Resources and Training at Queensland Metals.
+- Promoted to Head HXM Transformation (Global) to run the global programme after authoring and winning approval for the five-year HXM business case as Manager Human Resources and Training at Queensland Metals.
 - Secured multi-year global capital for SAP SuccessFactors, UKG Dimensions, ServiceNow, and Qualtrics, and built a six-continent delivery model.
 - Delivered Phase 1 across Queensland Metals in Australia, leading around 12 direct reports and delivery teams peaking at 200 people (employees, contractors, and systems integrators).
 - At Queensland Metals, led HR and operational training through divisional restructure and the COVID-19 response.
@@ -78,8 +78,8 @@ Set BHP's multi-year HR technology direction and built the operating, investment
 
 ### [Queensland Health (North West Hospital and Health Service)](https://www.health.qld.gov.au/) (June 2014 to July 2017)
 
-- **Executive Director People and Performance (2017)**
-- **Director People and Culture (2014 to 2017)**
+- **Executive Director People and Performance (2017)** [HSCE-1]
+- **Director People and Culture (2014 to 2017)** [HSCE-2]
 - **Finance Consultant (June to August 2014)**
 
 - Held consecutive senior executive appointments as Director People and Culture and Executive Director People and Performance on the health service executive leadership team, carrying senior statutory HR and work health and safety (OHS) accountability across People and Culture, Clinical Safety and Risk, and Indigenous Advisory for 11 remote health facilities from Mount Isa to Mornington Island.
@@ -92,7 +92,7 @@ Set BHP's multi-year HR technology direction and built the operating, investment
 
 ### [Coforma](https://coforma.com.au/) (July 2011 to June 2021 (active consulting 2011 to 2014))
 
-- **Managing Director and Executive Director (July 2011 to June 2021; active consulting engagements 2011 to 2014)**
+- **Managing Director and Executive Director (July 2011 to June 2021; active consulting engagements 2011 to 2014)** [CEO-0]
 
 - On contract to Virgin Australia, led learning design, operational readiness, and organisational change for the ASIF group (Alliance, Schedules, Inventory, Fares and Pricing, plus Safety Systems) on the UNIFY transformation programme, moving Virgin Blue to Virgin Australia's end-to-end technology and operating model.
 - Delivered workforce training design and operational facilitation across labour hire and staffing operations throughout Queensland on contract to SKILLED Group (November 2011 to April 2012).
@@ -100,7 +100,7 @@ Set BHP's multi-year HR technology direction and built the operating, investment
 
 ### [The Spectrum Organization](https://www.spectrum.org.au/) (April 2013 to April 2014)
 
-- **National Training Manager (April 2013 to April 2014)**
+- **National Training Manager (April 2013 to April 2014)** [CEO-1]
 
 - Led the technology transformation of the training business for a specialist disability services organisation predominantly supporting people with disabilities, migrating legacy paper-based processes to a cloud-based training management system and a fit-for-purpose Learning Management System (LMS) accessible to learners with varying abilities.
 - Established and grew accredited training and employment pathways with prominent Australian employers, including partnering with BHP to place trainees with Down syndrome at BMA operations in the Bowen Basin, with Spectrum delivering the accredited training and BHP employing trainees on completion.
@@ -109,8 +109,8 @@ Set BHP's multi-year HR technology direction and built the operating, investment
 
 ### isaSKILLS / Job Futures (May 2009 to September 2011)
 
-- **Executive Manager Learning and Development (May 2009 to September 2011)**
-- **Work Experience Coordinator (July 2009 to November 2009)**
+- **Executive Manager Learning and Development (May 2009 to September 2011)** [CEO-1]
+- **Work Experience Manager (July 2009 to November 2009)** [CEO-2]
 
 - Led learning and development strategy, regional employment programmes, and accredited vocational delivery in Mount Isa, working with remote and Indigenous communities across North West Queensland.
 - Coordinated vocational work placements, employer partnerships, and Indigenous driver education delivery.
