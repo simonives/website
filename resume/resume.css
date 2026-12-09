@@ -1,0 +1,1323 @@
+/* ============================================================
+   resume.css. Simon Ives / Phronesis
+   Screen and print styles for /resume/ and /resume/skills-matrix.html.
+   Load order: fonts.css -> tokens.css -> components.css -> resume.css
+   Screen styles use tokens.css custom properties exclusively.
+   Dark theme is governed via html.dark in tokens.css.
+   ============================================================ */
+
+/* Screen-reader-only utility (WCAG 2.2 AA) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.print-only {
+  display: none;
+}
+
+/* ============================================================
+   HERO AND ACTION BAR
+   ============================================================ */
+
+.resume-hero {
+  padding: var(--space-20) 0 var(--space-18);
+}
+
+.resume-hero .hero-content {
+  max-width: 920px;
+}
+
+.resume-hero h1 {
+  margin-bottom: var(--space-4);
+}
+
+.resume-hero-title {
+  font-size: clamp(19px, 1.4vw + 14px, 23px);
+  font-weight: 500;
+  line-height: 1.45;
+  margin-bottom: var(--space-4);
+}
+
+.resume-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0 0 var(--space-8);
+  color: var(--md-sys-color-inverse-on-surface);
+}
+
+.resume-meta-strip .meta-sep {
+  opacity: 0.55;
+}
+
+.resume-meta-strip a {
+  color: var(--md-sys-color-inverse-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.resume-meta-strip a:hover {
+  opacity: 0.85;
+}
+
+.resume-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.on-midnight .resume-action-bar .btn-outlined {
+  color: var(--md-sys-color-inverse-on-surface);
+  border-color: var(--md-sys-color-inverse-primary);
+  min-height: 44px;
+}
+
+.on-midnight .resume-action-bar .btn-outlined:hover {
+  background: rgba(var(--md-state-rgb), var(--md-state-hover));
+  color: var(--md-sys-color-inverse-on-surface);
+  opacity: 1;
+}
+
+.resume-action-bar .btn-filled {
+  min-height: 44px;
+}
+
+/* ============================================================
+   RESUME SECTIONS AND PROSE
+   ============================================================ */
+
+.resume-section {
+  padding: var(--space-14) 0;
+}
+
+.resume-section h2 {
+  margin-bottom: var(--space-6);
+}
+
+.resume-prose {
+  max-width: none;
+}
+
+.resume-prose--centered {
+  max-width: var(--reading-max);
+  margin-inline: auto;
+}
+
+.resume-prose p {
+  font-size: 17px;
+  line-height: 1.72;
+}
+
+.resume-section a:not(.btn-filled):not(.btn-outlined):not(.ontology-chip):not(.filter-btn):not(.standards-link) {
+  color: var(--md-sys-color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.resume-section a:not(.btn-filled):not(.btn-outlined):not(.ontology-chip):not(.filter-btn):not(.standards-link):hover {
+  opacity: 0.82;
+}
+
+.print-doc .resume-section .container {
+  padding-inline: 0;
+  max-width: none;
+}
+
+.engineering-callout {
+  margin-top: var(--space-7);
+  padding: var(--space-5) var(--space-6);
+  background: var(--md-sys-color-surface-container);
+  border-left: 3px solid var(--md-sys-color-gold-rule);
+  border-radius: 0 var(--md-shape-medium) var(--md-shape-medium) 0;
+}
+
+.engineering-callout-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-bottom: var(--space-2);
+}
+
+.engineering-callout p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* ============================================================
+   CAREER HISTORY
+   ============================================================ */
+
+.role-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.role-block {
+  background: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-shape-large);
+  padding: var(--space-7);
+  box-shadow: var(--md-elevation-1);
+}
+
+.role-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.role-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.employer-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: var(--md-shape-small);
+  background: var(--brand-parchment);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  flex-shrink: 0;
+}
+
+.employer-logo {
+  display: block;
+  height: 30px;
+  width: auto;
+  max-width: 124px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.role-header h3 {
+  margin: 0;
+  font-size: clamp(24px, 2.2vw, 30px);
+}
+
+.role-dates,
+.subrole-dates {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.subrole-block {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.subrole-block:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.subrole-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.subrole-header h4 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+.subrole-summary {
+  font-size: 16.5px;
+  line-height: 1.68;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-bottom: var(--space-4);
+}
+
+.positions-list {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.positions-list li {
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--md-sys-color-on-surface);
+}
+
+.accountabilities-list {
+  margin: 0;
+  padding-left: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.accountabilities-list li {
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: var(--md-sys-color-on-surface);
+}
+
+.earlier-career-block p {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.7;
+}
+
+/* ============================================================
+   GOVERNANCE, ADVISORY AND BOARD ROLES
+   ============================================================ */
+
+.advisory-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-4);
+}
+
+.advisory-item {
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-shape-medium);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.advisory-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.advisory-role {
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--md-sys-color-on-surface);
+}
+
+.advisory-meta {
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--md-sys-color-on-surface-variant);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--md-shape-full);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.status-badge--current {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.status-badge--past {
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ============================================================
+   EDUCATION, DESIGNATIONS AND CERTIFICATIONS
+   ============================================================ */
+
+.edu-group {
+  margin-bottom: var(--space-8);
+}
+
+.edu-group:last-of-type {
+  margin-bottom: var(--space-6);
+}
+
+.edu-group h3 {
+  font-size: clamp(22px, 2vw, 27px);
+  margin-bottom: var(--space-4);
+}
+
+.edu-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.edu-item {
+  background: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-shape-medium);
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.edu-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--md-sys-color-on-surface);
+}
+
+.edu-provider {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.edu-note {
+  margin: var(--space-2) 0 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--md-sys-color-on-surface-variant);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.languages-block {
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.languages-block h3 {
+  font-size: 22px;
+  margin-bottom: var(--space-2);
+}
+
+.languages-line {
+  margin: 0;
+  font-size: 16.5px;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* ============================================================
+   SKILLS MATRIX: METHODOLOGY, LEGENDS AND STANDARDS STRIP
+   ============================================================ */
+
+.standards-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: var(--space-5) 0 var(--space-7);
+  padding: 0;
+}
+
+.standards-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: var(--md-shape-full);
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--md-sys-color-primary);
+  text-decoration: none;
+}
+
+.standards-links a:hover {
+  background: var(--md-sys-color-surface-container-high);
+  opacity: 1;
+}
+
+.scale-disclosures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.scale-disclosure {
+  background: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-shape-medium);
+  padding: var(--space-3) var(--space-5);
+}
+
+.scale-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  list-style: none;
+}
+
+.scale-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.scale-disclosure > summary::before {
+  content: '\25B8';
+  display: inline-block;
+  color: var(--md-sys-color-primary);
+  font-size: 1.1em;
+  transition: transform var(--md-motion-short) var(--md-motion-standard);
+}
+
+.scale-disclosure[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.scale-disclosure .table-scroll {
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+/* ============================================================
+   SKILLS MATRIX: PROGRESSIVE FILTER BAR
+   ============================================================ */
+
+.filter-section {
+  padding: var(--space-7) 0;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.filter-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.filter-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--md-shape-full);
+  border: 1px solid var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--md-motion-short) var(--md-motion-standard),
+              color var(--md-motion-short) var(--md-motion-standard),
+              border-color var(--md-motion-short) var(--md-motion-standard);
+}
+
+.filter-btn:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.filter-btn[aria-pressed="true"] {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-color: var(--md-sys-color-primary);
+}
+
+.search-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: min(100%, 340px);
+  flex: 1 1 320px;
+  max-width: 460px;
+}
+
+.search-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.search-input {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--md-shape-small);
+  border: 1px solid var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.filter-status {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ============================================================
+   SKILLS MATRIX: SEMANTIC TABLES AND ONTOLOGY CHIPS
+   ============================================================ */
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-shape-medium);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+.matrix-table caption {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  background: var(--md-sys-color-surface-container-low);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.matrix-table thead th {
+  padding: var(--space-3) var(--space-4);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--md-sys-color-outline-variant);
+  vertical-align: bottom;
+}
+
+.matrix-table tbody th,
+.matrix-table tbody td {
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  vertical-align: top;
+  color: var(--md-sys-color-on-surface);
+  font-weight: 400;
+}
+
+.matrix-table tbody th {
+  font-weight: 600;
+  min-width: 185px;
+}
+
+.matrix-table tbody tr:last-child th,
+.matrix-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.matrix-table tbody tr:nth-child(even) {
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.skill-code {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--md-shape-extra-small);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  margin-right: var(--space-2);
+}
+
+.capability-area-tag {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--md-shape-full);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.level-badge--secondary {
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+}
+
+.level-descriptor {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 13.5px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.role-citation {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+  color: var(--md-sys-color-on-surface);
+}
+
+.earlier-support {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.evidence-text {
+  margin: 0 0 var(--space-2);
+  font-size: 15.5px;
+  line-height: 1.58;
+}
+
+.cipd-list,
+.ontology-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cipd-list li {
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.cipd-impact {
+  display: block;
+  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.ontology-group-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-bottom: 2px;
+}
+
+.ontology-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ontology-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--md-shape-small);
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-primary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.ontology-chip:hover {
+  background: var(--md-sys-color-surface-container-high);
+  opacity: 1;
+}
+
+.ontology-id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  word-break: break-all;
+}
+
+.ontology-index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ontology-index-list li {
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+/* ============================================================
+   FOCUS INDICATORS (WCAG 2.2 AA)
+   ============================================================ */
+
+.filter-btn:focus-visible,
+.search-input:focus-visible,
+.scale-disclosure > summary:focus-visible,
+.table-scroll:focus-visible,
+.ontology-chip:focus-visible,
+.standards-links a:focus-visible,
+.resume-section a:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+  border-radius: var(--md-shape-extra-small);
+}
+
+.on-midnight .resume-meta-strip a:focus-visible,
+.on-midnight .resume-action-bar a:focus-visible {
+  outline: 3px solid var(--md-sys-color-inverse-primary);
+  outline-offset: 3px;
+}
+
+/* ============================================================
+   STANDALONE PRINT PREVIEW SHELL (SCREEN ONLY, TOKEN-BASED)
+   ============================================================ */
+
+body.print-doc {
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+}
+
+body.print-doc .print-only {
+  display: block;
+}
+
+.print-header {
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
+  border-bottom: 2px solid var(--md-sys-color-gold-rule);
+}
+
+.print-header h1,
+.print-header .print-doc-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 1.12;
+  margin: 0 0 var(--space-1);
+  color: var(--md-sys-color-on-surface);
+}
+
+.print-header-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 var(--space-2);
+  color: var(--md-sys-color-on-surface);
+}
+
+.print-header-meta {
+  font-size: 14.5px;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ============================================================
+   RESPONSIVE BREAKPOINTS
+   ============================================================ */
+
+@media (max-width: 820px) {
+  .edu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .role-block {
+    padding: var(--space-5);
+  }
+}
+
+@media (max-width: 640px) {
+  .resume-hero {
+    padding: var(--space-14) 0 var(--space-12);
+  }
+
+  .resume-action-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .resume-action-bar > a {
+    justify-content: center;
+  }
+
+  .filter-controls-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-field {
+    max-width: none;
+  }
+}
+
+/* ============================================================
+   PRINT STYLES (A4, WCAG 2.2 AA, 12pt BODY FLOOR)
+   ============================================================ */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm;
+  }
+
+  html,
+  body,
+  html.dark,
+  html.dark body {
+    background: #FFFFFF !important;
+    color: #1D1832 !important;
+    font-family: var(--font-body);
+    font-size: 12pt !important;
+    line-height: 1.42 !important;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .back-to-top,
+  .resume-hero,
+  .resume-action-bar,
+  .filter-section,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .container,
+  .resume-prose,
+  .resume-prose--centered {
+    max-width: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .section-padding,
+  .resume-section,
+  .alternate-bg {
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    margin: 0 0 10pt !important;
+  }
+
+  .print-header {
+    padding: 0 0 8pt !important;
+    margin: 0 0 10pt !important;
+    border-bottom: 1.5pt solid #C4962A !important;
+  }
+
+  .print-header h1,
+  .print-header .print-doc-title {
+    font-family: var(--font-display);
+    font-size: 22pt !important;
+    line-height: 1.12 !important;
+    color: #1D1832 !important;
+    margin: 0 0 3pt !important;
+  }
+
+  .print-header-title {
+    font-size: 12.5pt !important;
+    font-weight: 600;
+    color: #1D1832 !important;
+    margin: 0 0 3pt !important;
+  }
+
+  .print-header-meta {
+    font-size: 10.5pt !important;
+    line-height: 1.38 !important;
+    color: #4A4468 !important;
+    margin: 0 !important;
+  }
+
+  h1, h2, h3, h4 {
+    color: #1D1832 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: 15.5pt !important;
+    line-height: 1.18 !important;
+    margin: 12pt 0 6pt !important;
+    padding-bottom: 2pt;
+    border-bottom: 0.75pt solid #C4962A;
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: 13.5pt !important;
+    line-height: 1.22 !important;
+    margin: 8pt 0 3pt !important;
+  }
+
+  h4 {
+    font-family: var(--font-body);
+    font-size: 12pt !important;
+    font-weight: 600;
+    margin: 6pt 0 2pt !important;
+  }
+
+  p,
+  li {
+    font-size: 12pt !important;
+    line-height: 1.4 !important;
+    color: #1D1832 !important;
+    text-align: left !important;
+  }
+
+  p {
+    margin: 0 0 6pt !important;
+    orphans: 3;
+    widows: 3;
+  }
+
+  a {
+    color: #1D1832 !important;
+    text-decoration: underline !important;
+    text-decoration-color: #8D85A3 !important;
+    text-underline-offset: 2px;
+  }
+
+  .engineering-callout {
+    background: #F7F4EE !important;
+    border-left: 2pt solid #C4962A !important;
+    border-radius: 0 !important;
+    padding: 6pt 8pt !important;
+    margin: 6pt 0 8pt !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .engineering-callout-label {
+    font-size: 9.5pt !important;
+    color: #4A4468 !important;
+    margin-bottom: 2pt !important;
+  }
+
+  .role-list {
+    gap: 8pt !important;
+  }
+
+  .role-block {
+    background: #FFFFFF !important;
+    border: none !important;
+    border-bottom: 0.5pt solid #D3CCC0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 0 7pt !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .role-block--multi {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .subrole-block {
+    margin-top: 5pt !important;
+    padding-top: 5pt !important;
+    border-top: 0.5pt solid #D3CCC0 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .role-header {
+    padding-bottom: 3pt !important;
+    margin-bottom: 4pt !important;
+    border-bottom: none !important;
+  }
+
+  .role-dates,
+  .subrole-dates {
+    font-size: 10.5pt !important;
+    color: #4A4468 !important;
+  }
+
+  .positions-list {
+    margin: 0 0 4pt !important;
+    gap: 1pt !important;
+  }
+
+  .accountabilities-list {
+    padding-left: 14pt !important;
+    gap: 2.5pt !important;
+  }
+
+  .advisory-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 5pt 10pt !important;
+  }
+
+  .advisory-item {
+    background: #FFFFFF !important;
+    border: 0.5pt solid #D3CCC0 !important;
+    border-radius: 3pt !important;
+    padding: 4pt 6pt !important;
+    gap: 2pt !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .advisory-role {
+    font-size: 11pt !important;
+    line-height: 1.3 !important;
+  }
+
+  .advisory-meta {
+    font-size: 10pt !important;
+    line-height: 1.3 !important;
+    color: #4A4468 !important;
+  }
+
+  .status-badge {
+    font-size: 8.5pt !important;
+    padding: 1pt 5pt !important;
+    border: 0.5pt solid #8D85A3 !important;
+  }
+
+  .status-badge--current {
+    background: #F7F4EE !important;
+    color: #5C4300 !important;
+    border-color: #C4962A !important;
+  }
+
+  .status-badge--past {
+    background: #FFFFFF !important;
+    color: #4A4468 !important;
+  }
+
+  .edu-group {
+    margin-bottom: 7pt !important;
+  }
+
+  .edu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4pt 10pt !important;
+  }
+
+  .edu-item {
+    background: #FFFFFF !important;
+    border: 0.5pt solid #D3CCC0 !important;
+    border-radius: 3pt !important;
+    padding: 4pt 6pt !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .edu-title {
+    font-size: 10.5pt !important;
+    line-height: 1.3 !important;
+  }
+
+  .edu-provider,
+  .edu-note {
+    font-size: 10.5pt !important;
+    line-height: 1.35 !important;
+    color: #4A4468 !important;
+  }
+
+  .languages-block {
+    margin-top: 6pt !important;
+    padding-top: 5pt !important;
+    border-top: 0.5pt solid #D3CCC0 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Force <details> open for print */
+  details.scale-disclosure {
+    background: #FFFFFF !important;
+    border: 0.5pt solid #D3CCC0 !important;
+    padding: 5pt 6pt !important;
+    margin-bottom: 6pt !important;
+  }
+
+  details.scale-disclosure::details-content {
+    content-visibility: visible !important;
+    display: block !important;
+  }
+
+  details.scale-disclosure > *:not(summary) {
+    display: block !important;
+  }
+
+  details.scale-disclosure > summary {
+    min-height: 0 !important;
+    font-size: 11.5pt !important;
+    margin-bottom: 4pt !important;
+  }
+
+  .table-scroll {
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  .matrix-table {
+    font-size: 10pt !important;
+    line-height: 1.35 !important;
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+
+  .matrix-table caption {
+    background: #FFFFFF !important;
+    color: #4A4468 !important;
+    font-size: 10pt !important;
+    padding: 3pt 0 !important;
+    border-bottom: 0.5pt solid #D3CCC0 !important;
+  }
+
+  .matrix-table thead {
+    display: table-header-group;
+  }
+
+  .matrix-table thead th {
+    background: #F7F4EE !important;
+    color: #1D1832 !important;
+    font-size: 9.5pt !important;
+    padding: 4pt 5pt !important;
+    border-bottom: 1pt solid #1D1832 !important;
+  }
+
+  .matrix-table tbody tr {
+    background: #FFFFFF !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .matrix-table tbody th,
+  .matrix-table tbody td {
+    padding: 4pt 5pt !important;
+    border-bottom: 0.5pt solid #D3CCC0 !important;
+    color: #1D1832 !important;
+    min-width: 0 !important;
+  }
+
+  .matrix-table .evidence-text,
+  .matrix-table .earlier-support,
+  .matrix-table li {
+    font-size: 10.5pt !important;
+    line-height: 1.38 !important;
+  }
+
+  .skill-code,
+  .level-badge,
+  .ontology-chip,
+  .standards-links a {
+    background: #F7F4EE !important;
+    color: #1D1832 !important;
+    border: 0.5pt solid #8D85A3 !important;
+    font-size: 8.5pt !important;
+    padding: 1pt 4pt !important;
+  }
+
+  .ontology-id {
+    font-size: 8pt !important;
+    color: #4A4468 !important;
+  }
+
+  .page-break-before {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .employer-logo-badge {
+    padding: 3pt 6pt !important;
+    background: #FFFFFF !important;
+    border: 0.5pt solid #D3CCC0 !important;
+  }
+
+  .employer-logo {
+    height: 18pt !important;
+    max-width: 78pt !important;
+  }
+}

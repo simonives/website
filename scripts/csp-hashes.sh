@@ -7,7 +7,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-PAGES="index.html doctrine.html track-record.html now.html governance.html 404.html"
+PAGES="index.html doctrine.html track-record.html now.html governance.html 404.html resume/index.html resume/skills-matrix.html"
 RECORDED_FILE="scripts/csp-hashes.txt"
 HASHES_FILE=$(mktemp)
 trap 'rm -f "$HASHES_FILE"' EXIT

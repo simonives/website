@@ -1,0 +1,1584 @@
+[
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "GOVN",
+    "name": "Governance",
+    "capability_area": "",
+    "level": "6",
+    "cipd_refs": [],
+    "evidence": "Established and chairs BHP's HR AI Governance Committee (from June 2026), designed the four-tier HR technology operating model and investment governance framework, and directs Digital Integrity governance from December 2026, grounded in MBA corporate governance study (AIB, 2017) and FCPHR standing (AHRI, 2025).",
+    "role": "Principal HR Technology Strategy and Transformation, BHP; Manager Digital Integrity, BHP (from December 2026)",
+    "earlier_support": "Set global HXM programme governance at Glencore, sat on statutory executive and statewide system governance boards at Queensland Health (North West Hospital and Health Service) from 2014 to 2017, and directed company governance as Managing Director of Coforma (2011 to 2014); also holds a Graduate Diploma and Graduate Certificate in Management (AIB, 2014) and BSB51107 Diploma of Management (2010).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS1254S77N9X7WW17KG6",
+        "KS124G66QWSYM012SWS5"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/9a0d0abc-010d-440b-8242-7e31510471ba",
+        "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35"
+      ],
+      "onet": [
+        "2.B.4.e",
+        "4.A.2.b.1"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "ITSP",
+    "name": "Strategic planning",
+    "capability_area": "",
+    "level": "6",
+    "cipd_refs": [],
+    "evidence": "Authored BHP's HR Technology Strategy (2026 to 2031) and secured HR Leadership Team adoption into programme delivery, applying postgraduate strategic management frameworks from his MBA (AIB, 2017) and MIT Business Process Design for Strategic Management (2020) to set multi-year platform and capital direction.",
+    "role": "Principal HR Technology Strategy and Transformation, BHP",
+    "earlier_support": "Wrote the Queensland Metals HXM strategy and five-year business case at Glencore, led People Strategy at Townsville City Council and Queensland Health (North West Hospital and Health Service), and directed commercial consulting strategy at Coforma (2011 to 2014). Holds a Graduate Diploma and Graduate Certificate in Management (AIB, 2014), FCPHR (AHRI, 2025), and an AIB MBA Advisory Committee seat.",
+    "ontology_refs": {
+      "lightcast": [
+        "KS1219261TYVPMGX8KVQ",
+        "KS4410676XDQFHN10JRT"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5",
+        "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35"
+      ],
+      "onet": [
+        "11-3021.00",
+        "4.A.2.b.4"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "POMG",
+    "name": "Portfolio management",
+    "capability_area": "",
+    "level": "6",
+    "cipd_refs": [],
+    "evidence": "Chairs BHP's HR Digital Initiatives Steering Committee and leads the HR technology portfolio stream as Manager Digital Integrity, governing an investment portfolio spanning hundreds of millions of dollars through a four-tier operating model, three-pillar investment framework, and stage-gate prioritisation.",
+    "role": "Chair, HR Digital Initiatives Steering Committee, BHP; Manager Digital Integrity, BHP (from December 2026)",
+    "earlier_support": "Sequenced multi-platform global investments at Glencore, governed the People and Culture transformation portfolio at Townsville City Council, and managed multi-client consulting delivery as Managing Director of Coforma (2011 to 2014). Formal grounding includes an MBA (AIB, 2017), Graduate Diploma in Management (AIB, 2014), BSB51107 Diploma of Management (2010), and FCPHR (AHRI, 2025).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS1282P5XDYF7DJK8L9Y",
+        "KS1254S77N9X7WW17KG6"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68",
+        "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5"
+      ],
+      "onet": [
+        "11-3021.00",
+        "4.A.2.b.6"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "PGMG",
+    "name": "Programme management",
+    "capability_area": "",
+    "level": "6",
+    "cipd_refs": [],
+    "evidence": "Designed and mobilised Glencore's global HXM programme spanning four HR platforms and six continents, leading delivery teams peaking at 200 people to take Phase 1 live across Queensland Metals in Australia.",
+    "role": "Global Head HXM Transformation, Glencore",
+    "earlier_support": "Acted as Northern and Western Queensland regional strategic lead for SAP SuccessFactors and Infor WFM at Queensland Health (North West Hospital and Health Service), led ASIF stream delivery on Virgin Australia's UNIFY programme through Coforma (2011 to 2014), and draws on an MBA (AIB, 2017), MIT Business Process Design for Strategic Management (2020), and the Prosci Leading Your Team Through Change course (2023).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS1283V6XDFZSK6YP0HF",
+        "ES11CD910322E42D479D",
+        "KSYWNNQIULQ5NK3YDR0N"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68",
+        "http://data.europa.eu/esco/skill/f0393af3-bcd9-41af-a36e-0cfb83b60081"
+      ],
+      "onet": [
+        "11-3021.00",
+        "4.A.2.b.6"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "STPL",
+    "name": "Enterprise and business architecture",
+    "capability_area": "",
+    "level": "5",
+    "cipd_refs": [],
+    "evidence": "Defines HR technology target-state architecture and multi-year capability roadmaps at BHP, and previously directed federated process and platform architecture across six continents and four HR platforms at Glencore, informed by MIT Business Process Design for Strategic Management (2020).",
+    "role": "Principal HR Technology Strategy and Transformation, BHP; Global Head HXM Transformation, Glencore",
+    "earlier_support": "Redesigned council-wide HR service architecture at Townsville City Council, sat on the statewide Integrated Workforce Management Business Solutions Authority while at Queensland Health (North West Hospital and Health Service), and aligned ASIF operational workflows on Virgin Australia's UNIFY programme (Coforma, 2011 to 2014); supplemented by LinkedIn Learning Six Sigma Black Belt and Green Belt overview courses (2023) and an MBA (AIB, 2017).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS1238M5Z5N1SZVZFMQD",
+        "KS4410676XDQFHN10JRT"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/ee3c1d54-f46a-43c7-a0f9-0ba3648164d0",
+        "http://data.europa.eu/esco/skill/4d85b881-e490-4b4c-897a-2faa4ef53956"
+      ],
+      "onet": [
+        "11-3021.00",
+        "2.B.4.g"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "BENM",
+    "name": "Benefits management",
+    "capability_area": "",
+    "level": "5",
+    "cipd_refs": [],
+    "evidence": "Built and governs BHP's integrated HR project delivery model, requiring funded initiatives to establish baseline metrics and verify value realisation from business case approval through post-implementation review.",
+    "role": "Principal HR Technology Strategy and Transformation, BHP",
+    "earlier_support": "Validated more than 70 per cent training cost reductions and HR data warehouse outcomes at Glencore, set statewide KPI baselines from Queensland Health (North West Hospital and Health Service) in 2014, and supported operational adoption outcomes on Virgin Australia's UNIFY programme (2011 to 2014). Grounded in an MBA (AIB, 2017), MIT Business Process Design for Strategic Management (2020), the Prosci Leading Your Team Through Change course (2023), and LinkedIn Learning Six Sigma Black Belt and Green Belt overview courses (2023).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS1282P5XDYF7DJK8L9Y",
+        "KS1283V6XDFZSK6YP0HF"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68",
+        "http://data.europa.eu/esco/skill/f263da7f-0708-42c2-b1a9-39083416f632"
+      ],
+      "onet": [
+        "13-1111.00",
+        "2.B.4.h"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "FMIT",
+    "name": "Financial management",
+    "capability_area": "",
+    "level": "5",
+    "cipd_refs": [],
+    "evidence": "Oversees multi-year HR technology business cases, investment appraisal, and stage-gate capital governance at BHP from funding approval through post-implementation review, applying postgraduate financial discipline from his MBA (AIB, 2017) and Graduate Diploma and Graduate Certificate in Management (AIB, 2014).",
+    "role": "Chair, HR Digital Initiatives Steering Committee, BHP",
+    "earlier_support": "Secured multi-year global HXM capital at Glencore, delivered SAP FAMMIS and DSS budget analysis as Finance Consultant at Queensland Health (North West Hospital and Health Service) in 2014, held profit-and-loss accountability as Managing Director of Coforma (2011 to 2014), managed regional VET funding at isaSKILLS (2009 to 2011) and hospitality budgets at the Bhaktivedanta Benevolent Association (2004 to 2009), and holds BSB51107 Diploma of Management (2010).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS1282P5XDYF7DJK8L9Y",
+        "KS124G66QWSYM012SWS5"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35"
+      ],
+      "onet": [
+        "2.C.1.a",
+        "2.B.4.e"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "SUPP",
+    "name": "Supplier management",
+    "capability_area": "",
+    "level": "5",
+    "cipd_refs": [],
+    "evidence": "Governed public-sector procurement, commercial terms, and supplier delivery for ServiceNow HRSD at Townsville City Council from tender selection through go-live, and directed global systems integrators and software vendors across four HR platforms at Glencore.",
+    "role": "Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council; Global Head HXM Transformation, Glencore",
+    "earlier_support": "Trained in commercial negotiation through The University of Queensland Optimising Influence in Negotiation (2019), an MBA (AIB, 2017), Graduate Diploma in Management (AIB, 2014), and BSB51107 Diploma of Management (2010); earlier managed client and subcontractor agreements at Coforma (2011 to 2014), funded training contracts at isaSKILLS (2009 to 2011), and supplier operations at the Bhaktivedanta Benevolent Association (2004 to 2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124G66QWSYM012SWS5",
+        "KSYWNNQIULQ5NK3YDR0N"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35"
+      ],
+      "onet": [
+        "2.B.1.d",
+        "2.C.1.a"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "AIDE",
+    "name": "Artificial intelligence (AI) and data ethics",
+    "capability_area": "",
+    "level": "6",
+    "cipd_refs": [],
+    "evidence": "Sets enterprise ethical control direction and approves HR AI capabilities as Chair of BHP's HR AI Governance Committee, aligning assurance to NIST AI RMF, ISO/IEC 42001, Australia's AI Ethics Principles, and the EU AI Act, grounded in formal ethics and epistemology coursework from a Bachelor of Philosophy (non-Award, Open Learning Australia, 2008).",
+    "role": "Chair, HR AI Governance Committee, BHP",
+    "earlier_support": "Completed undergraduate philosophy units via Open Learning Australia across Macquarie University, The University of Queensland, University of South Australia, La Trobe University, Griffith University, and Murdoch University (non-Award, 2008), alongside the University of Pennsylvania Gamification course on behavioural design (2013) and ACHS Root Cause Analysis (2015); spoke on HR AI algorithmic bias in 2019 and authored the 2026 Phronesis monograph Where Accountability Sits.",
+    "ontology_refs": {
+      "lightcast": [
+        "ES3D1165EBE9B0237FEF",
+        "ES68A5FAD2C5DDB155FB"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2",
+        "http://data.europa.eu/esco/skill/9a0d0abc-010d-440b-8242-7e31510471ba"
+      ],
+      "onet": [
+        "2.C.8.b",
+        "2.B.4.e"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "BURM",
+    "name": "Risk management",
+    "capability_area": "",
+    "level": "5",
+    "cipd_refs": [],
+    "evidence": "Establishes risk controls and escalation thresholds for HR AI capabilities and HR technology programmes at BHP, and previously headed Clinical Safety and Risk for 11 remote hospitals at Queensland Health (North West Hospital and Health Service), applying Australian Council on Healthcare Standards (ACHS) Root Cause Analysis (2015).",
+    "role": "Principal HR Technology Strategy and Transformation, BHP; Executive Director People and Performance, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Served on the statewide Queensland Integrated Safety Information Management Project Steering Committee (2014 to 2017), completed Krause Mining Supervisor S123 (2017) and RIIVEH305A Operate and Maintain a Four Wheel Drive Vehicle (2011) for site and remote-travel risk, supported ASIF safety systems change on Virgin Australia's UNIFY programme (2011 to 2014), and managed kitchen food-safety compliance at the Bhaktivedanta Benevolent Association (2004 to 2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS125ZB6BWF5RY40BH1B",
+        "KS1254S77N9X7WW17KG6"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/69cfc5ed-6569-4aca-a4cc-fd782ba51d9c",
+        "http://data.europa.eu/esco/skill/96550830-539b-4746-96aa-92aa4959945d"
+      ],
+      "onet": [
+        "2.B.4.h",
+        "4.A.2.b.1"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "PEDP",
+    "name": "Information and data compliance",
+    "capability_area": "",
+    "level": "4",
+    "cipd_refs": [],
+    "evidence": "Partners across HR Governance on HR data compliance and defined pre-production data and human-oversight requirements for HR AI capabilities, operating at SFIA Level 4 enablement scope alongside specialist legal and statutory privacy teams.",
+    "role": "Chair, HR AI Governance Committee, BHP",
+    "earlier_support": "Oversaw sensitive clinical, safety, and employee relations records at Queensland Health (North West Hospital and Health Service) and Townsville City Council, and directed nationally audited VET student-record compliance at The Spectrum Organization (2013 to 2014) and isaSKILLS (2009 to 2011); backed by ACHS Root Cause Analysis (2015), Krause Mining Supervisor S123 (2017), and TAE80210 Vocational Graduate Diploma in Management (Learning) (2012).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS122P378DGNVX4NKQKN",
+        "KS1254S77N9X7WW17KG6"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/9a0d0abc-010d-440b-8242-7e31510471ba",
+        "http://data.europa.eu/esco/skill/69cfc5ed-6569-4aca-a4cc-fd782ba51d9c"
+      ],
+      "onet": [
+        "2.C.8.b",
+        "2.B.4.h"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "CIPM",
+    "name": "Organisational change management",
+    "capability_area": "",
+    "level": "5",
+    "cipd_refs": [],
+    "evidence": "Transformed the People and Culture operating model at Townsville City Council and led council-wide organisational change for ServiceNow HRSD and Chris21 uplift, applying structured adoption methods from the Prosci Leading Your Team Through Change course (2023).",
+    "role": "Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council",
+    "earlier_support": "Guided divisional restructure and HXM change at Glencore, regional SAP SuccessFactors and Infor WFM adoption at Queensland Health (North West Hospital and Health Service) from 2014 to 2017, and ASIF operational change on Virgin Australia's UNIFY programme as Managing Director of Coforma (2011 to 2014); also holds MIT Business Process Design for Strategic Management (2020), Herrmann HBDI Certified Practitioner (2014), and LinkedIn Learning Six Sigma Black Belt and Green Belt overview courses (2023).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS121T569X502KJPS0F3",
+        "KS127FQ6L0G5SBYPYZ26",
+        "KSYWNNQIULQ5NK3YDR0N"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/3c03ee71-4a23-448f-b79e-81fd75d27dca",
+        "http://data.europa.eu/esco/skill/c4272323-cce6-4535-ac71-4f6841f4f89a"
+      ],
+      "onet": [
+        "13-1111.00",
+        "4.A.2.b.6"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "ETMG",
+    "name": "Learning and development management",
+    "capability_area": "",
+    "level": "5",
+    "cipd_refs": [],
+    "evidence": "Redesigned high-risk and plant-accredited training strategy at Queensland Metals, cutting training costs by more than 70 per cent and lifting facilitation efficiency by more than 25 per cent, anchored in TAE80210 Vocational Graduate Diploma (2012) and TAE70210 Vocational Graduate Certificate in Management (Learning) (2011) qualifications; sits on BHP's Global Learning Council.",
+    "role": "Manager Human Resources and Training, Queensland Metals (Glencore); Member, Global Learning Council, BHP",
+    "earlier_support": "Led national VET operations at The Spectrum Organization (2013 to 2014), chaired the Learning, Development and Performance Committee at Queensland Health (North West Hospital and Health Service), delivered learning consulting for Virgin Australia's UNIFY programme and SKILLED Group via Coforma (2011 to 2014), and headed regional and Indigenous VET at isaSKILLS in Mount Isa (2009 to 2011). Holds TAA50104 Diploma of Training and Assessment (2011), TAE40110 (2012) and TAA40104 (2009) Cert IVs, 30747QLD Certificate II and 30746QLD Statement of Attainment in Indigenous Driver Education (2009), Herrmann HBDI Certified Practitioner (2014), and the UPenn Gamification course (2013).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS127FQ6L0G5SBYPYZ26",
+        "KS124TG6C6GQ3RGYBJ3G"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/714eebcb-569a-4f1b-b592-28f70b59a9ba",
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536"
+      ],
+      "onet": [
+        "11-3131.00",
+        "2.C.6"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "WFPL",
+    "name": "Workforce planning",
+    "capability_area": "",
+    "level": "5",
+    "cipd_refs": [],
+    "evidence": "Chaired the Strategic Workforce Planning Committee across 11 remote and regional facilities from Mount Isa to Mornington Island at Queensland Health (North West Hospital and Health Service), balancing clinical, Indigenous health, and operational staffing models; at BHP, governs HR technology enabling skills-based workforce planning.",
+    "role": "Director People and Culture, Queensland Health (North West Hospital and Health Service); Principal HR Technology Strategy and Transformation, BHP",
+    "earlier_support": "Delivered statewide Workforce Analytics Network KPI and Target Setting Project Lead work and SAP FAMMIS and DSS financial reporting at Queensland Health (North West Hospital and Health Service) starting in 2014, advised SKILLED Group via Coforma (2011 to 2012), and built regional and Indigenous employment pipelines at isaSKILLS / Job Futures in Mount Isa (2009 to 2011). Supported by FCPHR standing (AHRI, 2025), an MBA (AIB, 2017), Graduate Diploma in Management (AIB, 2014), and BSB51107 Diploma of Management (2010).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G",
+        "KS1219261TYVPMGX8KVQ"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/b22e46d7-1c5f-4837-943f-7f75531acc26",
+        "http://data.europa.eu/esco/skill/e437eba1-3e22-41f2-8703-741e94785cba"
+      ],
+      "onet": [
+        "11-3121.00",
+        "2.B.5.d"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "RLMT",
+    "name": "Stakeholder relationship management",
+    "capability_area": "",
+    "level": "5",
+    "cipd_refs": [],
+    "evidence": "Aligns senior technology, legal, risk, and people executives across BHP's HR digital and AI governance steering committees, and previously chaired the Union Consultative Forum at Queensland Health (North West Hospital and Health Service), drawing on The University of Queensland Optimising Influence in Negotiation (2019) and CHC42308 Certificate IV in Mediation (2011).",
+    "role": "Principal HR Technology Strategy and Transformation, BHP; Executive Director People and Performance, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Negotiated multi-union agreements at Glencore Mount Isa Mines and Townsville City Council, contributes industry counsel across SAP, ServiceNow, AHRI Queensland State, and AIB advisory bodies, led client partnerships at Coforma (2011 to 2014) and community stakeholder operations at the Bhaktivedanta Benevolent Association (2004 to 2009), and holds Herrmann HBDI Certified Practitioner (2014) and QUT Leading Self and Others (2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124G66QWSYM012SWS5",
+        "KS1219261TYVPMGX8KVQ"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/f263da7f-0708-42c2-b1a9-39083416f632"
+      ],
+      "onet": [
+        "2.B.1.d",
+        "4.A.2.b.1"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "DATM",
+    "name": "Data management",
+    "capability_area": "",
+    "level": "5",
+    "cipd_refs": [],
+    "evidence": "Designed the Australian Copper Division HR data warehouse, wrote its business case, and led delivery to validated operational outcomes across five mining and processing sites, applying analytical rigour from an MBA (AIB, 2017).",
+    "role": "Superintendent Human Resources, Glencore Mount Isa Mines; Finance Consultant and Director People and Culture, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Served as Workforce Analytics Network KPI and Target Setting Project Lead and Finance Consultant (SAP FAMMIS and DSS reporting, 2014) at Queensland Health (North West Hospital and Health Service); completed MIT Business Process Design for Strategic Management (2020) and LinkedIn Learning Six Sigma Black Belt and Green Belt overview courses (2023).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS122P378DGNVX4NKQKN",
+        "KS1254S77N9X7WW17KG6"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/4d85b881-e490-4b4c-897a-2faa4ef53956",
+        "http://data.europa.eu/esco/skill/f263da7f-0708-42c2-b1a9-39083416f632"
+      ],
+      "onet": [
+        "2.B.4.g",
+        "4.A.2.a.4"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "PEMT",
+    "name": "Performance management",
+    "capability_area": "",
+    "level": "5",
+    "cipd_refs": [],
+    "evidence": "Aligned divisional performance management frameworks across Townsville City Council, Glencore Metals, and Queensland Health (North West Hospital and Health Service), linking operational targets to capability reviews and Herrmann HBDI Certified Practitioner (2014) team diagnostics.",
+    "role": "Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council; Manager Human Resources and Training, Queensland Metals (Glencore); Executive Director People and Performance, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Chaired the Learning, Development and Performance Committee at Queensland Health (North West Hospital and Health Service), following national and regional team management at The Spectrum Organization (2013 to 2014), SKILLED Group (2011 to 2012), isaSKILLS / Job Futures (2009 to 2011), and the Bhaktivedanta Benevolent Association (2004 to 2009); holds TAE80210 Vocational Graduate Diploma in Management (Learning) (2012), BSB51107 Diploma of Management (2010), Krause Mining Supervisor S123 (2017), and QUT Leading Self and Others (2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G",
+        "KS127FQ6L0G5SBYPYZ26"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536",
+        "http://data.europa.eu/esco/skill/714eebcb-569a-4f1b-b592-28f70b59a9ba"
+      ],
+      "onet": [
+        "11-3121.00",
+        "4.A.4.b.4"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "PROG",
+    "name": "Programming/software development",
+    "capability_area": "",
+    "level": "3",
+    "cipd_refs": [],
+    "evidence": "Builds and maintains AI governance and Model Context Protocol (MCP) tools at github.com/simonives outside BHP; AI coding agents generate code under Simon's specification, testing, deployment, and security accountability.",
+    "role": "Independent Personal Engineering Practice (github.com/simonives)",
+    "earlier_support": "Authors and reviews Python and TypeScript repositories backed by automated schema validation and test checks, drawing on formal logic from Bachelor of Philosophy (non-Award) study via Open Learning Australia (2008), MIT Business Process Design for Strategic Management (2020), and interactive systems mechanics from the University of Pennsylvania Gamification course (2013).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS120BV6SR75RBKQH0G3",
+        "ES68A5FAD2C5DDB155FB"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2"
+      ],
+      "onet": [
+        "2.C.3.a",
+        "2.B.2.i"
+      ]
+    }
+  },
+  {
+    "framework": "SFIA9",
+    "kind": "skill",
+    "code": "SINT",
+    "name": "Systems integration and build",
+    "capability_area": "",
+    "level": "4",
+    "cipd_refs": [],
+    "evidence": "Integrates Model Context Protocol (MCP) servers and deploys self-hosted containerised services on private networks with automated test suites, conducted as personal engineering work outside BHP.",
+    "role": "Independent Personal Engineering Practice (github.com/simonives)",
+    "earlier_support": "Connects structured data stores, external research APIs, and deterministic policy checks into working software pipelines at github.com/simonives; informed by MIT Business Process Design for Strategic Management (2020), LinkedIn Learning Six Sigma Black Belt and Green Belt overview courses (2023), and earlier ASIF operational systems cutover leadership on Virgin Australia's UNIFY programme via Coforma (2011 to 2014).",
+    "ontology_refs": {
+      "lightcast": [
+        "ES68A5FAD2C5DDB155FB",
+        "ES2EF4EE598CAAF91D6C"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/4d85b881-e490-4b4c-897a-2faa4ef53956",
+        "http://data.europa.eu/esco/skill/69cfc5ed-6569-4aca-a4cc-fd782ba51d9c"
+      ],
+      "onet": [
+        "2.C.3.a",
+        "2.B.4.g"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "behaviour",
+    "code": "B1",
+    "name": "Critical thinker",
+    "capability_area": "Core Behaviours",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-evidence-based-practice",
+      "cipd-situational-decision-making"
+    ],
+    "evidence": "Applies conceptual analysis from Bachelor of Philosophy (non-Award) study via Open Learning Australia across Macquarie University, The University of Queensland, University of South Australia, La Trobe University, Griffith University, and Murdoch University (2008) alongside an MBA (AIB, 2017) to test first assumptions and author BHP's HR Technology Strategy (2026 to 2031).",
+    "role": "Principal HR Technology Strategy and Transformation, BHP; Executive Director People and Performance, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Trained in Australian Council on Healthcare Standards (ACHS) Root Cause Analysis (2015), MIT Business Process Design for Strategic Management (2020), and Herrmann HBDI Certified Practitioner (2014); directed Clinical Safety and Risk and served as Finance Consultant (2014) at Queensland Health (North West Hospital and Health Service), and wrote the 2026 Phronesis monograph Where Accountability Sits.",
+    "ontology_refs": {
+      "lightcast": [
+        "KS1219261TYVPMGX8KVQ"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5"
+      ],
+      "onet": [
+        "2.B.2.i",
+        "2.B.4.e"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "behaviour",
+    "code": "B2",
+    "name": "Inclusive",
+    "capability_area": "Core Behaviours",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-working-inclusively",
+      "cipd-culture-behaviour"
+    ],
+    "evidence": "Led the Indigenous Advisory function for 11 remote facilities from Mount Isa to Mornington Island at Queensland Health (North West Hospital and Health Service), working alongside Traditional Owners, Elders, and clinical leaders to strengthen culturally safe care and Indigenous employment.",
+    "role": "Executive Director People and Performance, Queensland Health (North West Hospital and Health Service); Executive Manager Learning and Development, isaSKILLS / Job Futures",
+    "earlier_support": "Led regional employment and Indigenous vocational programmes in Mount Isa at isaSKILLS / Job Futures (2009 to 2011) and community hospitality operations at the Bhaktivedanta Benevolent Association (2004 to 2009); holds 30747QLD Certificate II and 30746QLD Statement of Attainment in Indigenous Driver Education (2009), RIIVEH305A Operate and Maintain a Four Wheel Drive Vehicle (2011), TAE80210 Vocational Graduate Diploma in Management (Learning) (2012), and Herrmann HBDI Certified Practitioner (2014).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536"
+      ],
+      "onet": [
+        "2.C.1.f",
+        "4.A.4.b.4"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "behaviour",
+    "code": "B3",
+    "name": "Supportive",
+    "capability_area": "Core Behaviours",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-valuing-people",
+      "cipd-learning-development"
+    ],
+    "evidence": "Mentors HR practitioners through the AHRI mentoring programme as an FCPHR (2025), has coached QUT MBA and Masters candidates on leadership transition since 2021, and sits on BHP's Global Learning Council.",
+    "role": "Practitioner Mentor, Australian HR Institute (AHRI); MBA and Masters Mentor, Queensland University of Technology (QUT); National Training Manager, The Spectrum Organization",
+    "earlier_support": "Built educator and frontline capability at The Spectrum Organization (2013 to 2014), SKILLED Group (2011 to 2012), isaSKILLS / Job Futures (2009 to 2011), and the Bhaktivedanta Benevolent Association (2004 to 2009), plus Volunteer Mentor service with Elev8Me Australia (2020 to 2021); holds TAE80210 (2012), TAE70210 Vocational Graduate Certificate in Management (Learning) (2011), TAA50104 Diploma of Training and Assessment (2011), TAE40110 (2012) and TAA40104 (2009) Certificates IV in Training and Assessment, Herrmann HBDI Certified Practitioner (2014), and QUT Leading Self and Others (2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS127FQ6L0G5SBYPYZ26"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/714eebcb-569a-4f1b-b592-28f70b59a9ba"
+      ],
+      "onet": [
+        "11-3131.00",
+        "4.A.4.b.4"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "behaviour",
+    "code": "B4",
+    "name": "Adaptable",
+    "capability_area": "Core Behaviours",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-change",
+      "cipd-situational-decision-making"
+    ],
+    "evidence": "Carried a concurrent second Senior Officer role as Head of Business Partnering and Employee Relations alongside council-wide People and Culture transformation during active enterprise bargaining at Townsville City Council, applying transition methods from Prosci Leading Your Team Through Change (2023).",
+    "role": "Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council; Managing Director, Coforma",
+    "earlier_support": "Sustained deliberate sector pivots across culinary and operational management at the Bhaktivedanta Benevolent Association (2004 to 2009), remote VET at isaSKILLS (2009 to 2011), aviation change leadership on Virgin Australia's UNIFY programme via Coforma (2011 to 2014), remote health at Queensland Health (North West Hospital and Health Service) (2014 to 2017), and global mining; backed by BSB51107 Diploma of Management (2010), Graduate Diploma and Graduate Certificate in Management (AIB, 2014), MIT Business Process Design for Strategic Management (2020), and LinkedIn Learning Six Sigma Black Belt and Green Belt overview courses (2023).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS121T569X502KJPS0F3"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/3c03ee71-4a23-448f-b79e-81fd75d27dca"
+      ],
+      "onet": [
+        "2.B.2.i",
+        "4.A.2.b.1"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "behaviour",
+    "code": "B5",
+    "name": "Commercial",
+    "capability_area": "Core Behaviours",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-commercial-drive",
+      "cipd-business-acumen"
+    ],
+    "evidence": "Authored and won approval for the five-year Queensland Metals HXM business case at Glencore before promotion to Global Head HXM Transformation, and governs commercial investment across BHP's HR technology portfolio, backed by an MBA (AIB, 2017).",
+    "role": "Chair, HR Digital Initiatives Steering Committee, BHP; Global Head HXM Transformation, Glencore; Managing Director, Coforma",
+    "earlier_support": "Held profit-and-loss accountability as Managing Director of Coforma (2011 to 2014 active consulting across Virgin Australia's UNIFY programme and SKILLED Group), served as Finance Consultant at Queensland Health (North West Hospital and Health Service) (2014), and ran commercial operations at The Spectrum Organization (2013 to 2014) and the Bhaktivedanta Benevolent Association (2004 to 2009); holds a Graduate Diploma and Graduate Certificate in Management (AIB, 2014), BSB51107 Diploma of Management (2010), FCPHR (AHRI, 2025), and sits on AIB's MBA Advisory Committee.",
+    "ontology_refs": {
+      "lightcast": [
+        "KS1219261TYVPMGX8KVQ",
+        "KS1282P5XDYF7DJK8L9Y"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5"
+      ],
+      "onet": [
+        "2.C.1.a",
+        "2.B.4.e"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "behaviour",
+    "code": "B6",
+    "name": "Ethical",
+    "capability_area": "Core Behaviours",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-ethical-practice",
+      "cipd-technology-people"
+    ],
+    "evidence": "Chairs BHP's HR AI Governance Committee, enforcing human-accountability gates and ethical controls aligned to Australian and international AI assurance standards, grounded in normative ethics from Bachelor of Philosophy (non-Award) study via Open Learning Australia (2008).",
+    "role": "Chair, HR AI Governance Committee, BHP; Queensland State Councillor, Australian HR Institute (AHRI)",
+    "earlier_support": "Holds FCPHR designation (AHRI, 2025), ACHS Root Cause Analysis training (2015), and CHC42308 Certificate IV in Mediation (2011); oversaw Clinical Safety and Risk and Indigenous Advisory at Queensland Health (North West Hospital and Health Service) (2017), chaired the Casa Grande Ball Benefit Fund Association (2019 to 2022), managed charitable hospitality with the Bhaktivedanta Benevolent Association (2004 to 2009), and published the Phronesis monograph Where Accountability Sits (2026).",
+    "ontology_refs": {
+      "lightcast": [
+        "ES3D1165EBE9B0237FEF",
+        "KS124G66QWSYM012SWS5"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/9a0d0abc-010d-440b-8242-7e31510471ba"
+      ],
+      "onet": [
+        "2.C.8.b",
+        "2.B.4.e"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "behaviour",
+    "code": "B7",
+    "name": "Credible",
+    "capability_area": "Core Behaviours",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-professional-courage-influence",
+      "cipd-business-acumen"
+    ],
+    "evidence": "Won HR Leadership Team adoption of BHP's HR Technology Strategy (2026 to 2031) and appointment as Manager Digital Integrity; holds FCPHR designation (AHRI, 2025), an MBA (AIB, 2017), and concurrent executive advisory seats with global enterprise HR platform vendors.",
+    "role": "Principal HR Technology Strategy and Transformation and Manager Digital Integrity (from December 2026), BHP; Fellow Certified Practitioner HR (FCPHR)",
+    "earlier_support": "Earned successive internal promotions at Glencore (Superintendent HR to Global Head HXM Transformation) and Queensland Health (North West Hospital and Health Service) (Finance Consultant in 2014 to Executive Director People and Performance in 2017), building on Managing Director accountability at Coforma (2011 to 2014) and National Training Manager service at The Spectrum Organization (2013 to 2014); holds a Graduate Diploma and Graduate Certificate in Management (AIB, 2014), BSB51107 Diploma of Management (2010), and sits on the AHRI Queensland State Council and AIB MBA Advisory Committee.",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124G66QWSYM012SWS5",
+        "KS1219261TYVPMGX8KVQ"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5"
+      ],
+      "onet": [
+        "11-3121.00",
+        "2.B.4.e"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "behaviour",
+    "code": "B8",
+    "name": "Courageous",
+    "capability_area": "Core Behaviours",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-professional-courage-influence",
+      "cipd-employee-relations"
+    ],
+    "evidence": "Holds approval and veto authority over HR AI capabilities as Chair of BHP's HR AI Governance Committee, represented the employer on five concurrent enterprise agreements to Fair Work Commission approval at Glencore Mount Isa Mines, and chaired the Union Consultative Forum at Queensland Health (North West Hospital and Health Service).",
+    "role": "Chair, HR AI Governance Committee, BHP; Superintendent Human Resources, Glencore Mount Isa Mines; Director People and Culture, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Completed The University of Queensland's Optimising Influence in Negotiation (2019), Krause Mining Supervisor S123 (2017), ACHS Root Cause Analysis (2015), and CHC42308 Certificate IV in Mediation (TAFE Queensland, 2011), applied across multi-union workplace disputes, clinical risk escalations, regional VET delivery at isaSKILLS (2009 to 2011), and operational management at the Bhaktivedanta Benevolent Association (2004 to 2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS123HY632SN16C83GM6",
+        "ES47BA93FC30E2F301DC"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536"
+      ],
+      "onet": [
+        "2.B.1.d",
+        "4.A.2.b.1"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "behaviour",
+    "code": "B9",
+    "name": "Resilient",
+    "capability_area": "Core Behaviours",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-professional-courage-influence",
+      "cipd-change"
+    ],
+    "evidence": "Led HR and operational training through Glencore Metals' COVID-19 response during a divisional restructure, and subsequently carried two concurrent Senior Officer appointments through active enterprise bargaining at Townsville City Council.",
+    "role": "Manager Human Resources and Training, Queensland Metals (Glencore); Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council; Executive Director People and Performance, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Directed workforce recovery and staffing continuity across 11 remote facilities at Queensland Health (North West Hospital and Health Service) (2014 to 2017), following remote Mount Isa programme delivery at isaSKILLS / Job Futures (2009 to 2011) and high-tempo operational and culinary management at the Bhaktivedanta Benevolent Association (2004 to 2009); completed an MBA (AIB, 2017) alongside full-time remote executive duties, plus Prosci Leading Your Team Through Change (2023), Krause Mining Supervisor S123 (2017), CHC42308 Certificate IV in Mediation (2011), RIIVEH305A Operate and Maintain a Four Wheel Drive Vehicle (2011), and QUT Leading Self and Others (2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS121T569X502KJPS0F3",
+        "KS125ZB6BWF5RY40BH1B"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/96550830-539b-4746-96aa-92aa4959945d",
+        "http://data.europa.eu/esco/skill/3c03ee71-4a23-448f-b79e-81fd75d27dca"
+      ],
+      "onet": [
+        "2.B.2.i",
+        "4.A.2.b.1"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "behaviour",
+    "code": "B10",
+    "name": "Future oriented",
+    "capability_area": "Core Behaviours",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-technology-people",
+      "cipd-insights-focused"
+    ],
+    "evidence": "Shapes BHP's 2026 to 2031 HR technology roadmap and Digital Integrity governance structures to prepare people systems for emerging automation and skills-based work, while contributing product-horizon counsel on global enterprise platform vendor advisory boards.",
+    "role": "Principal HR Technology Strategy and Transformation, BHP; Manager Digital Integrity, BHP (from December 2026)",
+    "earlier_support": "Publishes Phronesis (including the 2026 monograph Where Accountability Sits) and presented early on algorithmic bias in HR AI at a 2019 workforce analytics conference; integrates Bachelor of Philosophy (non-Award) study via Open Learning Australia across six Australian universities (2008), an MBA (AIB, 2017), and MIT Business Process Design for Strategic Management (2020) with early digital adoption through the University of Pennsylvania Gamification course (2013), TAE80210 (2012), and Virgin Australia's UNIFY programme via Coforma (2011 to 2014).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS4410676XDQFHN10JRT",
+        "KS120BV6SR75RBKQH0G3"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5",
+        "http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2"
+      ],
+      "onet": [
+        "4.A.2.b.4",
+        "2.B.4.g"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S01",
+    "name": "Strategic Leadership",
+    "capability_area": "Business Strategy",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-business-acumen",
+      "cipd-professional-courage-influence"
+    ],
+    "evidence": "Leads BHP's HR technology portfolio and AI and digital governance streams, setting multi-year investment priorities; underpinned by an MBA (AIB, 2017) and FCPHR standing (AHRI, 2025).",
+    "role": "Manager Digital Integrity, BHP; Fellow Certified Practitioner HR (FCPHR); MBA (AIB)",
+    "earlier_support": "Holds a Graduate Diploma in Management (AIB, 2014) and completed QUT Leading Self and Others (2009). Earlier led three divisions across 11 remote facilities at Queensland Health (North West Hospital and Health Service), ran Coforma as Managing Director (2011 to 2014 active consulting), and managed multi-site operations at the Bhaktivedanta Benevolent Association (2004 to 2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS1219261TYVPMGX8KVQ",
+        "KS124G66QWSYM012SWS5"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5",
+        "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35"
+      ],
+      "onet": [
+        "11-3121.00",
+        "4.A.2.b.4"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S02",
+    "name": "HR Strategy",
+    "capability_area": "Business Strategy",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-people-practice",
+      "cipd-business-acumen"
+    ],
+    "evidence": "Authored BHP's HR Technology Strategy (2026 to 2031), adopted by the HR Leadership Team into programme delivery under a four-tier operating model; recognised as a Fellow Certified Practitioner HR (FCPHR, AHRI, 2025).",
+    "role": "Principal HR Technology Strategy and Transformation, BHP; Fellow Certified Practitioner HR (FCPHR)",
+    "earlier_support": "Redesigned council-wide HR service delivery at Townsville City Council, advised clients on capability strategy as Managing Director of Coforma (2011 to 2014), and directed national RTO strategy at The Spectrum Organization (2013 to 2014). Backed by an MBA (AIB, 2017), Graduate Certificate in Management (AIB, 2014), and TAE80210 Vocational Graduate Diploma in Management (Learning) (2012).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS4410676XDQFHN10JRT",
+        "KS124TG6C6GQ3RGYBJ3G"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5",
+        "http://data.europa.eu/esco/skill/e437eba1-3e22-41f2-8703-741e94785cba"
+      ],
+      "onet": [
+        "11-3121.00",
+        "4.A.2.b.4"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S03",
+    "name": "Business Acumen",
+    "capability_area": "Business Strategy",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-business-acumen",
+      "cipd-commercial-drive"
+    ],
+    "evidence": "Authored and won capital approval for the five-year Queensland Metals HXM business case at Glencore before promotion to Global Head HXM Transformation, applying postgraduate finance and strategy training from an MBA (AIB, 2017).",
+    "role": "Manager Human Resources and Training, Queensland Metals (Glencore); Managing Director, Coforma; MBA (AIB)",
+    "earlier_support": "Worked as Finance Consultant at Queensland Health (North West Hospital and Health Service) from June to August 2014 covering fiscal reporting, budgets, audit, and fringe benefits tax, following profit-and-loss leadership at Coforma (2011 to 2014) and multi-site hospitality management at the Bhaktivedanta Benevolent Association (2004 to 2009). Holds a Graduate Diploma and Graduate Certificate in Management (AIB, 2014), BSB51107 Diploma of Management (2010), and MIT Business Process Design for Strategic Management (2020).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS1219261TYVPMGX8KVQ",
+        "KS1282P5XDYF7DJK8L9Y"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5",
+        "http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68"
+      ],
+      "onet": [
+        "2.C.1.a",
+        "2.B.4.e"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S04",
+    "name": "Change Management",
+    "capability_area": "Organisational Enablement",
+    "level": "Advanced",
+    "cipd_refs": [
+      "cipd-change",
+      "cipd-organisation-development-design"
+    ],
+    "evidence": "Built change management into BHP's integrated HR project delivery model and applied Lean and Toyota Production System principles through the BHP Operating System (BOS), informed by Prosci and MIT process design training.",
+    "role": "Principal HR Technology Strategy and Transformation, BHP; Managing Director, Coforma (Virgin Australia UNIFY programme)",
+    "earlier_support": "Completed Prosci Leading Your Team Through Change (2023), MIT Business Process Design for Strategic Management (2020), LinkedIn Learning Six Sigma Black Belt and Green Belt overview courses (2023), and a Graduate Diploma in Management (AIB, 2014). Earlier led ASIF group learning and change on Virgin Australia's UNIFY programme via Coforma (2011 to 2014) and operational transitions at Queensland Health (North West Hospital and Health Service), Glencore, and Townsville City Council.",
+    "ontology_refs": {
+      "lightcast": [
+        "KS121T569X502KJPS0F3",
+        "KS127FQ6L0G5SBYPYZ26"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/3c03ee71-4a23-448f-b79e-81fd75d27dca",
+        "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35"
+      ],
+      "onet": [
+        "13-1111.00",
+        "4.A.2.b.6"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S05",
+    "name": "HR Operations and Compliance",
+    "capability_area": "Organisational Enablement",
+    "level": "Advanced",
+    "cipd_refs": [
+      "cipd-people-practice",
+      "cipd-employee-relations"
+    ],
+    "evidence": "Directed HR service delivery, award interpretation, and statutory compliance across unionised workforces at Townsville City Council, Glencore Mount Isa Mines, and Queensland Health (North West Hospital and Health Service).",
+    "role": "Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council; Superintendent Human Resources, Glencore Mount Isa Mines; Director People and Culture, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Published standalone commentary on Australian wage governance and statutory underpayments policy in Human Resources Director (2022). Earlier governed national RTO regulatory compliance at The Spectrum Organization (2013 to 2014) and audit and fringe benefits tax compliance as Finance Consultant at Queensland Health (North West Hospital and Health Service) in 2014; holds CHC42308 Certificate IV in Mediation (2011), BSB51107 Diploma of Management (2010), and UQ Optimising Influence in Negotiation (2019).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G",
+        "KS124G66QWSYM012SWS5"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/e437eba1-3e22-41f2-8703-741e94785cba",
+        "http://data.europa.eu/esco/skill/9a0d0abc-010d-440b-8242-7e31510471ba"
+      ],
+      "onet": [
+        "11-3121.00",
+        "2.C.8.b"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S06",
+    "name": "Data, Analytics and Insight",
+    "capability_area": "Organisational Enablement",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-people-analytics",
+      "cipd-insights-focused"
+    ],
+    "evidence": "Designed the Australian Copper Division HR data warehouse at Glencore Mount Isa Mines to unify multi-site workforce records, building on earlier leadership as Workforce Analytics Network KPI and Target Setting Project Lead at Queensland Health (North West Hospital and Health Service).",
+    "role": "Superintendent Human Resources, Glencore Mount Isa Mines; Director People and Culture and Finance Consultant, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Delivered fiscal reporting and budget analysis as Finance Consultant (June to August 2014) and sat on the Integrated Workforce Management Business Solutions Authority at Queensland Health (North West Hospital and Health Service), and presented on data traps in HR analytics in 2019. Formal training spans an MBA (AIB, 2017), MIT Business Process Design for Strategic Management (2020), and LinkedIn Learning Six Sigma Black Belt and Green Belt overview courses (2023).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS122P378DGNVX4NKQKN"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/f263da7f-0708-42c2-b1a9-39083416f632",
+        "http://data.europa.eu/esco/skill/4d85b881-e490-4b4c-897a-2faa4ef53956"
+      ],
+      "onet": [
+        "4.A.2.a.4",
+        "2.B.4.h"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S07",
+    "name": "Artificial Intelligence",
+    "capability_area": "Organisational Enablement",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-technology-people",
+      "cipd-ethical-practice"
+    ],
+    "evidence": "Chairs BHP's HR AI Governance Committee, approving HR AI capabilities and directing risk controls aligned to NIST AI RMF, ISO/IEC 42001, Australia's AI Ethics Principles, and the EU AI Act.",
+    "role": "Chair, HR AI Governance Committee, and Manager Digital Integrity, BHP",
+    "earlier_support": "Outside BHP, builds open-source AI governance and Model Context Protocol (MCP) software at github.com/simonives, publishes Phronesis on enterprise AI accountability, and spoke on HR AI bias in 2019. Conceptual foundations draw on Bachelor of Philosophy study (non-Award) via Open Learning Australia across six Australian universities (Macquarie, UQ, UniSA, La Trobe, Griffith, and Murdoch, 2008), an MBA (AIB, 2017), and MIT Business Process Design for Strategic Management (2020).",
+    "ontology_refs": {
+      "lightcast": [
+        "ES3D1165EBE9B0237FEF",
+        "KS120BV6SR75RBKQH0G3",
+        "ES68A5FAD2C5DDB155FB"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2",
+        "http://data.europa.eu/esco/skill/9a0d0abc-010d-440b-8242-7e31510471ba"
+      ],
+      "onet": [
+        "11-3021.00",
+        "2.B.4.h"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S08",
+    "name": "Technology",
+    "capability_area": "Organisational Enablement",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-technology-people",
+      "cipd-change"
+    ],
+    "evidence": "Directed Glencore's six-continent HXM transformation spanning SAP SuccessFactors, UKG Dimensions, ServiceNow, and Qualtrics, delivering Phase 1 for Queensland Metals in Australia, and sits on SAP and ServiceNow executive advisory boards.",
+    "role": "Global Head HXM Transformation, Glencore; Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council",
+    "earlier_support": "Governed ServiceNow HRSD and the Chris21 HRIS uplift at Townsville City Council, acted as regional strategic lead for SAP SuccessFactors and Infor WFM and IWFM Business Solutions Authority member at Queensland Health (North West Hospital and Health Service), supported Virgin Australia's UNIFY systems transition via Coforma, and spoke for the 2013 National VET E-Learning Strategy. Completed MIT Business Process Design for Strategic Management (2020), the University of Pennsylvania Gamification course (2013), TAE80210 (2012), and an MBA (AIB, 2017).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS4410676XDQFHN10JRT",
+        "KS1238M5Z5N1SZVZFMQD",
+        "ES11CD910322E42D479D",
+        "KSYWNNQIULQ5NK3YDR0N"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/ee3c1d54-f46a-43c7-a0f9-0ba3648164d0",
+        "http://data.europa.eu/esco/skill/f0393af3-bcd9-41af-a36e-0cfb83b60081"
+      ],
+      "onet": [
+        "11-3021.00",
+        "2.C.3.a"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S09",
+    "name": "Workplace Health and Safety",
+    "capability_area": "Health, Safety and Wellbeing",
+    "level": "Proficient",
+    "cipd_refs": [
+      "cipd-people-practice",
+      "cipd-employee-relations"
+    ],
+    "evidence": "Led Occupational Health and Safety and Clinical Safety and Risk across 11 remote facilities at Queensland Health (North West Hospital and Health Service), and sat on the Queensland Integrated Safety Information Management Project (QISIP) Steering Committee.",
+    "role": "Executive Director People and Performance and Director People and Culture, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Trained through Krause Health and Safety Mining Supervisor S123 (2017) and ACHS Root Cause Analysis (2015), alongside RIIVEH305A Operate and Maintain a Four Wheel Drive Vehicle (2011) for remote field travel and TAA40104 Certificate IV in Training and Assessment (Krause Health and Safety, 2009). Earlier delivered labour hire safety and workforce training for SKILLED Group via Coforma (2011 to 2012) and ran commercial kitchen safety operations at the Bhaktivedanta Benevolent Association (2004 to 2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS125ZB6BWF5RY40BH1B",
+        "KS124G66QWSYM012SWS5"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/96550830-539b-4746-96aa-92aa4959945d",
+        "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35"
+      ],
+      "onet": [
+        "2.C.8.b",
+        "4.A.2.b.1"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S10",
+    "name": "Wellbeing",
+    "capability_area": "Health, Safety and Wellbeing",
+    "level": "Proficient",
+    "cipd_refs": [
+      "cipd-employee-experience",
+      "cipd-valuing-people"
+    ],
+    "evidence": "Owned workforce wellbeing, fatigue risk, and employee assistance programmes for municipal, mining, and remote clinical staff at Townsville City Council, Glencore Metals, and Queensland Health (North West Hospital and Health Service).",
+    "role": "Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council; Manager Human Resources and Training, Queensland Metals (Glencore); Director People and Culture, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Managed hospitality teams and community food programmes at the Bhaktivedanta Benevolent Association (2004 to 2009), supported regional jobseekers at isaSKILLS / Job Futures in Mount Isa (2009 to 2011), and oversaw disability-sector training at The Spectrum Organization (2013 to 2014). Supported by RIIVEH305A remote field readiness (2011), BSB51107 Diploma of Management (2010), Krause Mining Supervisor S123 (2017), and QUT Leading Self and Others (2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G",
+        "ES47BA93FC30E2F301DC"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536",
+        "http://data.europa.eu/esco/skill/e437eba1-3e22-41f2-8703-741e94785cba"
+      ],
+      "onet": [
+        "11-3121.00",
+        "2.C.1.f"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S11",
+    "name": "Psychosocial Health",
+    "capability_area": "Health, Safety and Wellbeing",
+    "level": "Proficient",
+    "cipd_refs": [
+      "cipd-culture-behaviour",
+      "cipd-employee-relations"
+    ],
+    "evidence": "Hosted the roundtable on preventing workplace bullying and harassment at the 2020 Minerals Council of Australia Women in Mining and Resources Leadership Summit, and governed psychosocial hazard controls across mining, health, and municipal workforces.",
+    "role": "Manager Human Resources and Training, Queensland Metals (Glencore); Director People and Culture, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Holds CHC42308 Certificate IV in Mediation (2011) and completed Krause Mining Supervisor S123 (2017), ACHS Root Cause Analysis (2015), and Prosci Leading Your Team Through Change (2023). Oversaw respectful workplace standards, grievance resolution, and QISIP safety governance at Queensland Health (North West Hospital and Health Service) and Townsville City Council, following high-pressure kitchen brigade leadership at the Bhaktivedanta Benevolent Association (2004 to 2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS125ZB6BWF5RY40BH1B",
+        "ES47BA93FC30E2F301DC"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/96550830-539b-4746-96aa-92aa4959945d"
+      ],
+      "onet": [
+        "2.C.1.f",
+        "2.C.8.b"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S12",
+    "name": "Psychological Safety",
+    "capability_area": "Health, Safety and Wellbeing",
+    "level": "Proficient",
+    "cipd_refs": [
+      "cipd-culture-behaviour",
+      "cipd-valuing-people"
+    ],
+    "evidence": "Embedded psychological safety and open hazard and incident learning across clinical, mining, and municipal operations at Queensland Health (North West Hospital and Health Service), Glencore Metals, and Townsville City Council.",
+    "role": "Executive Director People and Performance, Queensland Health (North West Hospital and Health Service); Manager Human Resources and Training, Queensland Metals (Glencore); Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council",
+    "earlier_support": "Led the Clinical Safety and Risk division and sat on the QISIP Steering Committee at Queensland Health (North West Hospital and Health Service), after leading adult learning cohorts at isaSKILLS (2009 to 2011) and The Spectrum Organization (2013 to 2014) and volunteer teams at the Bhaktivedanta Benevolent Association (2004 to 2009). Completed ACHS Root Cause Analysis (2015), Herrmann HBDI Certified Practitioner accreditation (2014), Krause Mining Supervisor S123 (2017), QUT Leading Self and Others (2009), and TAE80210 (2012).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS127FQ6L0G5SBYPYZ26",
+        "ES47BA93FC30E2F301DC"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536"
+      ],
+      "onet": [
+        "2.C.1.f",
+        "4.A.4.b.4"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S13",
+    "name": "Culture",
+    "capability_area": "Culture Leadership",
+    "level": "Advanced",
+    "cipd_refs": [
+      "cipd-culture-behaviour",
+      "cipd-organisation-development-design"
+    ],
+    "evidence": "Led learning and culture alignment for the ASIF operational group on Virgin Australia's UNIFY programme via Coforma, and directed divisional culture renewal at Queensland Health (North West Hospital and Health Service), Glencore Metals, and Townsville City Council.",
+    "role": "Managing Director, Coforma (Virgin Australia UNIFY programme); Executive Director People and Performance, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Shaped multi-site hospitality and volunteer team norms at the Bhaktivedanta Benevolent Association (2004 to 2009) and delivered workforce training and culture engagements for SKILLED Group via Coforma (2011 to 2012). Formal foundations include an MBA (AIB, 2017), Graduate Diploma in Management (AIB, 2014), TAE70210 Vocational Graduate Certificate in Management (Learning) (2011), Prosci Leading Your Team Through Change (2023), MIT Business Process Design for Strategic Management (2020), and Herrmann HBDI Certified Practitioner accreditation (2014).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS121T569X502KJPS0F3",
+        "KS127FQ6L0G5SBYPYZ26"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/3c03ee71-4a23-448f-b79e-81fd75d27dca",
+        "http://data.europa.eu/esco/skill/c4272323-cce6-4535-ac71-4f6841f4f89a"
+      ],
+      "onet": [
+        "13-1111.00",
+        "4.A.4.b.4"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S14",
+    "name": "Ethical Practice",
+    "capability_area": "Culture Leadership",
+    "level": "Advanced",
+    "cipd_refs": [
+      "cipd-ethical-practice",
+      "cipd-professional-courage-influence"
+    ],
+    "evidence": "Established formal ethical review gates and human-accountability rules for BHP HR AI capabilities aligned to Australian and international ethics standards, grounded in Bachelor of Philosophy study (non-Award) via Open Learning Australia across six Australian universities (Macquarie, UQ, UniSA, La Trobe, Griffith, and Murdoch, 2008).",
+    "role": "Principal HR Technology Strategy and Transformation and Chair, HR AI Governance Committee, BHP; Fellow Certified Practitioner HR (FCPHR)",
+    "earlier_support": "Publishes Phronesis on organisational ethics and judgement, sits on the AHRI Queensland State Council, and holds FCPHR standing (AHRI, 2025), an MBA (AIB, 2017), and CHC42308 Certificate IV in Mediation (2011). Earlier led community programmes at the Bhaktivedanta Benevolent Association (2004 to 2009), Indigenous vocational pathways at isaSKILLS (2009 to 2011) supported by 30747QLD and 30746QLD Indigenous Driver Education qualifications (2009), disability-sector RTO governance at The Spectrum Organization (2013 to 2014), and Clinical Safety and Risk and Indigenous Advisory at Queensland Health (North West Hospital and Health Service).",
+    "ontology_refs": {
+      "lightcast": [
+        "ES3D1165EBE9B0237FEF",
+        "KS124G66QWSYM012SWS5"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/9a0d0abc-010d-440b-8242-7e31510471ba",
+        "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35"
+      ],
+      "onet": [
+        "2.C.8.b",
+        "2.B.4.e"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S15",
+    "name": "Diversity, Equity and Inclusion",
+    "capability_area": "Culture Leadership",
+    "level": "Proficient",
+    "cipd_refs": [
+      "cipd-working-inclusively",
+      "cipd-culture-behaviour"
+    ],
+    "evidence": "Led the Indigenous Advisory division across 11 remote health facilities from Mount Isa to Mornington Island at Queensland Health (North West Hospital and Health Service), and earlier ran Indigenous vocational employment pathways in Mount Isa at isaSKILLS / Job Futures. Earned and facilitated the accredited 30747QLD Certificate II and 30746QLD Statement of Attainment in Indigenous Driver Education (2009).",
+    "role": "Executive Director People and Performance, Queensland Health (North West Hospital and Health Service); Executive Manager Learning and Development, isaSKILLS / Job Futures",
+    "earlier_support": "Governed national accredited disability-sector training as National Training Manager at The Spectrum Organization (2013 to 2014), held the RIIVEH305A Statement of Attainment (2011) for remote four-wheel-drive field delivery, and led community food and hospitality programmes with the Bhaktivedanta Benevolent Association (2004 to 2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G",
+        "KS127FQ6L0G5SBYPYZ26"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/e437eba1-3e22-41f2-8703-741e94785cba",
+        "http://data.europa.eu/esco/skill/714eebcb-569a-4f1b-b592-28f70b59a9ba"
+      ],
+      "onet": [
+        "2.C.1.f",
+        "2.C.6"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S16",
+    "name": "Workforce Planning",
+    "capability_area": "Workforce Effectiveness",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-workforce-planning",
+      "cipd-evidence-based-practice"
+    ],
+    "evidence": "Chaired the Strategic Workforce Planning Committee across 11 remote facilities at Queensland Health (North West Hospital and Health Service); at BHP, governs HR technology enabling skills-based workforce planning. Postgraduate strategy training through an MBA (AIB, 2017), Graduate Diploma in Management (AIB, 2014), and AHRI Fellowship (FCPHR, 2025) underpins multi-year demand modelling.",
+    "role": "Director People and Culture, Queensland Health (North West Hospital and Health Service); Principal HR Technology Strategy and Transformation, BHP",
+    "earlier_support": "Modelled establishment budgets as Finance Consultant at Queensland Health (North West Hospital and Health Service) in mid-2014 and served on the Queensland Department of Health Integrated Workforce Management Business Solutions Authority and as Workforce Analytics Network KPI and Target Setting Project Lead. Earlier built regional apprenticeship and labour-hire supply pipelines at isaSKILLS / Job Futures (2009 to 2011) and via Coforma for SKILLED Group (2011 to 2012).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G",
+        "KS1219261TYVPMGX8KVQ"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/b22e46d7-1c5f-4837-943f-7f75531acc26",
+        "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5"
+      ],
+      "onet": [
+        "11-3121.00",
+        "2.B.5.d"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S17",
+    "name": "Industrial Relations",
+    "capability_area": "Workforce Effectiveness",
+    "level": "Advanced",
+    "cipd_refs": [
+      "cipd-employee-relations",
+      "cipd-people-practice"
+    ],
+    "evidence": "Guided five concurrent enterprise agreements to Fair Work Commission approval across five operational sites at Glencore Mount Isa Mines, and steered municipal enterprise bargaining at Townsville City Council. Applies formal bargaining and dispute resolution training from The University of Queensland's Optimising Influence in Negotiation programme (2019) and the CHC42308 Certificate IV in Mediation (TAFE Queensland, 2011).",
+    "role": "Superintendent Human Resources, Glencore Mount Isa Mines; Head of Business Partnering and Employee Relations (Senior Officer), Townsville City Council",
+    "earlier_support": "Chaired the Union Consultative Forum and led local consultation across four centrally coordinated enterprise agreements at Queensland Health (North West Hospital and Health Service) from 2014 to 2017. Published standalone Australian wage-governance commentary in Human Resources Director (2022) and earlier delivered workforce training in unionised labour-hire operations for SKILLED Group through Coforma (2011 to 2012).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS123HY632SN16C83GM6",
+        "ES47BA93FC30E2F301DC"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/e437eba1-3e22-41f2-8703-741e94785cba",
+        "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35"
+      ],
+      "onet": [
+        "2.B.1.d",
+        "2.C.8.b"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S18",
+    "name": "Organisational Design",
+    "capability_area": "Workforce Effectiveness",
+    "level": "Advanced",
+    "cipd_refs": [
+      "cipd-organisation-development-design",
+      "cipd-change"
+    ],
+    "evidence": "Built the six-continent HXM delivery operating model and led HR through the Queensland Metals divisional consolidation at Glencore, redesigned council-wide HR service delivery at Townsville City Council, and designed BHP's four-tier HR technology operating model. Combines MBA (AIB, 2017) and Graduate Diploma and Graduate Certificate in Management (AIB, 2014) credentials with MIT's Business Process Design for Strategic Management (2020).",
+    "role": "Global Head HXM Transformation and Manager Human Resources and Training, Glencore; Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council; Principal HR Technology Strategy and Transformation, BHP",
+    "earlier_support": "Restructured people, safety, and advisory functions at Queensland Health (North West Hospital and Health Service) from 2014 to 2017. Earlier guided the ASIF group through an end-to-end operating model transition on Virgin Australia's UNIFY programme as Managing Director of Coforma (2011 to 2014) and completed Prosci's Leading Your Team Through Change (2023).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS127FQ6L0G5SBYPYZ26",
+        "KS121T569X502KJPS0F3"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/c4272323-cce6-4535-ac71-4f6841f4f89a",
+        "http://data.europa.eu/esco/skill/3c03ee71-4a23-448f-b79e-81fd75d27dca"
+      ],
+      "onet": [
+        "13-1111.00",
+        "4.A.2.b.4"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S19",
+    "name": "Work Design",
+    "capability_area": "Workforce Effectiveness",
+    "level": "Proficient",
+    "cipd_refs": [
+      "cipd-organisation-development-design",
+      "cipd-people-practice"
+    ],
+    "evidence": "Completed MIT's Business Process Design for Strategic Management (2020) and LinkedIn Learning's Six Sigma Black Belt and Green Belt overview courses (2023), applying structured process design to overhaul operational roles, reporting lines, and shift workflows during restructures at Queensland Health (North West Hospital and Health Service) and Glencore.",
+    "role": "Director People and Culture, Queensland Health (North West Hospital and Health Service); Manager Human Resources and Training, Queensland Metals (Glencore)",
+    "earlier_support": "Supported operational workflow transition for the ASIF group on Virgin Australia's UNIFY programme via Coforma (2011 to 2014) and completed Krause Health and Safety's Mining Supervisor (S123) course (2017). Earlier structured regional placement roles as Work Experience Coordinator at isaSKILLS / Job Futures (2009 to 2011) and designed multi-site kitchen and hospitality workflows as Manager and Head Chef at the Bhaktivedanta Benevolent Association (2004 to 2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS127FQ6L0G5SBYPYZ26",
+        "KS121T569X502KJPS0F3"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/c4272323-cce6-4535-ac71-4f6841f4f89a",
+        "http://data.europa.eu/esco/skill/3c03ee71-4a23-448f-b79e-81fd75d27dca"
+      ],
+      "onet": [
+        "13-1111.00",
+        "2.B.4.g"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S20",
+    "name": "Talent Acquisition",
+    "capability_area": "Talent Management",
+    "level": "Proficient",
+    "cipd_refs": [
+      "cipd-talent-management",
+      "cipd-people-practice"
+    ],
+    "evidence": "Directed clinical, trade, and municipal recruitment, selection, and onboarding across Glencore Mount Isa Mines, Queensland Health (North West Hospital and Health Service), and Townsville City Council. Built early-career regional employment pathways, apprenticeship intakes, and Indigenous job placements in Mount Isa at isaSKILLS / Job Futures (2009 to 2011).",
+    "role": "Superintendent Human Resources, Glencore Mount Isa Mines; Director People and Culture, Queensland Health (North West Hospital and Health Service); Head of Business Partnering and Employee Relations (Senior Officer), Townsville City Council; Executive Manager Learning and Development and Work Experience Coordinator, isaSKILLS / Job Futures",
+    "earlier_support": "Prepared contingent labour-hire cohorts for SKILLED Group via Coforma (2011 to 2012) and recruited hospitality and kitchen teams across Sunshine Coast and Brisbane sites at the Bhaktivedanta Benevolent Association (2004 to 2009). Selection and candidate assessment practice draws on the TAA50104 Diploma of Training and Assessment (2011), BSB51107 Diploma of Management (2010), and Herrmann HBDI Certified Practitioner accreditation (2014).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/b22e46d7-1c5f-4837-943f-7f75531acc26",
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536"
+      ],
+      "onet": [
+        "11-3121.00",
+        "2.B.5.d"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S21",
+    "name": "Capability",
+    "capability_area": "Talent Management",
+    "level": "Advanced",
+    "cipd_refs": [
+      "cipd-learning-development",
+      "cipd-talent-management"
+    ],
+    "evidence": "Holds five accredited learning and assessment qualifications - the TAE80210 Vocational Graduate Diploma (2012) and TAE70210 Vocational Graduate Certificate in Management (Learning) (2011), TAA50104 Diploma (2011), and TAE40110 (2012) and TAA40104 (2009) Certificates IV in Training and Assessment - applied as National Training Manager at The Spectrum Organization (2013 to 2014) and in redesigning high-risk training at Queensland Metals (Glencore) to cut costs by more than 70 per cent and lift facilitation efficiency by more than 25 per cent.",
+    "role": "Manager Human Resources and Training, Queensland Metals (Glencore); National Training Manager, The Spectrum Organization",
+    "earlier_support": "Sits on BHP's Global Learning Council and completed the University of Pennsylvania Gamification course (2013). Earlier delivered workforce capability programmes for Virgin Australia's UNIFY transition and SKILLED Group via Coforma (2011 to 2014), led regional vocational training at isaSKILLS / Job Futures (2009 to 2011), and trained kitchen brigades as Manager and Head Chef at the Bhaktivedanta Benevolent Association (2004 to 2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS127FQ6L0G5SBYPYZ26",
+        "KS124TG6C6GQ3RGYBJ3G"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/714eebcb-569a-4f1b-b592-28f70b59a9ba",
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536"
+      ],
+      "onet": [
+        "11-3131.00",
+        "2.C.6"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S22",
+    "name": "Performance Management",
+    "capability_area": "Talent Management",
+    "level": "Advanced",
+    "cipd_refs": [
+      "cipd-talent-management",
+      "cipd-people-practice"
+    ],
+    "evidence": "Owned annual performance review, goal-alignment, and accountability processes at Townsville City Council, Glencore Metals, and Queensland Health (North West Hospital and Health Service); chaired the health service's Learning, Development and Performance Committee and served as Workforce Analytics Network KPI and Target Setting Project Lead for the Queensland Department of Health.",
+    "role": "Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council; Manager Human Resources and Training, Queensland Metals (Glencore); Director People and Culture, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Directed global goal-setting and performance calibration design during Glencore's six-continent HXM programme, moderated national trainer performance at The Spectrum Organization (2013 to 2014), and set multi-site hospitality team standards at the Bhaktivedanta Benevolent Association (2004 to 2009). Formal management foundations span an MBA (AIB, 2017), Graduate Diploma in Management (AIB, 2014), BSB51107 Diploma of Management (2010), and QUT's Leading Self and Others (2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G",
+        "KS127FQ6L0G5SBYPYZ26"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536",
+        "http://data.europa.eu/esco/skill/714eebcb-569a-4f1b-b592-28f70b59a9ba"
+      ],
+      "onet": [
+        "11-3121.00",
+        "4.A.4.b.4"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S23",
+    "name": "Reward and Recognition",
+    "capability_area": "Talent Management",
+    "level": "Proficient",
+    "cipd_refs": [
+      "cipd-reward",
+      "cipd-people-practice"
+    ],
+    "evidence": "Developed a standardised position classification and market-benchmarked remuneration framework across five Australian Copper Division sites at Glencore Mount Isa Mines, establishing consistent job-grading and pay governance rules underpinned by postgraduate finance and economics coursework in the MBA (AIB, 2017) and Graduate Certificate in Management (AIB, 2014).",
+    "role": "Superintendent Human Resources, Glencore Mount Isa Mines",
+    "earlier_support": "Administered enterprise agreement pay schedules at Townsville City Council and Queensland Health (North West Hospital and Health Service), where initial engagement as Finance Consultant (June to August 2014) covered payroll budgets, fiscal audit, and Fringe Benefits Tax reporting. Earlier managed commercial fee and pay structures as Managing Director of Coforma (2011 to 2014) and studied non-monetary incentive mechanics in the University of Pennsylvania Gamification course (2013).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G",
+        "KS124G66QWSYM012SWS5"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/e437eba1-3e22-41f2-8703-741e94785cba",
+        "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35"
+      ],
+      "onet": [
+        "11-3121.00",
+        "2.C.1.f"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S24",
+    "name": "Succession Planning",
+    "capability_area": "Talent Management",
+    "level": "Proficient",
+    "cipd_refs": [
+      "cipd-talent-management",
+      "cipd-workforce-planning"
+    ],
+    "evidence": "Recruited and transitioned a dedicated successor into the Head of Business Partnering and Employee Relations Senior Officer role at Townsville City Council before joining BHP, following the structured 2022 handover of Glencore's global HXM programme to internal international leadership after Phase 1 Australia go-live.",
+    "role": "Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council; Global Head HXM Transformation, Glencore",
+    "earlier_support": "Built clinical and people leadership bench strength as Executive Director and Deputy Chair of the Clinical and Operational Leadership Team at Queensland Health (North West Hospital and Health Service), developed national trainer-assessor pipelines at The Spectrum Organization (2013 to 2014), and trained successor head chefs and site supervisors across Sunshine Coast and Brisbane venues at the Bhaktivedanta Benevolent Association (2004 to 2009). Holds an MBA (AIB, 2017), TAE80210 Vocational Graduate Diploma in Management (Learning) (2012), BSB51107 Diploma of Management (2010), and Herrmann HBDI Certified Practitioner accreditation (2014).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G",
+        "KS1219261TYVPMGX8KVQ"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/b22e46d7-1c5f-4837-943f-7f75531acc26",
+        "http://data.europa.eu/esco/skill/714eebcb-569a-4f1b-b592-28f70b59a9ba"
+      ],
+      "onet": [
+        "11-3121.00",
+        "2.B.5.d"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S25",
+    "name": "Engagement and Retention",
+    "capability_area": "Talent Management",
+    "level": "Proficient",
+    "cipd_refs": [
+      "cipd-employee-experience",
+      "cipd-evidence-based-practice"
+    ],
+    "evidence": "Led workforce engagement and retention across three distinct labour markets: post-payroll-disruption clinical recovery at Queensland Health (North West Hospital and Health Service), residential mining retention under the Strong and Sustainable Resource Communities Act at Glencore Mount Isa Mines, and municipal pay-differential pressures at Townsville City Council.",
+    "role": "Director People and Culture, Queensland Health (North West Hospital and Health Service); Superintendent Human Resources, Glencore Mount Isa Mines; Head of People Strategy, Transformation and Change (Senior Officer), Townsville City Council",
+    "earlier_support": "Secured global capital approval for Qualtrics employee listening at Glencore, sustained ASIF workforce adoption on Virgin Australia's UNIFY programme via Coforma (2011 to 2014), retained regional trainees at isaSKILLS / Job Futures (2009 to 2011), and maintained multi-site staff and volunteer commitment at the Bhaktivedanta Benevolent Association (2004 to 2009). Draws on Prosci's Leading Your Team Through Change (2023), the University of Pennsylvania Gamification course (2013), and QUT's Leading Self and Others (2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124TG6C6GQ3RGYBJ3G",
+        "ES47BA93FC30E2F301DC"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536",
+        "http://data.europa.eu/esco/skill/f263da7f-0708-42c2-b1a9-39083416f632"
+      ],
+      "onet": [
+        "11-3121.00",
+        "4.A.2.a.4"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S26",
+    "name": "Impact and Influence",
+    "capability_area": "Trusted Partnership",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-professional-courage-influence",
+      "cipd-situational-decision-making"
+    ],
+    "evidence": "Aligns senior executives across BHP's HR AI Governance and HR Digital Initiatives steering committees, won HR Leadership Team adoption of BHP's HR Technology Strategy (2026 to 2031), and contributes industry counsel across global HR vendor advisory boards, the AHRI Queensland State Council, and the AIB MBA Advisory Committee as an AHRI Fellow (FCPHR, 2025) and MBA graduate (AIB, 2017).",
+    "role": "Manager Digital Integrity and Principal HR Technology Strategy and Transformation, BHP",
+    "earlier_support": "Led six-continent delivery teams peaking at 200 people at Glencore, sat on the Queensland Department of Health Safety Information Management (QISIP) Steering Committee and Integrated Workforce Management Business Solutions Authority while at Queensland Health (North West Hospital and Health Service), advised Virgin Australia UNIFY and SKILLED Group leaders as Managing Director of Coforma (2011 to 2014), and built Mount Isa employer partnerships at isaSKILLS / Job Futures (2009 to 2011). Formal persuasion and reasoning study spans Optimising Influence in Negotiation at The University of Queensland (2019), the CHC42308 Certificate IV in Mediation (2011), and non-Award Bachelor of Philosophy coursework via Open Learning Australia across six Australian universities (Macquarie, UQ, UniSA, La Trobe, Griffith, and Murdoch, 2008).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS124G66QWSYM012SWS5",
+        "KS1283V6XDFZSK6YP0HF"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5",
+        "http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68"
+      ],
+      "onet": [
+        "11-3121.00",
+        "2.B.1.d"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S27",
+    "name": "Coaching and Empowering",
+    "capability_area": "Trusted Partnership",
+    "level": "Expert",
+    "cipd_refs": [
+      "cipd-valuing-people",
+      "cipd-learning-development"
+    ],
+    "evidence": "Mentors HR practitioners through the AHRI mentoring programme and MBA and Masters candidates at QUT (since 2021), alongside coaching HR, safety, and operational leaders across Townsville City Council, Glencore, and Queensland Health (North West Hospital and Health Service). Accredited as a Herrmann HBDI Certified Practitioner (2014) and holds TAE80210 (2012) and TAE70210 (2011) postgraduate learning management qualifications.",
+    "role": "Practitioner Mentor, Australian HR Institute (AHRI); MBA and Masters Mentor, Queensland University of Technology (QUT)",
+    "earlier_support": "Volunteered as a mentor with Elev8Me Australia (2020 to 2021), coached national trainers at The Spectrum Organization (2013 to 2014), guided regional jobseekers and learners at isaSKILLS / Job Futures (2009 to 2011), and mentored kitchen brigades and site teams as Manager and Head Chef at the Bhaktivedanta Benevolent Association (2004 to 2009). Early leadership and facilitation credentials include QUT's Leading Self and Others (2009) and the 30746QLD Course in Facilitating Indigenous Driver Education (2009).",
+    "ontology_refs": {
+      "lightcast": [
+        "KS127FQ6L0G5SBYPYZ26",
+        "KS124TG6C6GQ3RGYBJ3G"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/714eebcb-569a-4f1b-b592-28f70b59a9ba",
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536"
+      ],
+      "onet": [
+        "11-3131.00",
+        "4.A.4.b.4"
+      ]
+    }
+  },
+  {
+    "framework": "AHRCF",
+    "kind": "skill",
+    "code": "S28",
+    "name": "Employee Relations",
+    "capability_area": "Trusted Partnership",
+    "level": "Advanced",
+    "cipd_refs": [
+      "cipd-employee-relations",
+      "cipd-people-practice"
+    ],
+    "evidence": "Steered the Employee Relations division through municipal enterprise bargaining and complex workplace casework at Townsville City Council, and led the local Medical Officers' Agreement transition and remote facility grievance resolution at Queensland Health (North West Hospital and Health Service). Holds the CHC42308 Certificate IV in Mediation (TAFE Queensland, 2011) and completed Optimising Influence in Negotiation at The University of Queensland (2019).",
+    "role": "Head of Business Partnering and Employee Relations (Senior Officer), Townsville City Council; Director People and Culture, Queensland Health (North West Hospital and Health Service)",
+    "earlier_support": "Designed an Industrial Relations management system across five operational sites at Glencore Mount Isa Mines, published standalone wage-compliance commentary in Human Resources Director (2022), and completed ACHS Root Cause Analysis training (2015) for structured incident and conduct investigations. Earlier handled trainer, learner, and workplace relations at The Spectrum Organization (2013 to 2014), isaSKILLS / Job Futures (2009 to 2011), and the Bhaktivedanta Benevolent Association (2004 to 2009), supported by the BSB51107 Diploma of Management (2010).",
+    "ontology_refs": {
+      "lightcast": [
+        "ES47BA93FC30E2F301DC",
+        "KS123HY632SN16C83GM6"
+      ],
+      "esco": [
+        "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536",
+        "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35"
+      ],
+      "onet": [
+        "11-3121.00",
+        "2.B.1.d",
+        "2.C.8.b"
+      ]
+    }
+  }
+]
