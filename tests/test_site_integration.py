@@ -34,6 +34,8 @@ class TestSiteIntegration(unittest.TestCase):
 
     def test_llms_txt_indexes_all_seven_resume_urls(self):
         llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
+        simonives_md = (ROOT / "simonives.md").read_text(encoding="utf-8")
+        matrix_html = (ROOT / "resume" / "skills-matrix.html").read_text(encoding="utf-8")
         expected_urls = [
             "https://simonives.com/resume/",
             "https://simonives.com/resume/skills-matrix.html",
@@ -41,12 +43,19 @@ class TestSiteIntegration(unittest.TestCase):
             "https://simonives.com/resume/simon-ives-resume.md",
             "https://simonives.com/resume/simon-ives-skills-matrix.pdf",
             "https://simonives.com/resume/simon-ives-skills-matrix.md",
+            "https://simonives.com/resume/simon-ives-skills-matrix.jsonld",
+            "https://simonives.com/resume/simon-ives-skills-matrix.ndjson",
             "https://simonives.com/resume/simon-ives-resume-and-skills.pdf",
         ]
         for url in expected_urls:
             self.assertIn(url, llms, f"Missing URL in llms.txt: {url}")
+            self.assertIn(url, simonives_md, f"Missing URL in simonives.md: {url}")
+        self.assertIn('href="simon-ives-skills-matrix.jsonld"', matrix_html)
+        self.assertIn('href="simon-ives-skills-matrix.ndjson"', matrix_html)
         self.assertNotIn("\u2014", llms)
+        self.assertNotIn("\u2014", simonives_md)
         self.assertNotIn("www.simonives.com", llms)
+        self.assertNotIn("www.simonives.com", simonives_md)
 
     def test_csp_hashes_script_covers_resume_pages(self):
         hashes_file = ROOT / "scripts" / "csp-hashes.txt"
