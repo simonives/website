@@ -17,7 +17,8 @@ frameworks:
 # Global Skills Matrix: Simon Ives, FCPHR, MBA
 
 **Manager Digital Integrity, BHP**  
-Companion resume: [Executive Resume](https://simonives.com/resume/) ([Markdown](simon-ives-resume.md))
+Companion resume: [Executive Resume](https://simonives.com/resume/) ([Markdown](simon-ives-resume.md))  
+NoSQL database editions: [JSON-LD Graph](simon-ives-skills-matrix.jsonld) | [NDJSON Stream](simon-ives-skills-matrix.ndjson)
 
 Algorithmically generated capability register for Simon Ives, FCPHR, MBA (Manager Digital Integrity, BHP), mapping 57 evidence-backed entries across SFIA 9 (19 skills), the Australian HR Capability Framework (10 behaviours and 28 skills), the CIPD Profession Map, Lightcast Open Skills, ESCO, and O*NET. Custom assessment software built by Simon analyses his documented career record and monitors ongoing work across the systems he uses to produce structured framework matching and levelling outcomes. Replacing subjective self-assessment with reproducible algorithmic evaluation anchors every capability rating to verifiable career artefacts and live operational practice.
 

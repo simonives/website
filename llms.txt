@@ -71,8 +71,28 @@ These pages are direct-link executive documents omitted from GUI site navigation
   Accessible A4 Landscape tagged PDF edition (WCAG 2.2 AA, PDF outline bookmarks) presenting all 57 capability alignments across SFIA 9, AHRCF, the CIPD Profession Map, Lightcast Open Skills, ESCO, and O*NET.
 - [Global Skills Matrix (Markdown)](https://simonives.com/resume/simon-ives-skills-matrix.md)
   Machine-readable Markdown edition mirroring the locked global skills matrix HTML with full framework mappings and canonical Lightcast, ESCO, and O*NET identifiers.
+- [Global Skills Matrix Database (JSON-LD)](https://simonives.com/resume/simon-ives-skills-matrix.jsonld)
+  Self-contained W3C JSON-LD `Dataset` document graph (`application/ld+json`, open CORS `Access-Control-Allow-Origin: *`, zero authentication) containing pre-joined profile, career roles with CEO/COO/HSCE reporting levels, governance boards, AQF-ordered qualifications, all 57 capabilities with inline SFIA 9, AHRCF, CIPD, Lightcast, ESCO (`skos:exactMatch`), and O*NET objects, ontology domain index, glossary, and summary stats.
+- [Global Skills Matrix Database (NDJSON)](https://simonives.com/resume/simon-ives-skills-matrix.ndjson)
+  Streaming newline-delimited JSON document collection (149 self-contained NoSQL records, one JSON object per line, open CORS `Access-Control-Allow-Origin: *`, zero authentication) keyed by unique `id` and `doc_type` (`metadata`, `profile`, `methodology`, `role`, `earlier_career`, `advisory`, `qualification`, `capability`, `ontology_domain`, `glossary`) for direct bulk import into MongoDB, DuckDB, OpenSearch, or Unix/Python pipelines.
 - [Combined Executive Resume and Skills Matrix Pack (PDF)](https://simonives.com/resume/simon-ives-resume-and-skills.pdf)
   Consolidated, accessible tagged PDF Executive Capability Pack opening with a Midnight executive cover, followed by Part 1 (Executive Resume, A4 Portrait) and Part 2 (Global Skills Matrix, A4 Landscape).
+
+### Connecting to and querying the Skills Matrix database
+
+Both database endpoints are public, read-only static HTTPS resources served with `Access-Control-Allow-Origin: *` and require zero API keys or authentication. Choose `.jsonld` when traversing the full linked-data graph in memory or following `skos:exactMatch` / `sameAs` ontology URIs; choose `.ndjson` when streaming line by line or importing directly into a NoSQL store or analytics engine.
+
+- **AI agents, MCP tools, and HTTP clients:** Perform a plain HTTPS `GET` to `https://simonives.com/resume/simon-ives-skills-matrix.jsonld` (parse as JSON; traverse `.capabilities[]`, `.roles[]`, `.qualifications[]`, `.governanceAndAdvisory[]`, `.ontologyIndex[]`, `.glossary[]`, and `.stats`) or stream `https://simonives.com/resume/simon-ives-skills-matrix.ndjson` line by line filtering on `doc_type` (for example `doc_type == "capability"` or `doc_type == "role"`). Each capability includes resolved `framework` (`SFIA9` or `AHRCF`), `kind` (`skill` or `behaviour`), `code`, `level`, `evidence`, `primaryRole`, `roleEducationAndEarlierSupport`, `cipdCrosswalk[]`, and `ontologies.{lightcast,esco,onet}[]`.
+- **`curl` + `jq` (filter SFIA 9 Level 6 skills live):**
+  `curl -sS https://simonives.com/resume/simon-ives-skills-matrix.jsonld | jq '.capabilities[] | select(.framework=="SFIA9" and .level=="6") | {code, name, levelDescriptor, url}'`
+- **`curl` + `jq` (traverse by ESCO URI or Lightcast skill name):**
+  `curl -sS https://simonives.com/resume/simon-ives-skills-matrix.jsonld | jq '.capabilities[] | select(.ontologies.esco[]?.label=="principles of artificial intelligence") | {id, name, level}'`
+- **Python (zero external dependencies):**
+  `import json, urllib.request; db = json.loads(urllib.request.urlopen("https://simonives.com/resume/simon-ives-skills-matrix.jsonld").read()); print([c["code"] for c in db["capabilities"] if c["level"] == "Expert"])`
+- **DuckDB (live remote SQL over HTTPS NDJSON):**
+  `duckdb -c "SELECT code, name, level FROM read_json_auto('https://simonives.com/resume/simon-ives-skills-matrix.ndjson') WHERE doc_type = 'capability' AND framework = 'SFIA9';"`
+- **MongoDB (`mongoimport` from NDJSON):**
+  `curl -sS https://simonives.com/resume/simon-ives-skills-matrix.ndjson | mongoimport --db simonives --collection skills_matrix`
 
 ## Essays
 
