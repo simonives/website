@@ -1,0 +1,1334 @@
+/* ============================================================
+   resume-print.css - Bespoke A4 PDF Publication Stylesheet
+   Simon Ives / Phronesis (simonives.com/resume/)
+   Loaded ONLY by docs/superpowers/artifacts/resume-print/*.html
+   so locked web pages (resume/index.html, resume/skills-matrix.html)
+   and resume/resume.css remain 100% untouched.
+
+   Palette: Midnight #1D1832, Aurum #C4962A, Parchment #F7F4EE,
+            Slate #4A4468, Ink-safe Gold #78590C.
+   Accessibility: WCAG 2.2 Level AA (>= 12pt resume body, >= 4.5:1
+                  contrast, left-aligned text, Tagged PDF, repeating
+                  table headers, zero mid-row or mid-card breaks).
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+/* ============================================================
+   NAMED PAGE DEFINITIONS (CHROME 158 CSS PAGED MEDIA)
+   ============================================================ */
+
+@page {
+  size: A4 portrait;
+  margin: 18mm 16mm 18mm 16mm;
+
+  @top-left {
+    content: "Simon Ives, FCPHR, MBA";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #4A4468;
+    border-bottom: 0.5pt solid #D3CCC0;
+    padding-bottom: 4pt;
+    margin-bottom: 6pt;
+    vertical-align: bottom;
+  }
+
+  @top-right {
+    content: "Executive Resume";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #78590C;
+    border-bottom: 0.5pt solid #D3CCC0;
+    padding-bottom: 4pt;
+    margin-bottom: 6pt;
+    vertical-align: bottom;
+  }
+
+  @bottom-left {
+    content: "simonives.com/resume/  \00b7  Updated 9 December 2026";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    color: #4A4468;
+    border-top: 0.5pt solid #D3CCC0;
+    padding-top: 4pt;
+    margin-top: 6pt;
+    vertical-align: top;
+  }
+
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #4A4468;
+    border-top: 0.5pt solid #D3CCC0;
+    padding-top: 4pt;
+    margin-top: 6pt;
+    vertical-align: top;
+  }
+}
+
+/* Standalone Resume: Page 1 full-bleed Midnight masthead */
+@page resume-page {
+  size: A4 portrait;
+  margin: 18mm 16mm 18mm 16mm;
+}
+
+@page resume-page:first {
+  margin: 11mm 16mm 16mm 16mm;
+  @top-left { content: none; border: none; }
+  @top-right { content: none; border: none; }
+}
+
+/* Standalone Global Skills Matrix: A4 Landscape */
+@page matrix-standalone {
+  size: A4 landscape;
+  margin: 16mm 14mm 16mm 14mm;
+
+  @top-left {
+    content: "Simon Ives, FCPHR, MBA";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #4A4468;
+    border-bottom: 0.5pt solid #D3CCC0;
+    padding-bottom: 4pt;
+    margin-bottom: 6pt;
+    vertical-align: bottom;
+  }
+
+  @top-right {
+    content: "Global Skills Matrix";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #78590C;
+    border-bottom: 0.5pt solid #D3CCC0;
+    padding-bottom: 4pt;
+    margin-bottom: 6pt;
+    vertical-align: bottom;
+  }
+
+  @bottom-left {
+    content: "simonives.com/resume/skills-matrix.html  \00b7  Updated 9 December 2026";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    color: #4A4468;
+    border-top: 0.5pt solid #D3CCC0;
+    padding-top: 4pt;
+    margin-top: 6pt;
+    vertical-align: top;
+  }
+
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #4A4468;
+    border-top: 0.5pt solid #D3CCC0;
+    padding-top: 4pt;
+    margin-top: 6pt;
+    vertical-align: top;
+  }
+}
+
+@page matrix-standalone:first {
+  margin: 12mm 14mm 16mm 14mm;
+  @top-left { content: none; border: none; }
+  @top-right { content: none; border: none; }
+}
+
+/* Combined Pack: Cover Page (A4 Portrait, zero chrome) */
+@page cover-page {
+  size: A4 portrait;
+  margin: 0;
+  @top-left { content: none; border: none; }
+  @top-right { content: none; border: none; }
+  @bottom-left { content: none; border: none; }
+  @bottom-right { content: none; border: none; }
+}
+
+/* Combined Pack: Part 1 Portrait Resume */
+@page combined-resume {
+  size: A4 portrait;
+  margin: 18mm 16mm 18mm 16mm;
+
+  @top-left {
+    content: "Simon Ives, FCPHR, MBA";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #4A4468;
+    border-bottom: 0.5pt solid #D3CCC0;
+    padding-bottom: 4pt;
+    margin-bottom: 6pt;
+    vertical-align: bottom;
+  }
+
+  @top-right {
+    content: "Part 1: Executive Resume";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #78590C;
+    border-bottom: 0.5pt solid #D3CCC0;
+    padding-bottom: 4pt;
+    margin-bottom: 6pt;
+    vertical-align: bottom;
+  }
+
+  @bottom-left {
+    content: "simonives.com/resume/  \00b7  Executive Capability Pack  \00b7  9 December 2026";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    color: #4A4468;
+    border-top: 0.5pt solid #D3CCC0;
+    padding-top: 4pt;
+    margin-top: 6pt;
+    vertical-align: top;
+  }
+
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #4A4468;
+    border-top: 0.5pt solid #D3CCC0;
+    padding-top: 4pt;
+    margin-top: 6pt;
+    vertical-align: top;
+  }
+}
+
+/* Combined Pack: Part 2 Landscape Skills Matrix */
+@page combined-matrix {
+  size: A4 landscape;
+  margin: 16mm 14mm 16mm 14mm;
+
+  @top-left {
+    content: "Simon Ives, FCPHR, MBA";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #4A4468;
+    border-bottom: 0.5pt solid #D3CCC0;
+    padding-bottom: 4pt;
+    margin-bottom: 6pt;
+    vertical-align: bottom;
+  }
+
+  @top-right {
+    content: "Part 2: Global Skills Matrix";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #78590C;
+    border-bottom: 0.5pt solid #D3CCC0;
+    padding-bottom: 4pt;
+    margin-bottom: 6pt;
+    vertical-align: bottom;
+  }
+
+  @bottom-left {
+    content: "simonives.com/resume/skills-matrix.html  \00b7  Executive Capability Pack  \00b7  9 December 2026";
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    color: #4A4468;
+    border-top: 0.5pt solid #D3CCC0;
+    padding-top: 4pt;
+    margin-top: 6pt;
+    vertical-align: top;
+  }
+
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #4A4468;
+    border-top: 0.5pt solid #D3CCC0;
+    padding-top: 4pt;
+    margin-top: 6pt;
+    vertical-align: top;
+  }
+}
+
+/* ============================================================
+   BASE TYPOGRAPHY AND PAGE CONTAINERS
+   ============================================================ */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #FFFFFF;
+  color: #1D1832;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  font-size: 12pt;
+  line-height: 1.46;
+  text-align: left;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.doc-resume {
+  page: resume-page;
+}
+
+.doc-matrix {
+  page: matrix-standalone;
+}
+
+.pack-cover-zone {
+  page: cover-page;
+}
+
+.pack-resume-zone {
+  page: combined-resume;
+}
+
+.pack-matrix-zone {
+  page: combined-matrix;
+}
+
+.container,
+.resume-prose,
+.resume-prose--centered {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: #1D1832;
+  text-decoration: underline;
+  text-decoration-color: #8D85A3;
+  text-decoration-thickness: 0.6pt;
+  text-underline-offset: 2pt;
+}
+
+/* ============================================================
+   MIDNIGHT MASTHEAD BANNER (STANDALONE PAGE 1 + PART BANNERS)
+   ============================================================ */
+
+.pdf-masthead {
+  position: relative;
+  overflow: hidden;
+  background: #1D1832;
+  color: #F7F4EE;
+  border-left: 3.5pt solid #C4962A;
+  border-bottom: 2pt solid #C4962A;
+  border-radius: 5pt;
+}
+
+.doc-resume .pdf-masthead {
+  margin: 0 0 11pt 0;
+  padding: 11pt 16pt 10pt 16pt;
+}
+
+.doc-matrix .pdf-masthead {
+  margin: 0 0 12pt 0;
+  padding: 12pt 18pt 11pt 18pt;
+}
+
+.pdf-part-banner {
+  position: relative;
+  overflow: hidden;
+  background: #1D1832;
+  color: #F7F4EE;
+  border-left: 3.5pt solid #C4962A;
+  border-radius: 4pt;
+  padding: 12pt 16pt;
+  margin: 0 0 14pt 0;
+  break-inside: avoid;
+  break-after: avoid;
+}
+
+.pdf-phi-watermark {
+  position: absolute;
+  right: 12mm;
+  top: 50%;
+  transform: translateY(-48%);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 135pt;
+  line-height: 1;
+  color: #C4962A;
+  opacity: 0.11;
+  pointer-events: none;
+}
+
+.pdf-masthead-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.pdf-eyebrow {
+  display: block;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #DFB65A;
+  margin: 0 0 5pt 0;
+}
+
+.pdf-masthead h1,
+.pdf-part-banner h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 27pt;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #F7F4EE;
+  margin: 0 0 4pt 0;
+  padding: 0;
+  border: none;
+}
+
+.pdf-part-banner h2 {
+  font-size: 20pt;
+}
+
+.pdf-masthead-subtitle {
+  font-size: 12.5pt;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #F7F4EE;
+  margin: 0 0 7pt 0;
+}
+
+.pdf-masthead-lead {
+  font-size: 10.5pt;
+  line-height: 1.46;
+  color: #EDE8DE;
+  margin: 6pt 0 7pt 0;
+  max-width: 92%;
+}
+
+.pdf-masthead-meta {
+  font-size: 9pt;
+  line-height: 1.42;
+  color: #DFDAE8;
+  margin: 0;
+}
+
+.pdf-masthead-meta a {
+  color: #DFB65A;
+  text-decoration: underline;
+  text-decoration-color: rgba(223, 182, 90, 0.55);
+}
+
+.pdf-meta-sep {
+  color: #8D85A3;
+  margin: 0 4pt;
+}
+
+/* ============================================================
+   COMBINED PACK EXECUTIVE COVER PAGE (A4 PORTRAIT, FULL BLEED)
+   ============================================================ */
+
+.pdf-cover {
+  position: relative;
+  overflow: hidden;
+  width: 210mm;
+  height: 297mm;
+  background: #1D1832;
+  color: #F7F4EE;
+  padding: 26mm 22mm 20mm 22mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pdf-cover-watermark {
+  position: absolute;
+  right: -14mm;
+  bottom: 24mm;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 320pt;
+  line-height: 1;
+  color: #C4962A;
+  opacity: 0.085;
+  pointer-events: none;
+}
+
+.pdf-cover-top {
+  position: relative;
+  z-index: 1;
+}
+
+.pdf-cover-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10pt;
+  border-bottom: 1pt solid rgba(196, 150, 42, 0.55);
+  margin-bottom: 34pt;
+}
+
+.pdf-cover-brand-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 15pt;
+  font-weight: 600;
+  color: #F7F4EE;
+}
+
+.pdf-cover-brand-name .phi {
+  color: #DFB65A;
+  margin-left: 3pt;
+}
+
+.pdf-cover-date {
+  font-size: 9.5pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #DFB65A;
+}
+
+.pdf-cover-eyebrow {
+  display: block;
+  font-size: 9.5pt;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #DFB65A;
+  margin: 0 0 12pt 0;
+}
+
+.pdf-cover h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 40pt;
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  color: #F7F4EE;
+  margin: 0 0 12pt 0;
+}
+
+.pdf-cover-role {
+  font-size: 15pt;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #EDE8DE;
+  margin: 0 0 14pt 0;
+}
+
+.pdf-cover-rule {
+  width: 68pt;
+  height: 2.5pt;
+  background: #C4962A;
+  margin: 0 0 18pt 0;
+}
+
+.pdf-cover-summary {
+  font-size: 11.5pt;
+  line-height: 1.62;
+  color: #DFDAE8;
+  max-width: 145mm;
+  margin: 0 0 28pt 0;
+}
+
+.pdf-cover-toc {
+  position: relative;
+  z-index: 1;
+  background: rgba(247, 244, 238, 0.06);
+  border: 0.75pt solid rgba(196, 150, 42, 0.4);
+  border-left: 3pt solid #C4962A;
+  border-radius: 4pt;
+  padding: 14pt 18pt;
+}
+
+.pdf-cover-toc-label {
+  display: block;
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #DFB65A;
+  margin: 0 0 10pt 0;
+}
+
+.pdf-cover-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9pt;
+}
+
+.pdf-cover-toc-list li {
+  font-size: 11pt;
+  line-height: 1.45;
+  color: #F7F4EE;
+}
+
+.pdf-cover-toc-list a {
+  color: #F7F4EE;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pdf-cover-toc-desc {
+  display: block;
+  font-size: 9.5pt;
+  color: #C6C0D6;
+  margin-top: 2pt;
+}
+
+.pdf-cover-footer {
+  position: relative;
+  z-index: 1;
+  border-top: 0.75pt solid rgba(196, 150, 42, 0.4);
+  padding-top: 12pt;
+  display: flex;
+  flex-direction: column;
+  gap: 5pt;
+}
+
+.pdf-cover-links {
+  font-size: 10pt;
+  color: #DFDAE8;
+  margin: 0;
+}
+
+.pdf-cover-links a {
+  color: #DFB65A;
+  text-decoration: underline;
+  text-decoration-color: rgba(223, 182, 90, 0.55);
+}
+
+.pdf-cover-note {
+  font-size: 9pt;
+  color: #B4AEC6;
+  margin: 0;
+}
+
+/* ============================================================
+   SECTIONS AND HEADINGS
+   ============================================================ */
+
+.section-padding,
+.resume-section,
+.alternate-bg {
+  background: #FFFFFF;
+  padding: 0;
+  margin: 0 0 14pt 0;
+}
+
+h2,
+h3,
+h4 {
+  color: #1D1832;
+  text-align: left;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.resume-section > .container > h2,
+.resume-section > .container > .resume-prose > h2,
+.pack-matrix-zone .resume-section > .container > h3,
+.pack-matrix-zone .resume-section > .container > .resume-prose > h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 17pt;
+  line-height: 1.16;
+  color: #1D1832;
+  margin: 14pt 0 8pt 0;
+  padding-bottom: 3.5pt;
+  border-bottom: 1pt solid #C4962A;
+}
+
+.doc-resume .resume-section:first-of-type > .container > .resume-prose > h2,
+.doc-matrix .resume-section:first-of-type > .container > .resume-prose > h2 {
+  margin-top: 0;
+}
+
+p {
+  font-size: 12pt;
+  line-height: 1.42;
+  color: #1D1832;
+  margin: 0 0 6.5pt 0;
+  orphans: 3;
+  widows: 3;
+}
+
+.doc-matrix p,
+.pack-matrix-zone p {
+  font-size: 10.5pt;
+  line-height: 1.45;
+  margin: 0 0 6pt 0;
+}
+
+/* Personal Engineering Callout */
+.engineering-callout {
+  background: #F7F4EE;
+  border: 0.6pt solid #D3CCC0;
+  border-left: 3pt solid #C4962A;
+  border-radius: 0 4pt 4pt 0;
+  padding: 9pt 12pt;
+  margin: 10pt 0 4pt 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.engineering-callout-label {
+  display: block;
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #78590C;
+  margin: 0 0 3pt 0;
+}
+
+.engineering-callout p {
+  font-size: 11.5pt;
+  line-height: 1.44;
+  margin: 0;
+}
+
+/* ============================================================
+   CAREER HISTORY - EDITORIAL HAIRLINE CARDS WITH LOGOS
+   ============================================================ */
+
+.role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12pt;
+}
+
+.role-block {
+  background: #FFFFFF;
+  border-bottom: 0.75pt solid #D3CCC0;
+  padding: 0 0 11pt 0;
+}
+
+.role-block:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.role-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10pt;
+  padding-bottom: 5pt;
+  margin-bottom: 6pt;
+  border-bottom: 0.5pt solid #E4DED1;
+  break-inside: avoid;
+  break-after: avoid;
+  page-break-inside: avoid;
+  page-break-after: avoid;
+}
+
+.role-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9pt;
+}
+
+.employer-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3pt 6pt;
+  border-radius: 3pt;
+  background: #F7F4EE;
+  border: 0.5pt solid #D3CCC0;
+  flex-shrink: 0;
+}
+
+.employer-logo {
+  display: block;
+  height: 18pt;
+  width: auto;
+  max-width: 78pt;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.role-header h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 15pt;
+  line-height: 1.18;
+  margin: 0;
+  color: #1D1832;
+}
+
+.role-dates,
+.subrole-dates {
+  font-size: 10pt;
+  font-weight: 500;
+  color: #4A4468;
+  white-space: nowrap;
+}
+
+.subrole-block {
+  margin-top: 9pt;
+  padding-top: 8pt;
+  border-top: 0.5pt solid #E4DED1;
+}
+
+.subrole-block:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.subrole-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10pt;
+  margin-bottom: 4pt;
+  break-inside: avoid;
+  break-after: avoid;
+  page-break-inside: avoid;
+  page-break-after: avoid;
+}
+
+.subrole-header h4 {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 12pt;
+  font-weight: 600;
+  line-height: 1.32;
+  color: #1D1832;
+  margin: 0;
+}
+
+.subrole-summary {
+  font-size: 11.5pt;
+  line-height: 1.44;
+  color: #4A4468;
+  margin: 0 0 6pt 0;
+  break-after: avoid;
+}
+
+.positions-list {
+  list-style: none;
+  margin: 0 0 6pt 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2pt;
+  break-inside: avoid;
+  break-after: avoid;
+}
+
+.positions-list li {
+  font-size: 11.5pt;
+  font-weight: 600;
+  line-height: 1.38;
+  color: #1D1832;
+}
+
+.accountabilities-list {
+  margin: 0;
+  padding-left: 14pt;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5pt;
+}
+
+.accountabilities-list li {
+  font-size: 12pt;
+  line-height: 1.44;
+  color: #1D1832;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.earlier-career-block {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.earlier-career-block p {
+  font-size: 12pt;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* ============================================================
+   GOVERNANCE, ADVISORY AND BOARD ROLES
+   ============================================================ */
+
+.advisory-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7pt 10pt;
+}
+
+.advisory-item {
+  background: #FAF8F4;
+  border: 0.6pt solid #D3CCC0;
+  border-radius: 4pt;
+  padding: 6.5pt 9pt;
+  display: flex;
+  flex-direction: column;
+  gap: 3pt;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.advisory-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6pt;
+}
+
+.advisory-role {
+  font-size: 10.5pt;
+  font-weight: 600;
+  line-height: 1.34;
+  color: #1D1832;
+}
+
+.advisory-meta {
+  font-size: 9.5pt;
+  line-height: 1.38;
+  color: #4A4468;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3pt;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5pt 6pt;
+  border-radius: 999pt;
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.status-badge--current {
+  background: #FFDEA1;
+  color: #5C4300;
+  border: 0.5pt solid #C4962A;
+}
+
+.status-badge--past {
+  background: #EBE6DB;
+  color: #4A4468;
+  border: 0.5pt solid #C7C0B2;
+}
+
+/* ============================================================
+   EDUCATION, DESIGNATIONS AND CERTIFICATIONS
+   ============================================================ */
+
+.edu-group {
+  margin-bottom: 8pt;
+}
+
+.edu-group h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 13.5pt;
+  line-height: 1.2;
+  color: #1D1832;
+  margin: 6pt 0 5pt 0;
+  break-after: avoid;
+}
+
+.edu-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5pt 9pt;
+}
+
+.edu-item {
+  background: #FFFFFF;
+  border: 0.6pt solid #D3CCC0;
+  border-radius: 4pt;
+  padding: 5pt 8pt;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5pt;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.edu-title {
+  font-size: 10.5pt;
+  font-weight: 600;
+  line-height: 1.34;
+  color: #1D1832;
+}
+
+.edu-provider {
+  font-size: 9.5pt;
+  line-height: 1.38;
+  color: #4A4468;
+}
+
+.edu-note {
+  margin: 3pt 0 0 0;
+  padding-top: 3pt;
+  border-top: 0.5pt solid #E4DED1;
+  font-size: 9pt;
+  line-height: 1.38;
+  color: #4A4468;
+}
+
+.languages-block {
+  margin-top: 10pt;
+  padding-top: 7pt;
+  border-top: 0.75pt solid #D3CCC0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.languages-block h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 13.5pt;
+  margin: 0 0 3pt 0;
+}
+
+.languages-line {
+  font-size: 11.5pt;
+  margin: 0;
+}
+
+/* ============================================================
+   SKILLS MATRIX: STANDARDS STRIP, SCALE TABLES AND DATA TABLES
+   ============================================================ */
+
+.standards-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4.5pt;
+  list-style: none;
+  margin: 7pt 0 10pt 0;
+  padding: 0;
+  break-inside: avoid;
+}
+
+.standards-links a {
+  display: inline-block;
+  padding: 2.5pt 7pt;
+  border-radius: 999pt;
+  background: #F7F4EE;
+  border: 0.5pt solid #C4962A;
+  font-size: 8.5pt;
+  font-weight: 500;
+  color: #1D1832;
+  text-decoration: none;
+}
+
+.scale-disclosures {
+  display: flex;
+  flex-direction: column;
+  gap: 8pt;
+  margin-top: 8pt;
+}
+
+details.scale-disclosure {
+  background: #FFFFFF;
+  border: 0.6pt solid #D3CCC0;
+  border-radius: 4pt;
+  padding: 6pt 8pt;
+  break-inside: avoid;
+}
+
+details.scale-disclosure > summary {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: #1D1832;
+  margin-bottom: 5pt;
+  list-style: none;
+}
+
+details.scale-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.table-scroll {
+  overflow: visible;
+  border: none;
+  background: #FFFFFF;
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 9.5pt;
+  line-height: 1.4;
+}
+
+.matrix-table caption {
+  text-align: left;
+  font-size: 9pt;
+  font-weight: 500;
+  color: #4A4468;
+  padding: 0 0 5pt 0;
+  margin-bottom: 2pt;
+}
+
+.matrix-table thead {
+  display: table-header-group;
+}
+
+.matrix-table thead th {
+  background: #1D1832;
+  color: #F7F4EE;
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 5.5pt 6.5pt;
+  border-bottom: 1.5pt solid #C4962A;
+  vertical-align: bottom;
+}
+
+.matrix-table tbody tr {
+  background: #FFFFFF;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.matrix-table tbody tr:nth-child(even) {
+  background: #FAF8F4;
+}
+
+.matrix-table tbody th,
+.matrix-table tbody td {
+  padding: 5.5pt 6.5pt;
+  border-bottom: 0.5pt solid #D3CCC0;
+  vertical-align: top;
+  color: #1D1832;
+  font-weight: 400;
+  overflow-wrap: break-word;
+}
+
+.matrix-table tbody th {
+  font-weight: 600;
+}
+
+/* Tailored Landscape column widths per table */
+section[data-matrix-section="sfia9"] .matrix-table th:nth-child(1),
+section[data-matrix-section="sfia9"] .matrix-table td:nth-child(1) { width: 15%; }
+section[data-matrix-section="sfia9"] .matrix-table th:nth-child(2),
+section[data-matrix-section="sfia9"] .matrix-table td:nth-child(2) { width: 10%; }
+section[data-matrix-section="sfia9"] .matrix-table th:nth-child(3),
+section[data-matrix-section="sfia9"] .matrix-table td:nth-child(3) { width: 27%; }
+section[data-matrix-section="sfia9"] .matrix-table th:nth-child(4),
+section[data-matrix-section="sfia9"] .matrix-table td:nth-child(4) { width: 27%; }
+section[data-matrix-section="sfia9"] .matrix-table th:nth-child(5),
+section[data-matrix-section="sfia9"] .matrix-table td:nth-child(5) { width: 21%; }
+
+section[data-matrix-section="ahrcf-behaviours"] .matrix-table th:nth-child(1),
+section[data-matrix-section="ahrcf-behaviours"] .matrix-table td:nth-child(1) { width: 18%; }
+section[data-matrix-section="ahrcf-behaviours"] .matrix-table th:nth-child(2),
+section[data-matrix-section="ahrcf-behaviours"] .matrix-table td:nth-child(2) { width: 9%; }
+section[data-matrix-section="ahrcf-behaviours"] .matrix-table th:nth-child(3),
+section[data-matrix-section="ahrcf-behaviours"] .matrix-table td:nth-child(3) { width: 21%; }
+section[data-matrix-section="ahrcf-behaviours"] .matrix-table th:nth-child(4),
+section[data-matrix-section="ahrcf-behaviours"] .matrix-table td:nth-child(4) { width: 52%; }
+
+section[data-matrix-section="ahrcf-skills"] .matrix-table th:nth-child(1),
+section[data-matrix-section="ahrcf-skills"] .matrix-table td:nth-child(1) { width: 16%; }
+section[data-matrix-section="ahrcf-skills"] .matrix-table th:nth-child(2),
+section[data-matrix-section="ahrcf-skills"] .matrix-table td:nth-child(2) { width: 9%; }
+section[data-matrix-section="ahrcf-skills"] .matrix-table th:nth-child(3),
+section[data-matrix-section="ahrcf-skills"] .matrix-table td:nth-child(3) { width: 17%; }
+section[data-matrix-section="ahrcf-skills"] .matrix-table th:nth-child(4),
+section[data-matrix-section="ahrcf-skills"] .matrix-table td:nth-child(4) { width: 37%; }
+section[data-matrix-section="ahrcf-skills"] .matrix-table th:nth-child(5),
+section[data-matrix-section="ahrcf-skills"] .matrix-table td:nth-child(5) { width: 21%; }
+
+section[data-matrix-section="ontology"] .matrix-table th:nth-child(1),
+section[data-matrix-section="ontology"] .matrix-table td:nth-child(1) { width: 17%; }
+section[data-matrix-section="ontology"] .matrix-table th:nth-child(2),
+section[data-matrix-section="ontology"] .matrix-table td:nth-child(2) { width: 27%; }
+section[data-matrix-section="ontology"] .matrix-table th:nth-child(3),
+section[data-matrix-section="ontology"] .matrix-table td:nth-child(3) { width: 32%; }
+section[data-matrix-section="ontology"] .matrix-table th:nth-child(4),
+section[data-matrix-section="ontology"] .matrix-table td:nth-child(4) { width: 24%; }
+
+section[aria-labelledby="glossary-heading"] .matrix-table th:nth-child(1),
+section[aria-labelledby="glossary-heading"] .matrix-table td:nth-child(1) { width: 18%; }
+section[aria-labelledby="glossary-heading"] .matrix-table th:nth-child(2),
+section[aria-labelledby="glossary-heading"] .matrix-table td:nth-child(2) { width: 82%; }
+
+.scale-disclosure .matrix-table {
+  table-layout: auto;
+}
+
+.matrix-table .evidence-text {
+  font-size: 9.5pt;
+  line-height: 1.42;
+  margin: 0 0 3.5pt 0;
+}
+
+.matrix-table .role-citation {
+  display: block;
+  font-size: 9pt;
+  font-weight: 600;
+  color: #1D1832;
+  margin-bottom: 2.5pt;
+}
+
+.matrix-table .earlier-support {
+  font-size: 9pt;
+  line-height: 1.4;
+  color: #4A4468;
+  margin: 0;
+}
+
+.skill-code {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 8.5pt;
+  font-weight: 600;
+  padding: 1pt 4.5pt;
+  border-radius: 3pt;
+  background: #EBE6DB;
+  color: #1D1832;
+  margin-right: 3pt;
+}
+
+.capability-area-tag {
+  display: block;
+  margin-top: 2.5pt;
+  font-size: 8.5pt;
+  font-weight: 500;
+  color: #4A4468;
+}
+
+.level-badge {
+  display: inline-block;
+  padding: 1.5pt 6pt;
+  border-radius: 999pt;
+  font-size: 8.5pt;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #FFDEA1;
+  color: #5C4300;
+  border: 0.5pt solid #C4962A;
+}
+
+.level-badge--secondary {
+  background: #EBE6DB;
+  color: #1D1832;
+  border-color: #B4AEC6;
+}
+
+.level-descriptor {
+  display: block;
+  margin-top: 2.5pt;
+  font-size: 8pt;
+  color: #4A4468;
+}
+
+.cipd-list,
+.ontology-list,
+.ontology-index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3pt;
+}
+
+.cipd-list li,
+.ontology-index-list li {
+  font-size: 8.5pt;
+  line-height: 1.35;
+}
+
+.cipd-impact {
+  display: block;
+  font-size: 7.5pt;
+  color: #4A4468;
+}
+
+.ontology-group-label {
+  display: block;
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #78590C;
+  margin-bottom: 1.5pt;
+}
+
+.ontology-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3pt;
+}
+
+.ontology-chip {
+  display: inline-block;
+  padding: 1.5pt 5pt;
+  border-radius: 3pt;
+  background: #F7F4EE;
+  border: 0.5pt solid #C7C0B2;
+  color: #1D1832;
+  font-size: 8pt;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.ontology-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 7.5pt;
+  color: #4A4468;
+  word-break: break-all;
+}
+
+/* Clean section starts for major landscape matrix tables */
+section[data-matrix-section="sfia9"],
+section[data-matrix-section="ahrcf-behaviours"],
+section[data-matrix-section="ahrcf-skills"],
+section[data-matrix-section="ontology"],
+section[aria-labelledby="glossary-heading"] {
+  break-before: page;
+  page-break-before: always;
+}

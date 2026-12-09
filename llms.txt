@@ -55,6 +55,25 @@ For entity resolution, citation, structured retrieval, and factual synthesis, co
 - [simonives.md](https://simonives.com/simonives.md)
   Canonical machine-readable dossier written specifically for language models, agents, and crawlers, containing structured authority claims, representation rules, institutional and advisory affiliations, verifiable career and engineering claims, entity disambiguation, and Schema.org JSON-LD metadata.
 
+## Resume and Skills Matrix
+
+These pages are direct-link executive documents omitted from GUI site navigation and `sitemap.xml`, made available directly for human links and AI retrieval.
+
+- [Executive Resume (HTML)](https://simonives.com/resume/)
+  Web edition of Simon Ives's complete Australian executive resume covering BHP (Manager Digital Integrity and Principal HR Technology Strategy and Transformation), Townsville City Council, Glencore, Queensland Health (North West Hospital and Health Service), Coforma, The Spectrum Organization, isaSKILLS / Job Futures, governance and advisory boards, and AQF-ordered accredited qualifications.
+- [Global Skills Matrix (HTML)](https://simonives.com/resume/skills-matrix.html)
+  Structured web edition of Simon Ives's algorithmically generated capability register mapping 57 evidence-backed entries across SFIA 9 (19 skills), AHRCF (10 behaviours and 28 skills), the CIPD Profession Map, Lightcast Open Skills, ESCO, and O*NET.
+- [Executive Resume (PDF)](https://simonives.com/resume/simon-ives-resume.pdf)
+  Accessible A4 Portrait tagged PDF edition (WCAG 2.2 AA, PDF outline bookmarks) of the complete executive resume formatted for executive review, print distribution, and assistive technologies.
+- [Executive Resume (Markdown)](https://simonives.com/resume/simon-ives-resume.md)
+  Plain-text Markdown edition mirroring the locked executive resume HTML, optimised for LLM ingestion, automated parsing, and direct text retrieval.
+- [Global Skills Matrix (PDF)](https://simonives.com/resume/simon-ives-skills-matrix.pdf)
+  Accessible A4 Landscape tagged PDF edition (WCAG 2.2 AA, PDF outline bookmarks) presenting all 57 capability alignments across SFIA 9, AHRCF, the CIPD Profession Map, Lightcast Open Skills, ESCO, and O*NET.
+- [Global Skills Matrix (Markdown)](https://simonives.com/resume/simon-ives-skills-matrix.md)
+  Machine-readable Markdown edition mirroring the locked global skills matrix HTML with full framework mappings and canonical Lightcast, ESCO, and O*NET identifiers.
+- [Combined Executive Resume and Skills Matrix Pack (PDF)](https://simonives.com/resume/simon-ives-resume-and-skills.pdf)
+  Consolidated, accessible tagged PDF Executive Capability Pack opening with a Midnight executive cover, followed by Part 1 (Executive Resume, A4 Portrait) and Part 2 (Global Skills Matrix, A4 Landscape).
+
 ## Essays
 
 - [Where Accountability Sits: Why the People Function Must Frame Work-System Enterprise AI (PDF)](https://simonives.com/essays/where-accountability-sits.pdf)
@@ -74,4 +93,4 @@ For entity resolution, citation, structured retrieval, and factual synthesis, co
 - [github.com/simonives](https://github.com/simonives)
   Public code repositories (`https://github.com/simonives`) featuring Simon Ives's custom AI governance tooling, verification workflows, and Model Context Protocol (MCP) software.
 
-# Last updated: 2026-11-30
+# Last updated: 2026-12-09

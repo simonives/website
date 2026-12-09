@@ -1,0 +1,67 @@
+import re
+import subprocess
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PUBLIC_GUI_PAGES = [
+    "index.html",
+    "doctrine.html",
+    "track-record.html",
+    "portfolio.html",
+    "now.html",
+    "governance.html",
+    "404.html",
+]
+
+
+class TestSiteIntegration(unittest.TestCase):
+    def test_no_gui_links_to_resume_on_main_pages(self):
+        resume_href_re = re.compile(r'href=["\'](?:\.?/)?resume(?:/|["\'])', re.I)
+        for page in PUBLIC_GUI_PAGES:
+            content = (ROOT / page).read_text(encoding="utf-8")
+            self.assertNotIn("/resume", content, f"Found /resume link in GUI page {page}")
+            self.assertIsNone(resume_href_re.search(content), f"Found relative resume href in GUI page {page}")
+
+    def test_sitemap_omits_resume(self):
+        sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertNotIn("/resume", sitemap, "sitemap.xml must omit /resume URLs")
+
+    def test_robots_remains_open(self):
+        robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
+        self.assertIn("Allow: /", robots)
+        self.assertNotIn("Disallow:", robots)
+
+    def test_llms_txt_indexes_all_seven_resume_urls(self):
+        llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
+        expected_urls = [
+            "https://simonives.com/resume/",
+            "https://simonives.com/resume/skills-matrix.html",
+            "https://simonives.com/resume/simon-ives-resume.pdf",
+            "https://simonives.com/resume/simon-ives-resume.md",
+            "https://simonives.com/resume/simon-ives-skills-matrix.pdf",
+            "https://simonives.com/resume/simon-ives-skills-matrix.md",
+            "https://simonives.com/resume/simon-ives-resume-and-skills.pdf",
+        ]
+        for url in expected_urls:
+            self.assertIn(url, llms, f"Missing URL in llms.txt: {url}")
+        self.assertNotIn("\u2014", llms)
+        self.assertNotIn("www.simonives.com", llms)
+
+    def test_csp_hashes_script_covers_resume_pages(self):
+        hashes_file = ROOT / "scripts" / "csp-hashes.txt"
+        committed_hash = hashes_file.read_text(encoding="utf-8").strip()
+        proc = subprocess.run(
+            ["bash", str(ROOT / "scripts" / "csp-hashes.sh")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, f"csp-hashes.sh failed: {proc.stderr}")
+        self.assertIn("resume/index.html: sha256-", proc.stdout)
+        self.assertIn("resume/skills-matrix.html: sha256-", proc.stdout)
+        self.assertEqual(
+            hashes_file.read_text(encoding="utf-8").strip(),
+            committed_hash,
+            "csp-hashes.sh changed scripts/csp-hashes.txt unexpectedly",
+        )
