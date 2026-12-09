@@ -3,6 +3,8 @@ name: Purge Cloudflare cache
 on:
   deployment_status:
 
+permissions: {}
+
 jobs:
   purge:
     name: Purge Cloudflare cache

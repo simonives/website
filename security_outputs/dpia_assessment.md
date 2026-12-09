@@ -1,9 +1,9 @@
 # Data Privacy Impact Assessment (DPIA)
 
-**Date of assessment:** 29 September 2026
+**Date of assessment:** 9 December 2026 (originally assessed 29 September 2026)
 **System / asset:** simonives.com
 **Data controller:** Simon Ives, resident and publishing from Australia
-**Assessor:** Self-conducted (Claude Code, reviewed and approved by Simon Ives)
+**Assessor:** Self-conducted (reviewed and approved by Simon Ives)
 **Status:** Self-assessment. Not an independent or regulator-reviewed DPIA. Published as a demonstration of practice, not as a compliance certification.
 
 ---

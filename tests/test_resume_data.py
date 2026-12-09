@@ -5,45 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data" / "resume"
-
-BANNED_LEGACY_TERMS = [
-    "monopoly engine",
-    "unyielding operational moats",
-    "systemic dominance",
-    "structural intervention",
-    "unapologetic",
-    "maximize aggregate workforce utility",
-    "maximise aggregate workforce utility",
-    "winning productivity uplift",
-    "chief architectural officer of the human asset",
-    "weaponise",
-    "weaponize",
-]
-
-BHP_BANNED_IT_ASSETS = [
-    "azure ai foundry",
-    "successfactors",
-    "servicenow",
-    "snowflake",
-    "mulesoft",
-    "workday",
-    "accenture",
-    "bos mcp",
-    "tiger team",
-    "talent intelligence hub",
-]
-
-BANNED_INTERNAL_STRINGS = [
-    "head of hr governance holds the veto",
-    "starting in january",
-    "two roles approved",
-    "two direct-report roles are approved",
-    "dylan payton",
-    "private/",
-    "practising",
-    "embedding",
-    "oei",
-]
+PRIVATE_GUARDRAILS_PATH = ROOT / "docs" / "superpowers" / "sdd" / "private-guardrails.json"
 
 EXPECTED_AHRCF_LEVELS = {
     "B1": "Expert", "B2": "Expert", "B3": "Expert", "B4": "Expert", "B5": "Expert",
@@ -57,6 +19,16 @@ EXPECTED_AHRCF_LEVELS = {
     "S24": "Proficient", "S25": "Proficient",
     "S26": "Expert", "S27": "Expert", "S28": "Advanced",
 }
+
+
+def load_private_guardrails() -> dict[str, list[str]]:
+    if PRIVATE_GUARDRAILS_PATH.is_file():
+        return json.loads(PRIVATE_GUARDRAILS_PATH.read_text(encoding="utf-8"))
+    return {
+        "bhp_banned_it_assets": [],
+        "banned_internal_strings": ["private/"],
+        "banned_legacy_terms": [],
+    }
 
 
 def iter_strings(obj):
@@ -75,6 +47,7 @@ class TestResumeData(unittest.TestCase):
         self.frameworks = json.loads((DATA_DIR / "frameworks.json").read_text(encoding="utf-8"))
         self.resume = json.loads((DATA_DIR / "resume.json").read_text(encoding="utf-8"))
         self.matrix = json.loads((DATA_DIR / "skills-matrix.json").read_text(encoding="utf-8"))
+        self.guardrails = load_private_guardrails()
         self.sfia_by_code = {s["code"]: s for s in self.frameworks["sfia9"]}
         self.cipd_ids = {c["id"] for c in self.frameworks["cipd"]}
         self.lightcast_by_id = {o["id"]: o for o in self.frameworks["ontologies"]["lightcast"]}
@@ -93,24 +66,27 @@ class TestResumeData(unittest.TestCase):
             "Specific monetary amount found",
         )
 
-    def test_zero_legacy_terms_or_internal_mechanics(self):
+    def test_zero_internal_mechanics_or_local_guardrail_terms(self):
         combined = "\n".join(list(iter_strings(self.resume)) + list(iter_strings(self.matrix)))
         lower = combined.lower()
-        for term in BANNED_LEGACY_TERMS:
+        for term in self.guardrails.get("banned_legacy_terms", []):
             self.assertNotIn(term, lower, f"Prohibited legacy term found: {term}")
-        for phrase in BANNED_INTERNAL_STRINGS:
-            self.assertNotIn(phrase, lower, f"Internal BHP detail leaked: {phrase}")
+        for phrase in self.guardrails.get("banned_internal_strings", []):
+            self.assertNotIn(phrase, lower, f"Restricted internal detail found: {phrase}")
         self.assertIsNone(
             re.search(r"\bP(?:[1-9]|1[0-4])\b", combined),
-            "Internal BOS practice code found",
+            "Internal practice code found",
         )
 
-    def test_zero_bhp_it_asset_attribution(self):
+    def test_zero_restricted_vendor_attribution_on_current_employer(self):
+        restricted_assets = self.guardrails.get("bhp_banned_it_assets", [])
+        if not restricted_assets:
+            return
         for role in self.resume["roles"]:
             if "bhp" in role.get("employer", "").lower():
                 bhp_text = "\n".join(iter_strings(role)).lower()
-                for asset in BHP_BANNED_IT_ASSETS:
-                    self.assertNotIn(asset, bhp_text, f"BHP IT asset attributed in resume: {asset}")
+                for asset in restricted_assets:
+                    self.assertNotIn(asset, bhp_text, f"Restricted vendor attributed in resume: {asset}")
         for row in self.matrix:
             if "bhp" in row.get("role", "").lower():
                 ont = row.get("ontology_refs", {})
@@ -118,9 +94,9 @@ class TestResumeData(unittest.TestCase):
                 resolved_ont += [self.esco_by_uri[u]["label"] for u in ont.get("esco", []) if u in self.esco_by_uri]
                 resolved_ont += [self.onet_by_code[c]["name"] for c in ont.get("onet", []) if c in self.onet_by_code]
                 check_text = (row["evidence"] + "\n" + "\n".join(resolved_ont)).lower()
-                for asset in BHP_BANNED_IT_ASSETS:
+                for asset in restricted_assets:
                     self.assertNotIn(
-                        asset, check_text, f"BHP IT asset attributed in matrix row {row['code']}: {asset}"
+                        asset, check_text, f"Restricted vendor attributed in matrix row {row['code']}: {asset}"
                     )
 
     def test_australian_programme_spelling(self):

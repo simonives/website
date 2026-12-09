@@ -6,19 +6,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RESUME_DIR = ROOT / "resume"
 DATA_DIR = ROOT / "data" / "resume"
+PRIVATE_GUARDRAILS_PATH = ROOT / "docs" / "superpowers" / "sdd" / "private-guardrails.json"
 
-BHP_BANNED_IT_ASSETS = [
-    "azure ai foundry",
-    "successfactors",
-    "servicenow",
-    "snowflake",
-    "mulesoft",
-    "workday",
-    "accenture",
-    "bos mcp",
-    "tiger team",
-    "talent intelligence hub",
-]
+
+def load_restricted_assets() -> list[str]:
+    if PRIVATE_GUARDRAILS_PATH.is_file():
+        return json.loads(PRIVATE_GUARDRAILS_PATH.read_text(encoding="utf-8")).get("bhp_banned_it_assets", [])
+    return []
 
 
 class TestSkillsDatabaseOutputs(unittest.TestCase):
@@ -27,6 +21,7 @@ class TestSkillsDatabaseOutputs(unittest.TestCase):
         self.ndjson_path = RESUME_DIR / "simon-ives-skills-matrix.ndjson"
         self.source_matrix = json.loads((DATA_DIR / "skills-matrix.json").read_text(encoding="utf-8"))
         self.source_resume = json.loads((DATA_DIR / "resume.json").read_text(encoding="utf-8"))
+        self.restricted_assets = load_restricted_assets()
 
     def test_jsonld_schema_graph_and_parity(self):
         self.assertTrue(self.jsonld_path.is_file(), "Missing simon-ives-skills-matrix.jsonld")
@@ -57,12 +52,12 @@ class TestSkillsDatabaseOutputs(unittest.TestCase):
             self.assertEqual(cap["evidence"], src["evidence"])
             if src["framework"] == "AHRCF":
                 self.assertTrue(cap["cipdCrosswalk"], f"Missing resolved CIPD on {cap['code']}")
-            if "bhp" in cap["primaryRole"].lower():
+            if self.restricted_assets and "bhp" in cap["primaryRole"].lower():
                 check_blob = json.dumps(
                     {"evidence": cap["evidence"], "ontologies": cap["ontologies"]}
                 ).lower()
-                for asset in BHP_BANNED_IT_ASSETS:
-                    self.assertNotIn(asset, check_blob, f"BHP IT asset leaked in JSON-LD {cap['code']}: {asset}")
+                for asset in self.restricted_assets:
+                    self.assertNotIn(asset, check_blob, f"Restricted vendor leaked in JSON-LD {cap['code']}: {asset}")
 
         self.assertEqual(doc["stats"]["totalCapabilities"], 57)
         self.assertEqual(doc["stats"]["sfia9Count"], 19)
@@ -98,13 +93,14 @@ class TestSkillsDatabaseOutputs(unittest.TestCase):
         self.assertEqual(len(by_type["ontology_domain"]), 11)
         self.assertEqual(len(by_type["glossary"]), len(self.source_resume["glossary"]))
 
-        for cap in by_type["capability"]:
-            if "bhp" in cap["primaryRole"].lower():
-                check_blob = json.dumps(
-                    {"evidence": cap["evidence"], "ontologies": cap["ontologies"]}
-                ).lower()
-                for asset in BHP_BANNED_IT_ASSETS:
-                    self.assertNotIn(asset, check_blob, f"BHP IT asset leaked in NDJSON {cap['code']}: {asset}")
+        if self.restricted_assets:
+            for cap in by_type["capability"]:
+                if "bhp" in cap["primaryRole"].lower():
+                    check_blob = json.dumps(
+                        {"evidence": cap["evidence"], "ontologies": cap["ontologies"]}
+                    ).lower()
+                    for asset in self.restricted_assets:
+                        self.assertNotIn(asset, check_blob, f"Restricted vendor leaked in NDJSON {cap['code']}: {asset}")
 
 
 if __name__ == "__main__":

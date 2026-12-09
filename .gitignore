@@ -75,5 +75,10 @@ backend_payload.txt
 *.tar.gz
 *.rar
 
-# Git worktrees (superpowers methodology)
+# Git worktrees and local tooling directories
 .worktrees/
+.claude/
+.superpowers/
+__pycache__/
+*.pyc
+_site/
