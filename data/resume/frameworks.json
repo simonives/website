@@ -1,0 +1,866 @@
+{
+  "sfia9": [
+    {
+      "code": "GOVN",
+      "name": "Governance",
+      "levels": [6, 7],
+      "url": "https://sfia-online.org/en/sfia-9/skills/governance",
+      "summary": "Designing and running the framework that steers decisions, manages risk and meets obligations.",
+      "level_6": "Implements the framework, sets requirements in own area, leads independent reviews of governance practice and acts as regulator contact.",
+      "level_7": "Directs creation and monitoring of the framework, integrates risk with strategy and assures stakeholders obligations will be met."
+    },
+    {
+      "code": "ITSP",
+      "name": "Strategic planning",
+      "levels": [4, 5, 6, 7],
+      "url": "https://sfia-online.org/en/sfia-9/skills/strategic-planning",
+      "summary": "Creating and maintaining organisation-wide strategy that aligns plans and resources to business objectives.",
+      "level_6": "Sets how the organisation develops strategy, leads strategy creation or review and embeds strategic management in operations.",
+      "level_7": "Leads definition and communication of the strategic management framework and directs creation and review of strategies."
+    },
+    {
+      "code": "STPL",
+      "name": "Enterprise and business architecture",
+      "levels": [5, 6, 7],
+      "url": "https://sfia-online.org/en/sfia-9/skills/enterprise-and-business-architecture",
+      "summary": "Aligning technology strategy with mission, strategy and processes, recorded in architectural models.",
+      "level_6": "Builds enterprise-wide architecture for strategic change, leads capability strategy, builds roadmaps with buy-in and sets policy and standards.",
+      "level_7": "Directs enterprise architecture and change, oversees long-term transformation roadmaps and keeps business and technology direction aligned."
+    },
+    {
+      "code": "ARCH",
+      "name": "Solution architecture",
+      "levels": [4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/solution-architecture",
+      "summary": "Developing and communicating a multi-dimensional solution architecture to deliver agreed business outcomes.",
+      "level_6": "Leads architecture design for complex solutions, sets policy for choosing components and keeps a consistent target architecture across projects."
+    },
+    {
+      "code": "PGMG",
+      "name": "Programme management",
+      "levels": [6, 7],
+      "url": "https://sfia-online.org/en/sfia-9/skills/programme-management",
+      "summary": "Planning and coordinating related projects that support business strategy.",
+      "level_6": "Plans and directs a programme from initiation to handover, setting governance and risk frameworks and delivering agreed benefits.",
+      "level_7": "Sets the organisation's programme management strategy and methods and directs complex programmes through to business-as-usual."
+    },
+    {
+      "code": "POMG",
+      "name": "Portfolio management",
+      "levels": [5, 6, 7],
+      "url": "https://sfia-online.org/en/sfia-9/skills/portfolio-management",
+      "summary": "Applying a management framework to define and deliver a portfolio of programmes, projects and services.",
+      "level_6": "Influences senior managers so the portfolio delivers objectives, and leads definition, scheduling and monitoring of portfolio activity.",
+      "level_7": "Authorises portfolio structure aligned to strategy and leads definition, implementation and review of the portfolio framework."
+    },
+    {
+      "code": "BENM",
+      "name": "Benefits management",
+      "levels": [3, 4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/benefits-management",
+      "summary": "Forecasting, planning and monitoring how benefits from projects and programmes are realised.",
+      "level_6": "Works with operational managers so project groups deliver improvements in use, communicates the change vision and maintains the programme business case."
+    },
+    {
+      "code": "FMIT",
+      "name": "Financial management",
+      "levels": [4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/financial-management",
+      "summary": "Managing and controlling financial resources to support strategy, compliance and risk mitigation.",
+      "level_6": "Sets financial policy and standards, promotes financial governance, oversees strategic budgets and leads performance reviews."
+    },
+    {
+      "code": "SUPP",
+      "name": "Supplier management",
+      "levels": [2, 3, 4, 5, 6, 7],
+      "url": "https://sfia-online.org/en/sfia-9/skills/supplier-management",
+      "summary": "Aligning supplier performance with sourcing strategy while balancing cost, efficiency and service quality.",
+      "level_6": "Sets organisation-wide supplier policies and standards, defines supplier relationship approach and manages supplier risk.",
+      "level_7": "Determines supplier management strategy, leads partnerships, sets supplier governance and ensures contracts deliver commercial value."
+    },
+    {
+      "code": "IRMG",
+      "name": "Information management",
+      "levels": [3, 4, 5, 6, 7],
+      "url": "https://sfia-online.org/en/sfia-9/skills/information-management",
+      "summary": "Enabling effective management and use of information assets.",
+      "level_6": "Leads rollout of information management strategy and policy and develops organisational standards and processes.",
+      "level_7": "Sets information management strategy, specifies strategic information needs and holds accountability for compliance."
+    },
+    {
+      "code": "DATM",
+      "name": "Data management",
+      "levels": [2, 3, 4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/data-management",
+      "summary": "Developing plans, policies and practices that control, protect and optimise data assets.",
+      "level_6": "Leads strategic direction for data management and governance, sets policy and frameworks, applies ethical principles and plans master data strategy."
+    },
+    {
+      "code": "AIDE",
+      "name": "Artificial intelligence (AI) and data ethics",
+      "levels": [3, 4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/ai-data-ethics",
+      "summary": "Implementing and promoting ethical practice in the design, development, deployment and use of AI and data.",
+      "level_6": "Sets direction for AI and data ethics, defines governance for compliance, engages industry bodies and leads high-level ethical reviews."
+    },
+    {
+      "code": "BURM",
+      "name": "Risk management",
+      "levels": [2, 3, 4, 5, 6, 7],
+      "url": "https://sfia-online.org/en/sfia-9/skills/risk-management",
+      "summary": "Planning and implementing processes for managing risk across the enterprise.",
+      "level_6": "Leads rollout of organisation-wide risk processes, weighs enterprise risk against appetite and supports strategic decisions.",
+      "level_7": "Sets risk management strategy, defines and communicates risk appetite and provides resources for it."
+    },
+    {
+      "code": "CIPM",
+      "name": "Organisational change management",
+      "levels": [2, 3, 4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/organisational-change-management",
+      "summary": "Planning, designing and implementing activities that move the organisation and its people to a future state.",
+      "level_6": "Defines the change approach for a significant part of the organisation, leads large complex change and improves change method and tools."
+    },
+    {
+      "code": "OCEN",
+      "name": "Organisational change enablement",
+      "levels": [4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/organisational-change-enablement",
+      "summary": "Facilitating cultural and behavioural change so people embed new ways of working.",
+      "level_6": "Champions new ways of working, influences senior executives, guides long-term behaviour change roadmaps and advises change leaders."
+    },
+    {
+      "code": "OCDV",
+      "name": "Organisational capability development",
+      "levels": [5, 6, 7],
+      "url": "https://sfia-online.org/en/sfia-9/skills/organisational-capability-development",
+      "summary": "Leading and supporting assessment of organisational capability and implementing prioritised improvements.",
+      "level_6": "Shapes policy, starts capability improvement, leads substantial improvement programmes and oversees assessments.",
+      "level_7": "Determines strategic need for capability improvement, leads major cross-function programmes and is accountable for measurable benefits."
+    },
+    {
+      "code": "TMCR",
+      "name": "Learning design and development",
+      "levels": [2, 3, 4, 5],
+      "url": "https://sfia-online.org/en/sfia-9/skills/learning-design-and-development",
+      "summary": "Designing and developing resources that transfer knowledge, build skills and change behaviours."
+    },
+    {
+      "code": "PROG",
+      "name": "Programming/software development",
+      "levels": [2, 3, 4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/programming-software-development",
+      "summary": "Developing software components that deliver value to stakeholders.",
+      "level_6": "Develops organisational policy and standards for software construction and leads construction on strategic, large projects."
+    },
+    {
+      "code": "SINT",
+      "name": "Systems integration and build",
+      "levels": [2, 3, 4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/systems-integration-and-build",
+      "summary": "Planning, implementing and controlling integration of system elements, subsystems and interfaces.",
+      "level_6": "Leads organisational integration and build capability including automation and continuous integration, and sets standards."
+    },
+    {
+      "code": "RLMT",
+      "name": "Stakeholder relationship management",
+      "levels": [4, 5, 6, 7],
+      "url": "https://sfia-online.org/en/sfia-9/skills/stakeholder-relationship-management",
+      "summary": "Systematically analysing, managing and influencing stakeholder relationships for mutual benefit.",
+      "level_6": "Leads stakeholder strategies and plans, builds long-term strategic relationships and negotiates agreements.",
+      "level_7": "Defines the strategic approach to stakeholders, manages the most senior relationships and is the final escalation point."
+    },
+    {
+      "code": "PEDP",
+      "name": "Information and data compliance",
+      "levels": [4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/information-and-data-compliance",
+      "summary": "Implementing and promoting compliance with information and data legislation.",
+      "level_6": "Develops compliance strategy, keeps policies fit for purpose and acts as regulator contact."
+    },
+    {
+      "code": "PEMT",
+      "name": "Performance management",
+      "levels": [4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/performance-management",
+      "summary": "Improving organisational performance by developing individuals and workgroups.",
+      "level_6": "Sets people and functional objectives, directs multiple workgroups and leads formal people processes."
+    },
+    {
+      "code": "MLNG",
+      "name": "Machine learning",
+      "levels": [2, 3, 4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/machine-learning",
+      "summary": "Developing systems that learn from data and experience.",
+      "level_6": "Sets strategic direction for machine learning adoption, establishes responsible-use governance and builds organisational capability."
+    },
+    {
+      "code": "WFPL",
+      "name": "Workforce planning",
+      "levels": [4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/workforce-planning",
+      "summary": "Projecting workforce demand and planning supply of people and skills.",
+      "level_6": "Defines an integrated strategic workforce planning approach linking business goals to skill needs and influences people policy."
+    },
+    {
+      "code": "EEXP",
+      "name": "Employee experience",
+      "levels": [4, 5, 6],
+      "url": "https://sfia-online.org/en/sfia-9/skills/employee-experience",
+      "summary": "Enhancing engagement, ways of working, wellbeing and empowerment of employees.",
+      "level_6": "Leads engagement strategy, ensures managers create motivating environments and promotes wellbeing policy."
+    },
+    {
+      "code": "ETMG",
+      "name": "Learning and development management",
+      "levels": [2, 3, 4, 5, 6, 7],
+      "url": "https://sfia-online.org/en/sfia-9/skills/learning-and-development-management",
+      "summary": "Managing the provision of learning and development so it meets organisational needs.",
+      "level_5": "Manages delivery of learning and development with optimal use of resources, keeps a catalogue of up-to-date accredited courses, arranges facilities and schedules with providers, and uses data to improve how effective learning activities are."
+    }
+  ],
+  "cipd": [
+    {
+      "id": "cipd-people-practice",
+      "area": "People practice",
+      "category": "Core knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-knowledge/people-practice/"
+    },
+    {
+      "id": "cipd-culture-behaviour",
+      "area": "Culture and behaviour",
+      "category": "Core knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-knowledge/culture-behaviour/"
+    },
+    {
+      "id": "cipd-business-acumen",
+      "area": "Business acumen",
+      "category": "Core knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-knowledge/business-acumen/"
+    },
+    {
+      "id": "cipd-evidence-based-practice",
+      "area": "Evidence-based practice",
+      "category": "Core knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-knowledge/evidence-based-practice/"
+    },
+    {
+      "id": "cipd-technology-people",
+      "area": "Technology and people",
+      "category": "Core knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-knowledge/technology-people/"
+    },
+    {
+      "id": "cipd-change",
+      "area": "Change",
+      "category": "Core knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-knowledge/change/"
+    },
+    {
+      "id": "cipd-ethical-practice",
+      "area": "Ethical practice",
+      "category": "Core behaviour",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-behaviours/ethical-practice/"
+    },
+    {
+      "id": "cipd-professional-courage-influence",
+      "area": "Professional courage and influence",
+      "category": "Core behaviour",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-behaviours/professional-courage-influence/"
+    },
+    {
+      "id": "cipd-commercial-drive",
+      "area": "Commercial drive",
+      "category": "Core behaviour",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-behaviours/commercial-drive/"
+    },
+    {
+      "id": "cipd-working-inclusively",
+      "area": "Working inclusively",
+      "category": "Core behaviour",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-behaviours/working-inclusively/"
+    },
+    {
+      "id": "cipd-valuing-people",
+      "area": "Valuing people",
+      "category": "Core behaviour",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-behaviours/valuing-people/"
+    },
+    {
+      "id": "cipd-situational-decision-making",
+      "area": "Situational decision-making",
+      "category": "Core behaviour",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-behaviours/situational-decision-making/"
+    },
+    {
+      "id": "cipd-insights-focused",
+      "area": "Insights focused",
+      "category": "Core behaviour",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/core-behaviours/insights-focused/"
+    },
+    {
+      "id": "cipd-organisation-development-design",
+      "area": "Organisation development and design",
+      "category": "Specialist knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/specialist-knowledge/organisational-development-design/"
+    },
+    {
+      "id": "cipd-people-analytics",
+      "area": "People analytics",
+      "category": "Specialist knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/specialist-knowledge/people-analytics/"
+    },
+    {
+      "id": "cipd-workforce-planning",
+      "area": "Workforce planning",
+      "category": "Specialist knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/specialist-knowledge/workforce-planning/"
+    },
+    {
+      "id": "cipd-talent-management",
+      "area": "Talent management",
+      "category": "Specialist knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/specialist-knowledge/talent-management/"
+    },
+    {
+      "id": "cipd-employee-relations",
+      "area": "Employee relations",
+      "category": "Specialist knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/specialist-knowledge/employee-relations/"
+    },
+    {
+      "id": "cipd-learning-development",
+      "area": "Learning and development",
+      "category": "Specialist knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/specialist-knowledge/learning-development/"
+    },
+    {
+      "id": "cipd-reward",
+      "area": "Reward",
+      "category": "Specialist knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/specialist-knowledge/reward/"
+    },
+    {
+      "id": "cipd-employee-experience",
+      "area": "Employee experience",
+      "category": "Specialist knowledge",
+      "impact_level": "Chartered Fellow",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/explore-the-profession-map/specialist-knowledge/employee-experience/"
+    }
+  ],
+  "ontologies": {
+    "lightcast": [
+      {
+        "id": "ES3D1165EBE9B0237FEF",
+        "name": "Responsible AI",
+        "domain": "AI Governance and Responsible AI",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/ES3D1165EBE9B0237FEF/responsible-ai"
+      },
+      {
+        "id": "KS120BV6SR75RBKQH0G3",
+        "name": "Artificial Intelligence",
+        "domain": "AI Governance and Responsible AI",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS120BV6SR75RBKQH0G3/artificial-intelligence"
+      },
+      {
+        "id": "ES68A5FAD2C5DDB155FB",
+        "name": "AI Best Practices",
+        "domain": "AI Governance and Responsible AI",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/ES68A5FAD2C5DDB155FB/ai-best-practices"
+      },
+      {
+        "id": "ES2EF4EE598CAAF91D6C",
+        "name": "AI Security",
+        "domain": "AI Governance and Responsible AI",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/ES2EF4EE598CAAF91D6C/ai-security"
+      },
+      {
+        "id": "KS1254S77N9X7WW17KG6",
+        "name": "IT Governance",
+        "domain": "Digital and Technology Governance",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS1254S77N9X7WW17KG6/it-governance"
+      },
+      {
+        "id": "KS124G66QWSYM012SWS5",
+        "name": "Governance",
+        "domain": "Digital and Technology Governance",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS124G66QWSYM012SWS5/governance"
+      },
+      {
+        "id": "KS122P378DGNVX4NKQKN",
+        "name": "Data Governance",
+        "domain": "Data and People Analytics",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS122P378DGNVX4NKQKN/data-governance"
+      },
+      {
+        "id": "KS125ZB6BWF5RY40BH1B",
+        "name": "Risk Management",
+        "domain": "Digital and Technology Governance",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS125ZB6BWF5RY40BH1B/risk-management"
+      },
+      {
+        "id": "KS1219261TYVPMGX8KVQ",
+        "name": "Strategic Planning",
+        "domain": "HR Technology Strategy and Architecture",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS1219261TYVPMGX8KVQ/strategic-planning"
+      },
+      {
+        "id": "KS4410676XDQFHN10JRT",
+        "name": "Strategic Technology Planning",
+        "domain": "HR Technology Strategy and Architecture",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS4410676XDQFHN10JRT/strategic-technology-planning"
+      },
+      {
+        "id": "KS1238M5Z5N1SZVZFMQD",
+        "name": "Enterprise Architecture Framework",
+        "domain": "HR Technology Strategy and Architecture",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS1238M5Z5N1SZVZFMQD/enterprise-architecture-framework"
+      },
+      {
+        "id": "KS1283V6XDFZSK6YP0HF",
+        "name": "Program Management",
+        "domain": "Portfolio and Transformation Delivery",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS1283V6XDFZSK6YP0HF/program-management"
+      },
+      {
+        "id": "KS1282P5XDYF7DJK8L9Y",
+        "name": "Project Portfolio Management",
+        "domain": "Portfolio and Transformation Delivery",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS1282P5XDYF7DJK8L9Y/project-portfolio-management"
+      },
+      {
+        "id": "KS121T569X502KJPS0F3",
+        "name": "Change Management",
+        "domain": "Organisational Design and Change",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS121T569X502KJPS0F3/change-management"
+      },
+      {
+        "id": "KS127FQ6L0G5SBYPYZ26",
+        "name": "Organizational Development",
+        "domain": "Organisational Design and Change",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS127FQ6L0G5SBYPYZ26/organizational-development"
+      },
+      {
+        "id": "KS124TG6C6GQ3RGYBJ3G",
+        "name": "Human Resource Management",
+        "domain": "Strategic HR and Workforce Capability",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS124TG6C6GQ3RGYBJ3G/human-resource-management"
+      },
+      {
+        "id": "ES11CD910322E42D479D",
+        "name": "SAP SuccessFactors",
+        "domain": "Enterprise HR Platforms",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/ES11CD910322E42D479D/sap-successfactors"
+      },
+      {
+        "id": "KSYWNNQIULQ5NK3YDR0N",
+        "name": "ServiceNow",
+        "domain": "Enterprise HR Platforms",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KSYWNNQIULQ5NK3YDR0N/servicenow"
+      },
+      {
+        "id": "KS123HY632SN16C83GM6",
+        "name": "Industrial Relations",
+        "domain": "Employee and Industrial Relations",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/KS123HY632SN16C83GM6/industrial-relations"
+      },
+      {
+        "id": "ES47BA93FC30E2F301DC",
+        "name": "Employee Relations",
+        "domain": "Employee and Industrial Relations",
+        "url": "https://lightcast.io/taxonomies/skills-taxonomy/ES47BA93FC30E2F301DC/employee-relations"
+      }
+    ],
+    "esco": [
+      {
+        "uri": "http://data.europa.eu/esco/skill/e437eba1-3e22-41f2-8703-741e94785cba",
+        "label": "human resource management",
+        "domain": "Strategic HR and Workforce Capability"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/279a4b1d-21df-4d78-9f4d-324c73fd7536",
+        "label": "manage human resources",
+        "domain": "Strategic HR and Workforce Capability"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/b22e46d7-1c5f-4837-943f-7f75531acc26",
+        "label": "identify necessary human resources",
+        "domain": "Workforce Planning and Talent Intelligence"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2",
+        "label": "principles of artificial intelligence",
+        "domain": "AI Governance and Responsible AI"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/9a0d0abc-010d-440b-8242-7e31510471ba",
+        "label": "information governance compliance",
+        "domain": "Digital and Technology Governance"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/d2564da5-c21f-4c02-8887-c78a001bb183",
+        "label": "adhere to organisational code of ethics",
+        "domain": "AI Governance and Responsible AI"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/69cfc5ed-6569-4aca-a4cc-fd782ba51d9c",
+        "label": "implement ICT risk management",
+        "domain": "Digital and Technology Governance"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/96550830-539b-4746-96aa-92aa4959945d",
+        "label": "apply risk management processes",
+        "domain": "Digital and Technology Governance"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5",
+        "label": "apply strategic thinking",
+        "domain": "HR Technology Strategy and Architecture"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/3254275d-a1b5-4640-9481-02f38780ac35",
+        "label": "develop organisational policies",
+        "domain": "Digital and Technology Governance"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/ee3c1d54-f46a-43c7-a0f9-0ba3648164d0",
+        "label": "design enterprise architecture",
+        "domain": "HR Technology Strategy and Architecture"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/4d85b881-e490-4b4c-897a-2faa4ef53956",
+        "label": "manage ICT data architecture",
+        "domain": "Data and People Analytics"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/3c03ee71-4a23-448f-b79e-81fd75d27dca",
+        "label": "apply change management",
+        "domain": "Organisational Design and Change"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/c4272323-cce6-4535-ac71-4f6841f4f89a",
+        "label": "organisational structure",
+        "domain": "Organisational Design and Change"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68",
+        "label": "perform project management",
+        "domain": "Portfolio and Transformation Delivery"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/f263da7f-0708-42c2-b1a9-39083416f632",
+        "label": "communicate analytical insights",
+        "domain": "Data and People Analytics"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/714eebcb-569a-4f1b-b592-28f70b59a9ba",
+        "label": "develop staff",
+        "domain": "Learning and Capability Development"
+      },
+      {
+        "uri": "http://data.europa.eu/esco/skill/f0393af3-bcd9-41af-a36e-0cfb83b60081",
+        "label": "manage standard enterprise resource planning system",
+        "domain": "Enterprise HR Platforms"
+      }
+    ],
+    "onet": [
+      {
+        "code": "11-3121.00",
+        "name": "Human Resources Managers",
+        "category": "Occupation",
+        "domain": "Strategic HR and Workforce Capability",
+        "url": "https://www.onetonline.org/link/summary/11-3121.00"
+      },
+      {
+        "code": "11-3021.00",
+        "name": "Computer and Information Systems Managers",
+        "category": "Occupation",
+        "domain": "HR Technology Strategy and Architecture",
+        "url": "https://www.onetonline.org/link/summary/11-3021.00"
+      },
+      {
+        "code": "11-3131.00",
+        "name": "Training and Development Managers",
+        "category": "Occupation",
+        "domain": "Learning and Capability Development",
+        "url": "https://www.onetonline.org/link/summary/11-3131.00"
+      },
+      {
+        "code": "13-1111.00",
+        "name": "Management Analysts",
+        "category": "Occupation",
+        "domain": "Organisational Design and Change",
+        "url": "https://www.onetonline.org/link/summary/13-1111.00"
+      },
+      {
+        "code": "2.C.1.f",
+        "name": "Personnel and Human Resources",
+        "category": "Knowledge",
+        "domain": "Strategic HR and Workforce Capability",
+        "url": "https://www.onetonline.org/find/descriptor/result/2.C.1.f"
+      },
+      {
+        "code": "2.C.1.a",
+        "name": "Administration and Management",
+        "category": "Knowledge",
+        "domain": "HR Technology Strategy and Architecture",
+        "url": "https://www.onetonline.org/find/descriptor/result/2.C.1.a"
+      },
+      {
+        "code": "2.C.3.a",
+        "name": "Computers and Electronics",
+        "category": "Knowledge",
+        "domain": "Enterprise HR Platforms",
+        "url": "https://www.onetonline.org/find/descriptor/result/2.C.3.a"
+      },
+      {
+        "code": "2.C.6",
+        "name": "Education and Training",
+        "category": "Knowledge",
+        "domain": "Learning and Capability Development",
+        "url": "https://www.onetonline.org/find/descriptor/result/2.C.6"
+      },
+      {
+        "code": "2.C.8.b",
+        "name": "Law and Government",
+        "category": "Knowledge",
+        "domain": "Digital and Technology Governance",
+        "url": "https://www.onetonline.org/find/descriptor/result/2.C.8.b"
+      },
+      {
+        "code": "2.B.4.g",
+        "name": "Systems Analysis",
+        "category": "Skill",
+        "domain": "HR Technology Strategy and Architecture",
+        "url": "https://www.onetonline.org/find/descriptor/result/2.B.4.g"
+      },
+      {
+        "code": "2.B.4.h",
+        "name": "Systems Evaluation",
+        "category": "Skill",
+        "domain": "Digital and Technology Governance",
+        "url": "https://www.onetonline.org/find/descriptor/result/2.B.4.h"
+      },
+      {
+        "code": "2.B.4.e",
+        "name": "Judgment and Decision Making",
+        "category": "Skill",
+        "domain": "Digital and Technology Governance",
+        "url": "https://www.onetonline.org/find/descriptor/result/2.B.4.e"
+      },
+      {
+        "code": "2.B.2.i",
+        "name": "Complex Problem Solving",
+        "category": "Skill",
+        "domain": "Portfolio and Transformation Delivery",
+        "url": "https://www.onetonline.org/find/descriptor/result/2.B.2.i"
+      },
+      {
+        "code": "2.B.5.d",
+        "name": "Management of Personnel Resources",
+        "category": "Skill",
+        "domain": "Strategic HR and Workforce Capability",
+        "url": "https://www.onetonline.org/find/descriptor/result/2.B.5.d"
+      },
+      {
+        "code": "2.B.1.d",
+        "name": "Negotiation",
+        "category": "Skill",
+        "domain": "Employee and Industrial Relations",
+        "url": "https://www.onetonline.org/find/descriptor/result/2.B.1.d"
+      },
+      {
+        "code": "4.A.2.b.4",
+        "name": "Developing Objectives and Strategies",
+        "category": "Work Activity",
+        "domain": "HR Technology Strategy and Architecture",
+        "url": "https://www.onetonline.org/find/descriptor/result/4.A.2.b.4"
+      },
+      {
+        "code": "4.A.2.b.1",
+        "name": "Making Decisions and Solving Problems",
+        "category": "Work Activity",
+        "domain": "Digital and Technology Governance",
+        "url": "https://www.onetonline.org/find/descriptor/result/4.A.2.b.1"
+      },
+      {
+        "code": "4.A.2.a.4",
+        "name": "Analyzing Data or Information",
+        "category": "Work Activity",
+        "domain": "Data and People Analytics",
+        "url": "https://www.onetonline.org/find/descriptor/result/4.A.2.a.4"
+      },
+      {
+        "code": "4.A.4.b.4",
+        "name": "Guiding, Directing, and Motivating Subordinates",
+        "category": "Work Activity",
+        "domain": "Strategic HR and Workforce Capability",
+        "url": "https://www.onetonline.org/find/descriptor/result/4.A.4.b.4"
+      },
+      {
+        "code": "4.A.2.b.6",
+        "name": "Organizing, Planning, and Prioritizing Work",
+        "category": "Work Activity",
+        "domain": "Portfolio and Transformation Delivery",
+        "url": "https://www.onetonline.org/find/descriptor/result/4.A.2.b.6"
+      }
+    ]
+  },
+  "links": {
+    "bhp": {
+      "label": "BHP",
+      "url": "https://www.bhp.com/"
+    },
+    "glencore": {
+      "label": "Glencore",
+      "url": "https://www.glencore.com/"
+    },
+    "townsville_city_council": {
+      "label": "Townsville City Council",
+      "url": "https://www.townsville.qld.gov.au/"
+    },
+    "qld_health": {
+      "label": "Queensland Health",
+      "url": "https://www.health.qld.gov.au/"
+    },
+    "coforma": {
+      "label": "Coforma",
+      "url": "https://coforma.com.au/"
+    },
+    "spectrum": {
+      "label": "The Spectrum Organization",
+      "url": "https://www.spectrum.org.au/"
+    },
+    "sap": {
+      "label": "SAP",
+      "url": "https://www.sap.com/"
+    },
+    "servicenow": {
+      "label": "ServiceNow",
+      "url": "https://www.servicenow.com/"
+    },
+    "ahri": {
+      "label": "Australian HR Institute (AHRI)",
+      "url": "https://www.ahri.com.au/"
+    },
+    "aib": {
+      "label": "Australian Institute of Business (AIB)",
+      "url": "https://www.aib.edu.au/"
+    },
+    "qut": {
+      "label": "Queensland University of Technology (QUT)",
+      "url": "https://www.qut.edu.au/"
+    },
+    "macquarie": {
+      "label": "Macquarie University",
+      "url": "https://www.mq.edu.au/"
+    },
+    "uq": {
+      "label": "The University of Queensland",
+      "url": "https://www.uq.edu.au/"
+    },
+    "unisa": {
+      "label": "University of South Australia",
+      "url": "https://www.unisa.edu.au/"
+    },
+    "latrobe": {
+      "label": "La Trobe University",
+      "url": "https://www.latrobe.edu.au/"
+    },
+    "griffith": {
+      "label": "Griffith University",
+      "url": "https://www.griffith.edu.au/"
+    },
+    "murdoch": {
+      "label": "Murdoch University",
+      "url": "https://www.murdoch.edu.au/"
+    },
+    "virgin_australia": {
+      "label": "Virgin Australia",
+      "url": "https://www.virginaustralia.com/"
+    },
+    "prosci": {
+      "label": "Prosci",
+      "url": "https://www.prosci.com/"
+    },
+    "mit": {
+      "label": "Massachusetts Institute of Technology (MIT)",
+      "url": "https://www.mit.edu/"
+    },
+    "upenn": {
+      "label": "University of Pennsylvania",
+      "url": "https://www.upenn.edu/"
+    },
+    "herrmann": {
+      "label": "Herrmann (HBDI)",
+      "url": "https://www.thinkherrmann.com/"
+    },
+    "tafe_qld": {
+      "label": "TAFE Queensland",
+      "url": "https://tafeqld.edu.au/"
+    },
+    "training_gov": {
+      "label": "training.gov.au (National Register of VET)",
+      "url": "https://training.gov.au/"
+    },
+    "sfia": {
+      "label": "SFIA 9 (Skills Framework for the Information Age)",
+      "url": "https://sfia-online.org/en/sfia-9"
+    },
+    "ahrcf": {
+      "label": "Australian HR Capability Framework (AHRCF)",
+      "url": "https://www.ahri.com.au/certification-and-training/the-australian-hr-capability-framework"
+    },
+    "cipd": {
+      "label": "CIPD Profession Map",
+      "url": "https://www.cipd.org/en/the-people-profession/the-profession-map/"
+    },
+    "lightcast": {
+      "label": "Lightcast Open Skills Taxonomy",
+      "url": "https://lightcast.io/taxonomies/skills-taxonomy"
+    },
+    "esco": {
+      "label": "ESCO (European Skills, Competences, Qualifications and Occupations)",
+      "url": "https://esco.ec.europa.eu/en"
+    },
+    "onet": {
+      "label": "O*NET OnLine",
+      "url": "https://www.onetonline.org/"
+    },
+    "nist_ai_rmf": {
+      "label": "NIST AI Risk Management Framework (AI RMF)",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+    },
+    "iso_42001": {
+      "label": "ISO/IEC 42001:2023 AI Management Systems",
+      "url": "https://www.iso.org/standard/42001"
+    },
+    "au_ai_ethics": {
+      "label": "Australia's AI Ethics Principles",
+      "url": "https://www.industry.gov.au/publications/australias-ai-ethics-principles"
+    },
+    "eu_ai_act": {
+      "label": "European Union AI Act (Regulation (EU) 2024/1689)",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai"
+    }
+  }
+}
