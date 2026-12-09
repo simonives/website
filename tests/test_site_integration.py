@@ -103,3 +103,12 @@ class TestSiteIntegration(unittest.TestCase):
             committed_hash,
             "csp-hashes.sh changed scripts/csp-hashes.txt unexpectedly",
         )
+
+    def test_zero_inline_style_attributes_across_html_pages(self):
+        pages = PUBLIC_GUI_PAGES + ["resume/index.html", "resume/skills-matrix.html"]
+        for page in pages:
+            html_text = (ROOT / page).read_text(encoding="utf-8")
+            self.assertIsNone(
+                re.search(r"\bstyle\s*=", html_text, re.I),
+                f"Inline style attribute found in {page}; move styling to CSS to allow strict style-src 'self'",
+            )

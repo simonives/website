@@ -1,9 +1,9 @@
 # IRAP-Aligned Security Self-Assessment: simonives.com
 
-**Date:** 29 September 2026
-**Assessor:** Self-conducted (Claude Code, reviewed and approved by Simon Ives)
+**Date:** 9 December 2026 (originally assessed 29 September 2026)
+**Assessor:** Self-conducted (reviewed and approved by Simon Ives)
 **Target system:** simonives.com (static website)
-**Hosting environment:** GitHub Pages, fronted by Cloudflare (DNS, CDN, edge security)
+**Hosting environment:** GitHub Pages (allowlist GitHub Actions deployment), fronted by Cloudflare (DNS, CDN, edge security)
 **Status:** Self-assessment against relevant ISM principles. Not a formal IRAP assessment.
 
 ## 1. Executive Summary
@@ -15,8 +15,8 @@ A formal IRAP (Information Security Registered Assessors Program) assessment is 
 ## 2. System Description
 
 **Architecture:**
-- **Frontend**: static HTML5, CSS3, and vanilla JavaScript. No framework, no build step, no client-side application state beyond a single `localStorage` theme preference.
-- **Hosting**: GitHub Pages (Microsoft), acting as origin web server. Custom domain via `CNAME`.
+- **Frontend**: static HTML5, CSS3, and vanilla JavaScript. No runtime framework or client-side application state beyond a single `localStorage` theme preference. The `/resume/` pages, Markdown mirrors, tagged PDFs, and JSON-LD/NDJSON datasets are compiled deterministically at build time by `scripts/build-resume.py` and verified in CI.
+- **Hosting**: GitHub Pages (Microsoft), acting as origin web server, deployed via an allowlist GitHub Actions workflow (`.github/workflows/deploy-pages.yml`) that publishes only explicit public web assets and excludes repository tests, build scripts, raw source data, and internal documentation.
 - **Edge / CDN**: Cloudflare, proxying all DNS records (`A` records to GitHub Pages' standard IP range, `www` `CNAME` to `simonives.github.io`), providing TLS termination, DDoS mitigation, and response header injection.
 - **Analytics**: none. Cloudflare Web Analytics is provisioned on the account but disabled (`auto_install: false`); no client-side beacon fires.
 - **Forms / data intake**: none. No contact form exists on the current site.
@@ -42,7 +42,7 @@ Only categories genuinely applicable to a static, serverless site are assessed. 
 
 ### 3.4 Application-layer security
 - **Control**: browser-enforced protections against common web attack classes.
-- **Status**: as of this assessment, Cloudflare Transform Rules inject a Content-Security-Policy, Referrer-Policy (`strict-origin-when-cross-origin`), and `X-Frame-Options: DENY` on every response. The CSP permits `'unsafe-inline'` for scripts and styles, a deliberate, documented trade-off: the site's mobile navigation, theme toggle, and scroll-based header state rely on small inline `<script>` blocks, and a static GitHub Pages site with no build step cannot practically generate per-request nonces. This is the accepted residual risk of that trade-off, not an oversight.
+- **Status**: Cloudflare Transform Rules inject a strict Content-Security-Policy, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `Permissions-Policy` on every response. `script-src` uses a CI-verified sha256 hash (`scripts/csp-hashes.sh`) for the shared inline theme script with zero `'unsafe-inline'` scripts. All inline `style=` attributes were eliminated in December 2026 (enforced by automated tests) so `style-src` can be locked to `'self'` with zero `'unsafe-inline'`. All GitHub Actions workflows enforce explicit least-privilege `permissions:` and immutable commit SHA pinning.
 
 ### 3.5 Change management
 - **Control**: how changes reach production.

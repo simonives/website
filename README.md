@@ -21,8 +21,8 @@ The site is intentionally static: no CMS, no server-side processing, no dependen
 | Markup | Semantic HTML5 |
 | Styling | CSS3, custom properties, no framework |
 | Scripting | Vanilla JavaScript |
-| Hosting | GitHub Pages, custom domain via `CNAME` |
-| Analytics | Cloudflare Web Analytics |
+| Hosting | GitHub Pages (allowlist GitHub Actions deploy), custom domain via `CNAME` |
+| Analytics | Disabled (`auto_install: false` in Cloudflare Web Analytics; zero client-side tracking) |
 | Display typeface | Cormorant Garamond (self-hosted) |
 | Body typeface | Inter (self-hosted) |
 
@@ -109,7 +109,7 @@ All response headers below are set at the Cloudflare edge (zone `simonives.com`)
 
 Notes:
 - `script-src` uses a sha256 hash rather than `'unsafe-inline'`, generated from the single shared inline theme script (`scripts/csp-hashes.sh`, checked in CI). The mobile nav, header scroll, theme toggle, and reveal-on-scroll logic all live in `site.js`, loaded with `defer`, and don't need a hash since they're not inline.
-- `style-src` still permits `'unsafe-inline'`: one inline `style=` attribute exists (`now.html`) and removing it isn't worth the churn for a static site with no user input.
+- `style-src` requires zero `'unsafe-inline'` once the Cloudflare Transform Rule is tightened to `style-src 'self'`: the final inline `style=` attribute (`now.html`) was moved into `.event-list` in `components.css` and enforced via `tests/test_site_integration.py`.
 - HSTS `includeSubDomains` is deliberately left off. It has no effect on the domain's MX records (HSTS only governs HTTPS browser behaviour, never mail delivery), but there's currently no subdomain besides `www` (which redirects to the apex), so there's nothing to gain from it yet and no reason to pre-commit every future subdomain to HTTPS-only before it exists.
 
 ---
