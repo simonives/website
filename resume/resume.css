@@ -281,6 +281,23 @@
   color: var(--md-sys-color-on-surface);
 }
 
+.reporting-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--space-2);
+  padding: 1px 8px;
+  border-radius: var(--md-shape-full);
+  background: var(--md-sys-color-surface-container-high);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--md-sys-color-on-surface);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
 .accountabilities-list {
   margin: 0;
   padding-left: var(--space-6);
