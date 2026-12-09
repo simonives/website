@@ -29,8 +29,22 @@ class TestSiteIntegration(unittest.TestCase):
 
     def test_robots_remains_open(self):
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
+        self.assertIn("User-agent: *", robots)
         self.assertIn("Allow: /", robots)
+        self.assertIn("Content-Signal: search=yes, ai-input=yes, ai-train=yes", robots)
+        self.assertIn("Sitemap: https://simonives.com/sitemap.xml", robots)
+        for endpoint in (
+            "https://simonives.com/llms.txt",
+            "https://simonives.com/simonives.md",
+            "https://simonives.com/resume/simon-ives-resume.md",
+            "https://simonives.com/resume/simon-ives-skills-matrix.md",
+            "https://simonives.com/resume/simon-ives-skills-matrix.jsonld",
+            "https://simonives.com/resume/simon-ives-skills-matrix.ndjson",
+        ):
+            self.assertIn(endpoint, robots, f"Missing AI fast-path comment in robots.txt: {endpoint}")
         self.assertNotIn("Disallow:", robots)
+        self.assertNotIn("\u2014", robots)
+        self.assertNotIn("www.simonives.com", robots)
 
     def test_llms_txt_indexes_all_seven_resume_urls(self):
         llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
