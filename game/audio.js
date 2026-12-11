@@ -13,6 +13,11 @@ const DUCK_FACTOR = 0.55;
 const DUCK_ATTACK_SECONDS = 0.015;
 const DUCK_RESTORE_SECONDS = 0.24;
 
+export const DEFAULT_MUSIC_URLS = Object.freeze([
+  new URL('./audio/veil-loop.m4a', import.meta.url).href,
+  new URL('./audio/veil-loop.mp3', import.meta.url).href,
+]);
+
 function createPinkNoiseBuffer(ctx, seconds = 2) {
   const sampleRate = ctx.sampleRate || 44100;
   const length = Math.max(1, Math.floor(sampleRate * seconds));
@@ -64,7 +69,10 @@ function safeContextCall(target, method) {
   }
 }
 
-export function createVeilAudio({ AudioContextCtor, musicUrl } = {}) {
+export function createVeilAudio({ AudioContextCtor, musicUrl, fallbackMusicUrl, musicUrls } = {}) {
+  const candidateUrls = Array.isArray(musicUrls)
+    ? musicUrls.filter((u) => typeof u === 'string' && u.length > 0)
+    : [musicUrl, fallbackMusicUrl].filter((u) => typeof u === 'string' && u.length > 0);
   let ctx = null;
   let master = null;
   let rainSource = null;
@@ -150,31 +158,36 @@ export function createVeilAudio({ AudioContextCtor, musicUrl } = {}) {
   }
 
   async function loadMusic(token) {
-    if (!musicUrl || typeof globalThis.fetch !== 'function') return false;
+    if (candidateUrls.length === 0 || typeof globalThis.fetch !== 'function') return false;
     if (!ctx || typeof ctx.decodeAudioData !== 'function') return false;
-    try {
-      const response = await globalThis.fetch(musicUrl);
-      if (!on || token !== generation || !ctx) return false;
-      if (!response || !response.ok) return false;
-      const bytes = await response.arrayBuffer();
-      if (!on || token !== generation || !ctx) return false;
-      const decoded = await ctx.decodeAudioData(bytes);
-      if (!decoded || !on || token !== generation || !ctx || !master) return false;
+    for (const url of candidateUrls) {
+      if (!on || token !== generation || !ctx || !master) return false;
+      try {
+        const response = await globalThis.fetch(url);
+        if (!on || token !== generation || !ctx || !master) return false;
+        if (!response || !response.ok) continue;
+        const bytes = await response.arrayBuffer();
+        if (!on || token !== generation || !ctx || !master) return false;
+        const decoded = await ctx.decodeAudioData(bytes);
+        if (!on || token !== generation || !ctx || !master) return false;
+        if (!decoded) continue;
 
-      musicGain = ctx.createGain();
-      musicGain.gain.value = MUSIC_GAIN;
-      musicGain.connect(master);
+        musicGain = ctx.createGain();
+        musicGain.gain.value = MUSIC_GAIN;
+        musicGain.connect(master);
 
-      const src = ctx.createBufferSource();
-      src.buffer = decoded;
-      src.loop = true;
-      src.connect(musicGain);
-      src.start(0);
-      musicSource = src;
-      return true;
-    } catch {
-      return false;
+        const src = ctx.createBufferSource();
+        src.buffer = decoded;
+        src.loop = true;
+        src.connect(musicGain);
+        src.start(0);
+        musicSource = src;
+        return true;
+      } catch {
+        /* try next fallback stem URL */
+      }
     }
+    return false;
   }
 
   function clearNodes() {
@@ -237,7 +250,7 @@ export function createVeilAudio({ AudioContextCtor, musicUrl } = {}) {
       humOsc.start(ctx.currentTime || 0);
 
       on = true;
-      if (musicUrl) {
+      if (candidateUrls.length > 0) {
         void loadMusic(token);
       }
       return true;

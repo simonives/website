@@ -31,7 +31,7 @@ jobs:
       - name: Stage explicit public web allowlist into _site
         run: |
           rm -rf _site
-          mkdir -p _site/game
+          mkdir -p _site/game/audio
 
           # Root HTML, CSS, JS, SEO, AI discovery, icons
           cp \
@@ -45,8 +45,9 @@ jobs:
           # Public directories
           cp -R .well-known favicon fonts essays resume _site/
 
-          # After the Veil runtime assets only (excludes standalone test page, tests, package.json)
+          # After the Veil runtime assets only (excludes standalone test page, tests, package.json, pattern source, docs)
           cp game/game.js game/game.css game/engine.js game/storage.js game/render.js game/content.js game/audio.js _site/game/
+          cp game/audio/veil-loop.m4a game/audio/veil-loop.mp3 _site/game/audio/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

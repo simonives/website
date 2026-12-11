@@ -768,3 +768,85 @@ test('structured dialogue turns attribute speakers explicitly and Space 1 exit d
 
   game.destroy();
 });
+
+test('mountVeilGame wires Layer 2 default stem lazily with zero fetch until Sound On click', async () => {
+  const { doc, win, stage } = createFakeDom();
+  const storage = createStorage(createMockStore());
+  const fetchedUrls = [];
+  const prevFetch = globalThis.fetch;
+  const prevAudioCtx = globalThis.AudioContext;
+
+  class MinimalAudioContext {
+    constructor() {
+      this.sampleRate = 44100;
+      this.currentTime = 0;
+      this.destination = {};
+    }
+    resume() { return Promise.resolve(); }
+    suspend() { return Promise.resolve(); }
+    close() { return Promise.resolve(); }
+    createGain() {
+      return {
+        gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {} },
+        connect(t) { return t; },
+        disconnect() {},
+      };
+    }
+    createDynamicsCompressor() {
+      return { threshold: { value: 0 }, ratio: { value: 1 }, connect(t) { return t; }, disconnect() {} };
+    }
+    createBiquadFilter() {
+      return { type: 'bandpass', frequency: { value: 0 }, Q: { value: 1 }, connect(t) { return t; }, disconnect() {} };
+    }
+    createBuffer(ch, len, sr) {
+      return { numberOfChannels: ch, length: len, sampleRate: sr, getChannelData: () => new Float32Array(len) };
+    }
+    createBufferSource() {
+      return { buffer: null, loop: false, connect(t) { return t; }, start() {}, stop() {}, disconnect() {} };
+    }
+    createOscillator() {
+      return {
+        type: 'sine',
+        frequency: { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect(t) { return t; },
+        start() {},
+        stop() {},
+        disconnect() {},
+      };
+    }
+    decodeAudioData() {
+      return Promise.resolve({ duration: 45, length: 1984500, sampleRate: 44100 });
+    }
+  }
+
+  globalThis.AudioContext = MinimalAudioContext;
+  globalThis.fetch = async (url) => {
+    fetchedUrls.push(String(url));
+    return { ok: true, arrayBuffer: async () => new ArrayBuffer(16) };
+  };
+
+  let game;
+  try {
+    game = mountVeilGame(stage, {
+      doc,
+      win,
+      storage,
+      reducedMotion: true,
+      onLiftVeil: () => {},
+    });
+
+    assert.equal(fetchedUrls.length, 0, 'Passive mount must trigger zero audio fetch() calls');
+
+    stage.querySelector('button[data-action="toggle-sound"]').click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    assert.equal(fetchedUrls.length, 1);
+    assert.match(fetchedUrls[0], /\/game\/audio\/veil-loop\.m4a$/);
+  } finally {
+    if (game) game.destroy();
+    if (prevFetch === undefined) delete globalThis.fetch;
+    else globalThis.fetch = prevFetch;
+    if (prevAudioCtx === undefined) delete globalThis.AudioContext;
+    else globalThis.AudioContext = prevAudioCtx;
+  }
+});

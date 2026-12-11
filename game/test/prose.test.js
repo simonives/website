@@ -11,7 +11,10 @@ const US_SPELLING = /\b(judgment|color|organize|realize|favor|behavior)\b/i;
 const LEAKED_INTERNAL = /\b(CLAUDE\.md|STYLE_GUIDE\.md|docs\/superpowers|PROJECT_PLAN\.md)\b/;
 
 function scanTargets() {
-  const targets = [path.join(ROOT, 'game', 'README.md')];
+  const targets = [
+    path.join(ROOT, 'game', 'README.md'),
+    path.join(ROOT, 'game', 'audio', 'README.md'),
+  ];
   const adrDir = path.join(ROOT, 'docs', 'adr');
   if (fs.existsSync(adrDir)) {
     for (const f of fs.readdirSync(adrDir)) {
@@ -28,7 +31,11 @@ function scanTargets() {
 
 test('public game content and ADRs pass prose hygiene and boundary checks', () => {
   const targets = scanTargets();
-  assert.ok(targets.length >= 4, `Expected at least 4 public prose targets, found ${targets.length}`);
+  assert.ok(targets.length >= 5, `Expected at least 5 public prose targets, found ${targets.length}`);
+  assert.ok(
+    targets.some((p) => p.endsWith(path.join('game', 'audio', 'README.md'))),
+    'Expected game/audio/README.md to be included in prose hygiene scan',
+  );
   for (const file of targets) {
     const text = fs.readFileSync(file, 'utf8');
     assert.equal(text.includes('\u2014'), false, `Em dash found in ${file}`);
