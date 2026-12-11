@@ -8,6 +8,66 @@ export const CANVAS_HEIGHT = 300;
 export const TILE_SIZE = 40;
 export const TILE_HEIGHT = 30;
 
+function rectIntersectionArea(a, b) {
+  const xOverlap = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+  if (xOverlap <= 0) return 0;
+  const yOverlap = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  return xOverlap * yOverlap;
+}
+
+/**
+ * Place the 'YOU (T4)' avatar label in the first non-overlapping candidate slot
+ * around the avatar, falling back to the candidate with smallest overlap area.
+ */
+export function placePlayerLabel(
+  ax,
+  ay,
+  occupiedBoxes = [],
+  canvasW = CANVAS_WIDTH,
+  canvasH = CANVAS_HEIGHT,
+) {
+  const w = 56;
+  const h = 14;
+  const minX = 28;
+  const maxX = canvasW - 28 - w;
+  const minY = 34;
+  const maxY = canvasH - 28 - h;
+  const clamp = (val, lo, hi) => Math.max(lo, Math.min(hi, val));
+
+  const avatarBox = { x: ax - 4, y: ay - 4, w: 24, h: 24 };
+  const obstacles = [avatarBox, ...(occupiedBoxes || [])];
+
+  const rawCandidates = [
+    { x: ax - 14, y: ay + 23 },
+    { x: ax - 14, y: ay - 19 },
+    { x: ax - 64, y: ay + 1 },
+    { x: ax + 24, y: ay + 1 },
+  ];
+
+  let best = null;
+  let bestArea = Infinity;
+
+  for (const raw of rawCandidates) {
+    const cand = {
+      x: clamp(raw.x, minX, maxX),
+      y: clamp(raw.y, minY, maxY),
+      w,
+      h,
+    };
+    let totalArea = 0;
+    for (const box of obstacles) {
+      totalArea += rectIntersectionArea(cand, box);
+    }
+    if (totalArea === 0) return cand;
+    if (totalArea < bestArea) {
+      bestArea = totalArea;
+      best = cand;
+    }
+  }
+
+  return best;
+}
+
 const MATRIX_GLYPHS = '01HT04VEIL882';
 const MATRIX_EDGE_TEXT =
   '01 48F // HT-04 // VEIL_STATE::ACTIVE // 4.2s_SLA // RAWLS_TEST // 01101010 // PRECINCT_04';
@@ -309,16 +369,27 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
       ctx.fillText(ch, 14, 52 + g * 24);
     }
 
-    // Corporate room banner
+    // Corporate room banner mounted on the north wall
     ctx.globalAlpha = 1;
     ctx.fillStyle = p.slab;
-    ctx.fillRect(104, 34, 272, 22);
+    ctx.fillRect(104, 11, 272, 20);
     ctx.strokeStyle = p.amber;
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(104, 34, 272, 22);
+    ctx.strokeRect(104, 11, 272, 20);
     ctx.fillStyle = p.amber;
     ctx.font = `bold 10px ${p.fontMono}`;
-    ctx.fillText(room.bannerText, 116, 49);
+    ctx.fillText(room.bannerText, 116, 25);
+
+    const occupiedBoxes = [{ x: 104, y: 11, w: 272, h: 20 }];
+    const addLabelBox = (text, lx, ly) => {
+      if (!text) return;
+      occupiedBoxes.push({
+        x: lx - 2,
+        y: ly - 11,
+        w: Math.ceil(text.length * 6.5) + 4,
+        h: 14,
+      });
+    };
 
     // Room props
     for (const prop of room.props || []) {
@@ -352,6 +423,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillStyle = p.void;
         ctx.font = `bold 9px ${p.fontMono}`;
         ctx.fillText(screenLabel, px + 12, py + 17);
+        occupiedBoxes.push({ x: px, y: py, w: pw, h: ph + 8 });
+        addLabelBox(screenLabel, px + 12, py + 17);
       } else if (prop.kind === 'plaque') {
         ctx.fillStyle = p.slab;
         ctx.fillRect(px, py, pw, ph);
@@ -361,6 +434,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillStyle = p.amber;
         ctx.font = monoFont;
         ctx.fillText(prop.label, px + 6, py + 19);
+        occupiedBoxes.push({ x: px, y: py, w: pw, h: ph });
+        addLabelBox(prop.label, px + 6, py + 19);
       } else if (prop.kind === 'turnstile_gate') {
         ctx.fillStyle = p.slab;
         ctx.fillRect(px + 4, py - 10, pw - 8, ph + 20);
@@ -370,6 +445,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillStyle = p.green;
         ctx.font = monoFont;
         ctx.fillText(prop.label, px - 6, py + ph + 22);
+        occupiedBoxes.push({ x: px + 4, y: py - 10, w: pw - 8, h: ph + 20 });
+        addLabelBox(prop.label, px - 6, py + ph + 22);
       } else if (prop.kind === 'glass_partition') {
         ctx.save();
         ctx.fillStyle = p.cyan;
@@ -389,6 +466,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.font = `bold 9px ${p.fontMono}`;
         ctx.fillText(prop.label, px + 4, py - 6);
         ctx.restore();
+        occupiedBoxes.push({ x: px + 12, y: py, w: pw - 24, h: ph });
+        addLabelBox(prop.label, px + 4, py - 6);
       } else if (prop.kind === 'kiosk') {
         const kioskColor =
           view.batch882 === 'quarantined'
@@ -415,6 +494,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillStyle = kioskColor;
         ctx.font = monoFont;
         ctx.fillText(prop.label, px + 4, py - 6);
+        occupiedBoxes.push({ x: px, y: py, w: pw, h: ph + 8 });
+        addLabelBox(prop.label, px + 4, py - 6);
       } else if (prop.kind === 'telemetry_latch') {
         const overridden = state.choices[1] === 2;
         const ledLit = overridden || reducedMotion || Math.floor(tick / 18) % 2 === 0;
@@ -431,6 +512,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillStyle = ledColor;
         ctx.font = monoFont;
         ctx.fillText(prop.label, px + 6, py + 20);
+        occupiedBoxes.push({ x: px, y: py + 4, w: pw, h: ph - 4 });
+        addLabelBox(prop.label, px + 6, py + 20);
       } else if (prop.kind === 'rain_window' || prop.kind === 'dawn_glass') {
         const frameColor = prop.kind === 'dawn_glass' ? p.violet : p.cyan;
         ctx.save();
@@ -453,6 +536,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.font = monoFont;
         ctx.fillText(prop.label, px + 6, py + ph + 12);
         ctx.restore();
+        occupiedBoxes.push({ x: px, y: py + 6, w: pw, h: ph - 6 });
+        addLabelBox(prop.label, px + 6, py + ph + 12);
       } else if (prop.kind === 'portal_table') {
         ctx.fillStyle = p.panel;
         ctx.fillRect(px, py, pw, ph + 6);
@@ -474,6 +559,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillStyle = p.amber;
         ctx.font = monoFont;
         ctx.fillText(prop.label, px + 18, py - 6);
+        occupiedBoxes.push({ x: px, y: py, w: pw, h: ph + 6 });
+        addLabelBox(prop.label, px + 18, py - 6);
       } else if (prop.kind === 'memo_board') {
         ctx.fillStyle = p.slab;
         ctx.fillRect(px, py + 4, pw, ph - 4);
@@ -489,6 +576,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillStyle = p.amber;
         ctx.font = monoFont;
         ctx.fillText(prop.label, px + 2, py + ph + 14);
+        occupiedBoxes.push({ x: px, y: py + 4, w: pw, h: ph - 4 });
+        addLabelBox(prop.label, px + 2, py + ph + 14);
       } else if (prop.kind === 'audit_terminal') {
         const termColor =
           view.compliance === 'revoked' ? p.red : view.compliance === 'amber' ? p.amber : p.green;
@@ -505,6 +594,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillStyle = termColor;
         ctx.font = monoFont;
         ctx.fillText(prop.label, px + 8, py - 6);
+        occupiedBoxes.push({ x: px, y: py, w: pw, h: ph + 6 });
+        addLabelBox(prop.label, px + 8, py - 6);
       } else if (prop.kind === 'street_exit') {
         ctx.fillStyle = p.slab;
         ctx.fillRect(px, py + 4, pw, ph - 8);
@@ -514,6 +605,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillStyle = p.cyan;
         ctx.font = monoFont;
         ctx.fillText(prop.label, px + 14, py + 19);
+        occupiedBoxes.push({ x: px, y: py + 4, w: pw, h: ph - 8 });
+        addLabelBox(prop.label, px + 14, py + 19);
       } else if (prop.kind === 'npc') {
         const nx = px + Math.floor((cellW - 16) / 2);
         const ny = py + Math.floor((cellH - 16) / 2);
@@ -525,6 +618,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillStyle = p.cyan;
         ctx.font = monoFont;
         ctx.fillText(prop.label, nx - 16, ny - 8);
+        occupiedBoxes.push({ x: nx - 4, y: ny - 4, w: 24, h: 24 });
+        addLabelBox(prop.label, nx - 16, ny - 8);
       } else if (prop.kind === 'lift_cabin') {
         const liftColor =
           view.compliance === 'revoked' ? p.red : view.compliance === 'amber' ? p.amber : p.green;
@@ -542,16 +637,25 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.moveTo(px + Math.floor(pw / 2), py + 26);
         ctx.lineTo(px + Math.floor(pw / 2), py + ph - 4);
         ctx.stroke();
+        occupiedBoxes.push({ x: px, y: py, w: pw, h: ph });
+        addLabelBox(prop.label, px + 14, py + 17);
       } else if (prop.kind === 'exit_door') {
         ctx.fillStyle = p.void;
         ctx.fillRect(CANVAS_WIDTH - 38, py, 8, ph);
         ctx.strokeStyle = p.cyan;
         ctx.lineWidth = 2;
         ctx.strokeRect(CANVAS_WIDTH - 42, py, 10, ph);
+        const labelW = Math.ceil(prop.label.length * 6.5);
+        const labelX = Math.max(38, Math.min(px, CANVAS_WIDTH - 40 - labelW));
+        const flipBelow = state.player.x >= 8 && state.player.y <= prop.y - 1;
+        const labelY = flipBelow ? py + ph + 14 : py - 6;
+        ctx.fillStyle = p.void;
+        ctx.fillRect(labelX - 2, labelY - 11, labelW + 4, 14);
         ctx.fillStyle = p.cyan;
         ctx.font = monoFont;
-        const labelX = Math.max(38, Math.min(px, CANVAS_WIDTH - 40 - Math.ceil(prop.label.length * 6.5)));
-        ctx.fillText(prop.label, labelX, py - 6);
+        ctx.fillText(prop.label, labelX, labelY);
+        occupiedBoxes.push({ x: CANVAS_WIDTH - 42, y: py, w: 10, h: ph });
+        addLabelBox(prop.label, labelX, labelY);
       } else if (prop.kind === 'glass_panel') {
         ctx.strokeStyle = p.cyan;
         ctx.lineWidth = 1.5;
@@ -559,6 +663,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillStyle = p.cyan;
         ctx.font = monoFont;
         ctx.fillText(prop.label, px + 16, py + 38);
+        occupiedBoxes.push({ x: px, y: py + 8, w: pw, h: 16 });
+        addLabelBox(prop.label, px + 16, py + 38);
       }
     }
 
@@ -570,10 +676,12 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
     ctx.strokeStyle = p.green;
     ctx.lineWidth = 2;
     ctx.strokeRect(ax - 4, ay - 4, 24, 24);
+    const pos = placePlayerLabel(ax, ay, occupiedBoxes, CANVAS_WIDTH, CANVAS_HEIGHT);
+    ctx.fillStyle = p.void;
+    ctx.fillRect(pos.x - 2, pos.y, pos.w + 4, pos.h);
     ctx.fillStyle = p.green;
     ctx.font = monoFont;
-    const playerLabelY = state.player.y >= 8 ? ay - 8 : ay + 32;
-    ctx.fillText('YOU (T4)', ax - 14, playerLabelY);
+    ctx.fillText('YOU (T4)', pos.x, pos.y + 11);
 
     ctx.restore();
   }

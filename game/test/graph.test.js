@@ -19,7 +19,7 @@ import {
 } from '../engine.js';
 import { createStorage } from '../storage.js';
 import { mountVeilGame } from '../game.js';
-import { createVeilRenderer } from '../render.js';
+import { createVeilRenderer, placePlayerLabel } from '../render.js';
 
 function createMiniDom() {
   function makeClassList(el) {
@@ -646,6 +646,152 @@ test('avatar label YOU (T4) never collides with prop labels across Spaces 1-5 ap
   const expectedAy = 8 * 30 + Math.floor((30 - 16) / 2); // 247
   assert.equal(bottomPlayerCall[3], expectedAy - 8, 'Expected YOU (T4) drawn above avatar at ay - 8 when y >= 8');
   assert.ok(bottomPlayerCall[3] < 276, 'Expected YOU (T4) strictly inside bottom wall');
+
+  renderer.destroy();
+});
+
+test('placePlayerLabel avoids occupied boxes and all 5 rooms have zero banner or label collisions across walkable tiles', () => {
+  // Direct unit checks for placePlayerLabel
+  const clearPos = placePlayerLabel(212, 157, []);
+  assert.deepEqual(clearPos, { x: 198, y: 180, w: 56, h: 14 });
+
+  // Blocks below -> chooses above
+  const abovePos = placePlayerLabel(212, 157, [{ x: 190, y: 178, w: 80, h: 20 }]);
+  assert.deepEqual(abovePos, { x: 198, y: 138, w: 56, h: 14 });
+
+  // Blocks below and above -> chooses left
+  const leftPos = placePlayerLabel(212, 157, [
+    { x: 190, y: 178, w: 80, h: 20 },
+    { x: 190, y: 136, w: 80, h: 20 },
+  ]);
+  assert.deepEqual(leftPos, { x: 148, y: 158, w: 56, h: 14 });
+
+  // Blocks below, above, left -> chooses right
+  const rightPos = placePlayerLabel(212, 157, [
+    { x: 190, y: 178, w: 80, h: 20 },
+    { x: 190, y: 136, w: 80, h: 20 },
+    { x: 140, y: 150, w: 70, h: 30 },
+  ]);
+  assert.deepEqual(rightPos, { x: 236, y: 158, w: 56, h: 14 });
+
+  // Clamping & minimum intersection fallback when all 4 candidates intersect
+  const fallbackPos = placePlayerLabel(212, 157, [
+    { x: 190, y: 178, w: 80, h: 20 }, // full overlap with below (56*14 = 784)
+    { x: 190, y: 136, w: 80, h: 20 }, // full overlap with above (784)
+    { x: 140, y: 150, w: 70, h: 30 }, // full overlap with left (784)
+    { x: 280, y: 158, w: 40, h: 14 }, // partial overlap with right (12*14 = 168)
+  ]);
+  assert.deepEqual(fallbackPos, { x: 236, y: 158, w: 56, h: 14 });
+
+  const { doc, win, stage } = createMiniDom();
+  const renderer = createVeilRenderer(stage, { doc, win, handlers: {} });
+  const ctx = renderer.canvas.getContext('2d');
+
+  function labelBox(text, x, y) {
+    const width = Math.ceil(text.length * 6);
+    return { x1: x, x2: x + width, y1: y - 9, y2: y + 1 };
+  }
+
+  function boxesOverlap(a, b) {
+    return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+  }
+
+  const bannerBox = { x1: 104, x2: 376, y1: 11, y2: 31 };
+
+  for (const room of ROOMS) {
+    const cellW = 480 / (room.width || 12);
+    const cellH = 300 / (room.height || 10);
+    const propLabels = new Set((room.props || []).map((p) => p.label));
+
+    for (let y = 1; y <= room.height - 2; y += 1) {
+      for (let x = 1; x <= room.width - 2; x += 1) {
+        if (room.walls && room.walls.has(`${x},${y}`)) continue;
+
+        ctx.calls.length = 0;
+        const state = { ...createInitialState({ x, y }), room: room.index };
+        renderer.renderCanvas({
+          room,
+          state,
+          view: deriveView(state),
+          tick: 0,
+          reducedMotion: true,
+        });
+
+        // Verify top corporate banner is mounted on the north wall (y=11..31)
+        const bannerFill = ctx.calls.find(
+          (c) => c[0] === 'fillRect' && c[1] === 104 && c[3] === 272,
+        );
+        assert.ok(bannerFill, `Missing corporate banner fillRect in ${room.id}`);
+        assert.equal(bannerFill[2], 11, `Expected banner y=11 on north wall in ${room.id}, got ${bannerFill[2]}`);
+        assert.equal(bannerFill[4], 20, `Expected banner h=20 on north wall in ${room.id}, got ${bannerFill[4]}`);
+
+        const ax = x * cellW + Math.floor((cellW - 16) / 2);
+        const ay = y * cellH + Math.floor((cellH - 16) / 2);
+        const avatarBox = { x1: ax - 4, x2: ax + 20, y1: ay - 4, y2: ay + 20 };
+
+        // a) Avatar box NEVER intersects top banner (104..376, 11..31)
+        assert.equal(
+          boxesOverlap(avatarBox, bannerBox),
+          false,
+          `Avatar at (${x},${y}) in ${room.id} intersects top banner`,
+        );
+
+        const fillTexts = ctx.calls.filter((c) => c[0] === 'fillText');
+        const playerCall = fillTexts.find((c) => c[1] === 'YOU (T4)');
+        assert.ok(playerCall, `Missing YOU (T4) in ${room.id} at (${x},${y})`);
+        const playerBox = labelBox(playerCall[1], playerCall[2], playerCall[3]);
+
+        // c) Zero prop-label overlap across every walkable tile in all 5 rooms
+        for (const [, text, tx, ty] of fillTexts) {
+          if (text === 'YOU (T4)' || !propLabels.has(text)) continue;
+          const pBox = labelBox(text, tx, ty);
+          assert.equal(
+            boxesOverlap(playerBox, pBox),
+            false,
+            `Label collision in ${room.id} at (${x},${y}): YOU (T4) ${JSON.stringify(playerBox)} overlaps ${text} ${JSON.stringify(pBox)}`,
+          );
+        }
+
+        // b) Space 3 specific checks at (6,3) and (10,3)/(10,4)/(10,5)
+        const isSpace3WatchTile =
+          room.id === 'access' &&
+          ((x === 6 && y === 3) || (x === 10 && (y === 3 || y === 4 || y === 5)));
+        if (isSpace3WatchTile) {
+          const kioskBox = { x1: 240, x2: 320, y1: 120, y2: 158 };
+          assert.equal(
+            boxesOverlap(playerBox, kioskBox),
+            false,
+            `YOU (T4) at (${x},${y}) in access overlaps kiosk box`,
+          );
+
+          const kioskCall = fillTexts.find((c) => c[1] === 'KIOSK [A]');
+          assert.ok(kioskCall, 'Expected KIOSK [A] in access');
+          assert.equal(
+            boxesOverlap(playerBox, labelBox(kioskCall[1], kioskCall[2], kioskCall[3])),
+            false,
+            `YOU (T4) at (${x},${y}) in access overlaps KIOSK [A]`,
+          );
+
+          const alcoveCall = fillTexts.find((c) => c[1] === 'ALCOVE ->');
+          assert.ok(alcoveCall, 'Expected ALCOVE -> in access');
+          const alcoveBox = labelBox(alcoveCall[1], alcoveCall[2], alcoveCall[3]);
+          assert.equal(
+            boxesOverlap(playerBox, alcoveBox),
+            false,
+            `YOU (T4) at (${x},${y}) in access overlaps ALCOVE ->`,
+          );
+          assert.equal(
+            boxesOverlap(avatarBox, alcoveBox),
+            false,
+            `Avatar body at (${x},${y}) in access overlaps ALCOVE ->`,
+          );
+          if (x === 10 && y === 3) {
+            assert.equal(alcoveCall[3], 194, 'Expected ALCOVE -> flipped below doorway (194) at (10,3)');
+          }
+        }
+      }
+    }
+  }
 
   renderer.destroy();
 });
