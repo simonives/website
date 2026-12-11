@@ -366,18 +366,18 @@ test('Ending 2 dynamically reflects all 6 mixed permutations across Floor, Acces
     assert.match(resolved.readout, new RegExp(`AUDIT FLAGS: ${v.auditFlags.length}`));
 
     const joined = resolved.paragraphs.join(' ');
-    if (c0 === 2) assert.match(joined, /Maren finishes shift upright/);
-    else assert.match(joined, /HT-04-882 sailed through unchecked/);
+    if (c0 === 2) assert.match(joined, /Maren finishes upright/);
+    else assert.match(joined, /HT-04-882 went through unread/);
 
     if (c1 === 2) {
-      assert.match(joined, /06:00 human specialist tray/);
+      assert.match(joined, /06:00 specialist tray/);
     } else if (c0 === 2) {
-      assert.match(joined, /Your Floor quarantine held until 05:30, then expired into the automated sweep, leaving Tomas with a closed receipt and zero human appeal\./);
+      assert.match(joined, /Your quarantine held until 05:30, then timed out into the sweep\. Tomas has a closed receipt and no human left to appeal to\./);
     } else {
-      assert.match(joined, /closed bot receipt and zero human appeal/);
+      assert.match(joined, /closed receipt and no human left to appeal to/);
     }
 
-    if (c2 === 2) assert.match(joined, /dated screening cutoffs/);
+    if (c2 === 2) assert.match(joined, /three cutoff weights in your handwriting/);
     else assert.match(joined, /eleven-millisecond banner/);
 
     renderedSet.add(`${resolved.readout} :: ${joined}`);
@@ -422,7 +422,7 @@ test('full 5-space mounted playthrough renders Spaces 3-5 props, universal bridg
   assert.equal(Boolean(game.getState().clues & CLUE_BITS.blindspot), true);
   stage.querySelector('button[data-hotspot="tomas"]').click();
   stage.querySelector('button[data-choice="2"]').click();
-  assert.match(stage.querySelector('.veil-hud-col').textContent, /audit flag over a brick wall/);
+  assert.match(stage.querySelector('.veil-hud-col').textContent, /The flag lands on you/);
   stage.querySelector('button[data-hotspot="access_exit"]').click();
   assert.equal(game.getState().room, 3);
 
@@ -443,8 +443,8 @@ test('full 5-space mounted playthrough renders Spaces 3-5 props, universal bridg
   // Space 5: verify dynamic Ending 2 readout, Bridge, Architect's Mirror, and lift props
   const hudText = stage.querySelector('.veil-hud-col').textContent;
   assert.match(hudText, /AUDIT FLAGS: 2/);
-  assert.match(hudText, /Maren finishes shift upright/);
-  assert.match(hudText, /06:00 human specialist tray/);
+  assert.match(hudText, /Maren finishes upright/);
+  assert.match(hudText, /06:00 specialist tray/);
   assert.match(hudText, /eleven-millisecond banner/);
   assert.match(hudText, /work-system governance belongs upstream/);
   assert.match(hudText, /THE ARCHITECT'S MIRROR/);
@@ -468,10 +468,10 @@ test('Ending 1 and Ending 3 preserve core narrative and solidarity invariants', 
   const greenText = green.paragraphs.join(' ');
   assert.equal(green.key, 'green');
   assert.match(green.readout, /COMPLIANCE: GREEN/);
-  assert.match(greenText, /review fatigue/i);
+  assert.match(greenText, /hands shake/i);
   assert.match(greenText, /Maren/);
   assert.match(greenText, /Tomas/);
-  assert.match(greenText, /HT-04-882 \/\/ VERIFIED BY HUMAN IN THE LOOP/);
+  assert.match(greenText, /HT-04-882 is stamped VERIFIED BY HUMAN IN THE LOOP/);
   assert.match(greenText, /Nadia/);
   assert.match(greenText, /eleven milliseconds/i);
   assert.equal(
@@ -491,32 +491,32 @@ test('Ending 1 and Ending 3 preserve core narrative and solidarity invariants', 
   assert.match(seeing.readout, /AUDIT FLAGS: 3/);
   assert.equal(
     seeing.paragraphs[0],
-    'The express lift locks red. Automated severing flashes on the glass: employment terminated. By boardroom measures, you leave stripped: flagged, out of work, locked out of the 48th floor.',
+    'The express lift locks red. Across the glass, in a friendly typeface: EMPLOYMENT TERMINATED.',
   );
   assert.equal(
     seeing.paragraphs[1],
-    'Ten minutes later at shift change, the street doors open onto wet concrete:',
+    'Ten minutes later, at shift change, the street doors open onto wet concrete.',
   );
   assert.equal(
     seeing.paragraphs.at(-1),
-    'Cold rain, no badge, and a clear head at the end of a long night.',
+    "Maren's tea is too sweet. You drink it anyway.",
   );
   assert.match(seeingText, /employment terminated/i);
   assert.match(seeingText, /Maren/);
-  assert.match(seeingText, /thermos tea/i);
+  assert.match(seeingText, /thermos of tea/i);
   assert.match(seeingText, /Tomas/);
   assert.match(seeingText, /06:00 HUMAN SPECIALIST LOCK/);
   assert.match(seeingText, /Nadia/);
-  assert.match(seeingText, /morning cadets/i);
+  assert.match(seeingText, /two grads from her log/i);
 
   // Space 4 Choice 2 approved prose
   const alcoveBurdenOpt = ROOMS[3].choicePrompt.options.find((o) => o.option === 2);
   assert.deepEqual(alcoveBurdenOpt.outcomeProse, [
-    'You stop defending the model. Your badge chimes an unapproved pause alert while you write the three cutoff weights onto her spreadsheet. The loss stays in the room with both of you; Nadia circles the cutoff dates in pen.',
+    'You stop defending the model. Your badge chimes an unapproved-pause alert as you write the three cutoff weights onto her spreadsheet. Nadia circles each one in pen and asks you to spell a variable name.',
   ]);
   assert.equal(
     alcoveBurdenOpt.outcomeLedger,
-    'Unscheduled pause logged and internal criteria disclosed. That note will not move a single market metric, and your badge just took the strike.',
+    'Pause logged. Internal criteria disclosed. Projected market impact of one annotated spreadsheet: nil.',
   );
 
   // All 6 choice options keep pre-choice tags neutral and reveal ethical framing via recordedTag
@@ -573,7 +573,7 @@ test('Space 3 Ordinary Path reflects Space 2 quarantine expiry vs immediate base
   assert.equal(holdProse.includes('TICKET CLOSED - BASELINE CONFIRMED'), false);
   assert.equal(
     holdResolved.outcomeLedger,
-    'Clean process. Quarantine times out at 05:30 with zero audit exposure.',
+    'Clean process. Quarantine expires 05:30. Zero audit exposure.',
   );
 
   // Live mounted verification for [2, 1, 1] and [2, 1, 2]
@@ -597,7 +597,7 @@ test('Space 3 Ordinary Path reflects Space 2 quarantine expiry vs immediate base
     stage.querySelector('button[data-choice="1"]').click();
     const accessHud = stage.querySelector('.veil-hud-col').textContent;
     assert.match(accessHud, /05:30 auto-close sweep/);
-    assert.match(accessHud, /Quarantine times out at 05:30 with zero audit exposure\./);
+    assert.match(accessHud, /Quarantine expires 05:30\. Zero audit exposure\./);
     assert.equal(accessHud.includes('TICKET CLOSED - BASELINE CONFIRMED'), false);
 
     stage.querySelector('button[data-hotspot="access_exit"]').click();
@@ -608,7 +608,7 @@ test('Space 3 Ordinary Path reflects Space 2 quarantine expiry vs immediate base
     const liftHud = stage.querySelector('.veil-hud-col').textContent;
     assert.match(
       liftHud,
-      /Your Floor quarantine held until 05:30, then expired into the automated sweep, leaving Tomas with a closed receipt and zero human appeal\./,
+      /Your quarantine held until 05:30, then timed out into the sweep\. Tomas has a closed receipt and no human left to appeal to\./,
     );
 
     game.destroy();
