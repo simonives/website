@@ -11,8 +11,8 @@ import {
 } from './engine.js';
 import { encodeSaveCode, decodeSaveCode, createStorage } from './storage.js';
 import { createVeilAudio } from './audio.js';
-import { ROOMS } from './content.js';
-import { createVeilRenderer, CANVAS_WIDTH, CANVAS_HEIGHT, TILE_SIZE } from './render.js';
+import { ROOMS, resolveHotspot } from './content.js';
+import { createVeilRenderer, CANVAS_WIDTH, CANVAS_HEIGHT } from './render.js';
 
 function isEditableFocus(doc) {
   const active = doc?.activeElement;
@@ -84,7 +84,7 @@ export function mountVeilGame(stageEl, options = {}) {
       room,
       state,
       view,
-      activeHotspot: activeHotspotObj(),
+      activeHotspot: resolveHotspot(activeHotspotObj(), state, view),
       notice,
       saveCode: encodeSaveCode(state),
       soundOn: audio.isOn(),
@@ -142,10 +142,11 @@ export function mountVeilGame(stageEl, options = {}) {
 
     activeHotspotId = hotspot.id;
     notice = null;
+    const resolved = resolveHotspot(hotspot, state, deriveView(state));
     let clueNote = '';
-    if (hotspot.clue) {
+    if (resolved.clue) {
       const prevClues = state.clues;
-      state = unlockClue(state, hotspot.clue);
+      state = unlockClue(state, resolved.clue);
       if (state.clues !== prevClues) {
         clueNote = ' Evidence logged.';
       }
@@ -364,10 +365,13 @@ export function mountVeilGame(stageEl, options = {}) {
   function onCanvasClick(e) {
     const rect = renderer.canvas.getBoundingClientRect();
     if (!rect || !rect.width || !rect.height) return;
+    const room = currentRoom();
+    const cellW = CANVAS_WIDTH / (room.width || 12);
+    const cellH = CANVAS_HEIGHT / (room.height || 10);
     const cx = ((e.clientX - rect.left) / rect.width) * CANVAS_WIDTH;
     const cy = ((e.clientY - rect.top) / rect.height) * CANVAS_HEIGHT;
-    const tx = Math.floor(cx / TILE_SIZE);
-    const ty = Math.floor(cy / TILE_SIZE);
+    const tx = Math.floor(cx / cellW);
+    const ty = Math.floor(cy / cellH);
 
     const nearby = findNearbyHotspot(tx, ty, 1);
     if (nearby) {

@@ -429,11 +429,11 @@ test('save-code restore validates input and restores shift state; Space 5 Replay
   const status = stage.querySelector('#veil-save-status');
   assert.match(status.textContent, /six characters/i);
 
-  // Submit valid code pointing at Space 4 (Alcove) with Floor choice = 2
+  // Submit valid code pointing at Space 4 (Alcove) with completed choices
   const validCode = encodeSaveCode({
     version: 1,
     room: 3,
-    choices: [2, 0, 0],
+    choices: [2, 1, 1],
     clues: CLUE_BITS.initials | CLUE_BITS.cadence,
     endingsSeen: 0,
   });
@@ -443,7 +443,7 @@ test('save-code restore validates input and restores shift state; Space 5 Replay
   assert.equal(game.getState().choices[0], 2);
 
   // Continue into Space 5 (The Glass Lift) -> records endingsSeen and renders Replay Shift
-  stage.querySelector('button[data-hotspot="alcove_stub_continue"]').click();
+  stage.querySelector('button[data-hotspot="alcove_exit"]').click();
   assert.equal(game.getState().room, 4);
   assert.ok(game.getState().endingsSeen > 0, 'Expected endingsSeen bit set on reaching Space 5');
 

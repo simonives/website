@@ -1,11 +1,12 @@
 // After the Veil: Canvas 2D architectural renderer, narrative HUD, semantic hotspots, and save drawer.
 // Reads computed --veil-* CSS variables on mount; zero inline CSS mutations and zero hardcoded hex colours.
 
-import { SHIFT_STAMP, ENDINGS, BRIDGE_TEXT, MIRROR_TEXT } from './content.js';
+import { SHIFT_STAMP, BRIDGE_TEXT, MIRROR_TEXT, resolveEnding } from './content.js';
 
 export const CANVAS_WIDTH = 480;
 export const CANVAS_HEIGHT = 300;
-export const TILE_SIZE = 30;
+export const TILE_SIZE = 40;
+export const TILE_HEIGHT = 30;
 
 const MATRIX_GLYPHS = '01HT04VEIL882';
 const MATRIX_EDGE_TEXT =
@@ -257,6 +258,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
     if (!ctx) return;
     const p = palette;
     const monoFont = `bold 10px ${p.fontMono}`;
+    const cellW = CANVAS_WIDTH / (room.width || 12);
+    const cellH = CANVAS_HEIGHT / (room.height || 10);
 
     ctx.save();
     ctx.globalAlpha = 1;
@@ -267,24 +270,24 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
     ctx.strokeStyle = p.violet;
     ctx.globalAlpha = 0.14;
     ctx.lineWidth = 1;
-    for (let x = TILE_SIZE; x < CANVAS_WIDTH; x += TILE_SIZE) {
+    for (let x = cellW; x < CANVAS_WIDTH; x += cellW) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x, CANVAS_HEIGHT);
       ctx.stroke();
     }
-    for (let y = TILE_SIZE; y < CANVAS_HEIGHT; y += TILE_SIZE) {
+    for (let y = cellH; y < CANVAS_HEIGHT; y += cellH) {
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(CANVAS_WIDTH, y);
       ctx.stroke();
     }
 
-    // Outer room walls
+    // Outer room walls enclosing walkable tiles
     ctx.globalAlpha = 1;
     ctx.strokeStyle = p.violet;
     ctx.lineWidth = 3;
-    ctx.strokeRect(24, 24, CANVAS_WIDTH - 48, CANVAS_HEIGHT - 48);
+    ctx.strokeRect(34, 24, CANVAS_WIDTH - 68, CANVAS_HEIGHT - 48);
 
     // Rain glass strip + animated streaks
     ctx.fillStyle = p.cyan;
@@ -303,26 +306,26 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
     const step = reducedMotion ? 0 : Math.floor(tick / 18);
     for (let g = 0; g < 9; g++) {
       const ch = MATRIX_GLYPHS[(g + step) % MATRIX_GLYPHS.length];
-      ctx.fillText(ch, 32, 52 + g * 24);
+      ctx.fillText(ch, 14, 52 + g * 24);
     }
 
     // Corporate room banner
     ctx.globalAlpha = 1;
     ctx.fillStyle = p.slab;
-    ctx.fillRect(114, 38, 252, 24);
+    ctx.fillRect(104, 34, 272, 22);
     ctx.strokeStyle = p.amber;
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(114, 38, 252, 24);
+    ctx.strokeRect(104, 34, 272, 22);
     ctx.fillStyle = p.amber;
-    ctx.font = `bold 11px ${p.fontMono}`;
-    ctx.fillText(room.bannerText, 126, 54);
+    ctx.font = `bold 10px ${p.fontMono}`;
+    ctx.fillText(room.bannerText, 116, 49);
 
     // Room props
     for (const prop of room.props || []) {
-      const px = prop.x * TILE_SIZE;
-      const py = prop.y * TILE_SIZE;
-      const pw = prop.w * TILE_SIZE;
-      const ph = prop.h * TILE_SIZE;
+      const px = prop.x * cellW;
+      const py = prop.y * cellH;
+      const pw = prop.w * cellW;
+      const ph = prop.h * cellH;
 
       if (prop.kind === 'terminal_ok' || prop.kind === 'terminal_alert' || prop.kind === 'terminal_player') {
         const isAlert =
@@ -339,16 +342,16 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
             : prop.label;
 
         ctx.fillStyle = p.panel;
-        ctx.fillRect(px, py, pw, ph + 10);
+        ctx.fillRect(px, py, pw, ph + 8);
         ctx.strokeStyle = screenColor;
         ctx.lineWidth = 2;
-        ctx.strokeRect(px, py, pw, ph + 10);
+        ctx.strokeRect(px, py, pw, ph + 8);
 
         ctx.fillStyle = screenColor;
-        ctx.fillRect(px + 10, py + 8, pw - 20, 14);
+        ctx.fillRect(px + 8, py + 7, pw - 16, 14);
         ctx.fillStyle = p.void;
         ctx.font = `bold 9px ${p.fontMono}`;
-        ctx.fillText(screenLabel, px + 14, py + 18);
+        ctx.fillText(screenLabel, px + 12, py + 17);
       } else if (prop.kind === 'plaque') {
         ctx.fillStyle = p.slab;
         ctx.fillRect(px, py, pw, ph);
@@ -357,25 +360,168 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.strokeRect(px, py, pw, ph);
         ctx.fillStyle = p.amber;
         ctx.font = monoFont;
-        ctx.fillText(prop.label, px + 8, py + 19);
+        ctx.fillText(prop.label, px + 6, py + 19);
       } else if (prop.kind === 'turnstile_gate') {
         ctx.fillStyle = p.slab;
-        ctx.fillRect(px, py - 12, pw, ph + 24);
+        ctx.fillRect(px + 4, py - 10, pw - 8, ph + 20);
         ctx.strokeStyle = p.green;
         ctx.lineWidth = 2;
-        ctx.strokeRect(px, py - 12, pw, ph + 24);
+        ctx.strokeRect(px + 4, py - 10, pw - 8, ph + 20);
         ctx.fillStyle = p.green;
         ctx.font = monoFont;
-        ctx.fillText(prop.label, px - 12, py + ph + 24);
-      } else if (prop.kind === 'npc') {
-        ctx.fillStyle = p.pink;
-        ctx.fillRect(px + 7, py + 7, 16, 16);
+        ctx.fillText(prop.label, px - 6, py + ph + 22);
+      } else if (prop.kind === 'glass_partition') {
+        ctx.save();
+        ctx.fillStyle = p.cyan;
+        ctx.globalAlpha = 0.18;
+        ctx.fillRect(px + 12, py, pw - 24, ph);
+        ctx.globalAlpha = 1;
         ctx.strokeStyle = p.cyan;
         ctx.lineWidth = 2;
-        ctx.strokeRect(px + 3, py + 3, 24, 24);
+        ctx.strokeRect(px + 12, py, pw - 24, ph);
+        ctx.beginPath();
+        ctx.moveTo(px + 14, py + 14);
+        ctx.lineTo(px + pw - 14, py + 26);
+        ctx.moveTo(px + 14, py + ph - 26);
+        ctx.lineTo(px + pw - 14, py + ph - 14);
+        ctx.stroke();
+        ctx.fillStyle = p.cyan;
+        ctx.font = `bold 9px ${p.fontMono}`;
+        ctx.fillText(prop.label, px + 4, py + ph + 12);
+        ctx.restore();
+      } else if (prop.kind === 'kiosk') {
+        const kioskColor =
+          view.batch882 === 'quarantined'
+            ? p.amber
+            : view.batch882 === 'verified_rubber_stamp'
+              ? p.red
+              : p.cyan;
+        const kioskCode =
+          view.batch882 === 'quarantined'
+            ? 'HOLD 882'
+            : view.batch882 === 'verified_rubber_stamp'
+              ? 'LOCK 882'
+              : 'HT-882';
+        ctx.fillStyle = p.panel;
+        ctx.fillRect(px, py, pw, ph + 8);
+        ctx.strokeStyle = kioskColor;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py, pw, ph + 8);
+        ctx.fillStyle = kioskColor;
+        ctx.fillRect(px + 8, py + 6, pw - 16, 14);
+        ctx.fillStyle = p.void;
+        ctx.font = `bold 9px ${p.fontMono}`;
+        ctx.fillText(kioskCode, px + 12, py + 16);
+        ctx.fillStyle = kioskColor;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, px + 4, py + ph + 20);
+      } else if (prop.kind === 'telemetry_latch') {
+        const overridden = state.choices[1] === 2;
+        const ledLit = overridden || reducedMotion || Math.floor(tick / 18) % 2 === 0;
+        const ledColor = overridden ? p.green : p.amber;
+        ctx.fillStyle = p.slab;
+        ctx.fillRect(px, py + 4, pw, ph - 4);
+        ctx.strokeStyle = p.violet;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py + 4, pw, ph - 4);
+        if (ledLit) {
+          ctx.fillStyle = ledColor;
+          ctx.fillRect(px + pw - 14, py + 10, 6, 6);
+        }
+        ctx.fillStyle = ledColor;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, px + 6, py + 20);
+      } else if (prop.kind === 'rain_window' || prop.kind === 'dawn_glass') {
+        const frameColor = prop.kind === 'dawn_glass' ? p.violet : p.cyan;
+        ctx.save();
+        ctx.fillStyle = p.slab;
+        ctx.globalAlpha = 0.65;
+        ctx.fillRect(px, py + 6, pw, ph - 6);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = frameColor;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py + 6, pw, ph - 6);
+        ctx.strokeStyle = p.cyan;
+        ctx.lineWidth = 1;
+        for (let r = 0; r < 5; r++) {
+          const sx = px + 14 + r * 22;
+          ctx.beginPath();
+          ctx.moveTo(sx, py + 10);
+          ctx.lineTo(sx - 4, py + ph - 4);
+          ctx.stroke();
+        }
         ctx.fillStyle = p.cyan;
         ctx.font = monoFont;
-        ctx.fillText(prop.label, px - 10, py + 38);
+        ctx.fillText(prop.label, px + 6, py + ph + 12);
+        ctx.restore();
+      } else if (prop.kind === 'portal_table') {
+        ctx.fillStyle = p.panel;
+        ctx.fillRect(px, py, pw, ph + 6);
+        ctx.strokeStyle = p.violet;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py, pw, ph + 6);
+        // Laptop screen on left side of table
+        ctx.fillStyle = p.amber;
+        ctx.fillRect(px + 10, py + 6, 36, 14);
+        ctx.fillStyle = p.void;
+        ctx.font = `bold 8px ${p.fontMono}`;
+        ctx.fillText('11ms', px + 16, py + 16);
+        // Printed spreadsheets on right side of table
+        ctx.fillStyle = p.white;
+        ctx.fillRect(px + 58, py + 6, 48, 14);
+        ctx.fillStyle = p.void;
+        ctx.fillRect(px + 62, py + 10, 38, 2);
+        ctx.fillRect(px + 62, py + 15, 28, 2);
+        ctx.fillStyle = p.amber;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, px + 18, py + ph + 18);
+      } else if (prop.kind === 'memo_board') {
+        ctx.fillStyle = p.slab;
+        ctx.fillRect(px, py + 4, pw, ph - 2);
+        ctx.strokeStyle = p.amber;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py + 4, pw, ph - 2);
+        ctx.fillStyle = p.pink;
+        ctx.fillRect(px + pw - 16, py + 9, 8, 10);
+        ctx.fillStyle = p.amber;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, px + 6, py + 20);
+      } else if (prop.kind === 'audit_terminal') {
+        const termColor =
+          view.compliance === 'revoked' ? p.red : view.compliance === 'amber' ? p.amber : p.green;
+        ctx.fillStyle = p.panel;
+        ctx.fillRect(px, py, pw, ph + 6);
+        ctx.strokeStyle = termColor;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py, pw, ph + 6);
+        ctx.fillStyle = termColor;
+        ctx.fillRect(px + 8, py + 6, pw - 16, 12);
+        ctx.fillStyle = p.void;
+        ctx.font = `bold 9px ${p.fontMono}`;
+        ctx.fillText('SHIFT', px + 14, py + 15);
+        ctx.fillStyle = termColor;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, px + 8, py + ph + 18);
+      } else if (prop.kind === 'street_exit') {
+        ctx.fillStyle = p.slab;
+        ctx.fillRect(px, py + 4, pw, ph - 8);
+        ctx.strokeStyle = p.cyan;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py + 4, pw, ph - 8);
+        ctx.fillStyle = p.cyan;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, px + 14, py + 19);
+      } else if (prop.kind === 'npc') {
+        const nx = px + Math.floor((cellW - 16) / 2);
+        const ny = py + Math.floor((cellH - 16) / 2);
+        ctx.fillStyle = p.pink;
+        ctx.fillRect(nx, ny, 16, 16);
+        ctx.strokeStyle = p.cyan;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(nx - 4, ny - 4, 24, 24);
+        ctx.fillStyle = p.cyan;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, nx - 16, ny + 32);
       } else if (prop.kind === 'lift_cabin') {
         const liftColor =
           view.compliance === 'revoked' ? p.red : view.compliance === 'amber' ? p.amber : p.green;
@@ -384,31 +530,35 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.strokeStyle = liftColor;
         ctx.lineWidth = 2.5;
         ctx.strokeRect(px, py, pw, ph);
+        ctx.beginPath();
+        ctx.moveTo(px + Math.floor(pw / 2), py + 4);
+        ctx.lineTo(px + Math.floor(pw / 2), py + ph - 4);
+        ctx.stroke();
         ctx.fillStyle = liftColor;
         ctx.font = monoFont;
-        ctx.fillText(prop.label, px + 8, py + Math.floor(ph / 2) + 4);
+        ctx.fillText(prop.label, px + 12, py + Math.floor(ph / 2) + 4);
       } else if (prop.kind === 'exit_door') {
         ctx.fillStyle = p.void;
-        ctx.fillRect(CANVAS_WIDTH - 28, py, 8, ph);
+        ctx.fillRect(CANVAS_WIDTH - 38, py, 8, ph);
         ctx.strokeStyle = p.cyan;
         ctx.lineWidth = 2;
-        ctx.strokeRect(CANVAS_WIDTH - 34, py, 10, ph);
+        ctx.strokeRect(CANVAS_WIDTH - 42, py, 10, ph);
         ctx.fillStyle = p.cyan;
         ctx.font = monoFont;
-        ctx.fillText(prop.label, CANVAS_WIDTH - 96, py + Math.floor(ph / 2) + 4);
+        ctx.fillText(prop.label, CANVAS_WIDTH - 104, py + Math.floor(ph / 2) + 4);
       } else if (prop.kind === 'glass_panel') {
         ctx.strokeStyle = p.cyan;
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(px, py + 24, pw, 16);
+        ctx.strokeRect(px, py + 8, pw, 16);
         ctx.fillStyle = p.cyan;
         ctx.font = monoFont;
-        ctx.fillText('GLASS [A]', px + 14, py + 54);
+        ctx.fillText(prop.label, px + 16, py + 38);
       }
     }
 
     // Player avatar (Phosphor White + Matrix Green ring)
-    const ax = state.player.x * TILE_SIZE + 7;
-    const ay = state.player.y * TILE_SIZE + 7;
+    const ax = state.player.x * cellW + Math.floor((cellW - 16) / 2);
+    const ay = state.player.y * cellH + Math.floor((cellH - 16) / 2);
     ctx.fillStyle = p.white;
     ctx.fillRect(ax, ay, 16, 16);
     ctx.strokeStyle = p.green;
@@ -502,7 +652,10 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
 
     // Space 5: Ending Matrix Readout
     if (room.id === 'lift') {
-      const ending = ENDINGS[view.endingKey] || ENDINGS.green;
+      const ending = resolveEnding(state, view);
+      if (activeHotspot?.prose?.length) {
+        nodes.push(makeEl(doc, 'p', { className: 'hud-notice', text: activeHotspot.prose[0] }));
+      }
       appendProseParagraphs({ append: (n) => nodes.push(n) }, room.intro);
 
       const readout = makeEl(doc, 'div', {
