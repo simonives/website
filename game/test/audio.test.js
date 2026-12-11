@@ -687,7 +687,7 @@ test('playVariance(), playBurden(), and playLift() each duck the active Layer 2 
 
 test('Layer 2 audio artefacts exist and encoded stems stay <= 500 KB each', () => {
   const audioDir = path.resolve(import.meta.dirname, '..', 'audio');
-  const MAX_BYTES = 500 * 1024;
+  const MAX_BYTES = 500_000;
   for (const name of ['veil-loop.m4a', 'veil-loop.mp3', 'veil-loop.strudel', 'README.md']) {
     const filePath = path.join(audioDir, name);
     assert.equal(fs.existsSync(filePath), true, `Expected ${name} in game/audio/`);
@@ -697,4 +697,37 @@ test('Layer 2 audio artefacts exist and encoded stems stay <= 500 KB each', () =
       assert.ok(stat.size <= MAX_BYTES, `Expected ${name} (${stat.size} B) <= ${MAX_BYTES} B`);
     }
   }
+});
+
+test('disable() mid-fetch aborts fallback loop and prevents fetching .mp3', async () => {
+  const FakeAudioContext = createFakeAudioContext();
+  const fetchedUrls = [];
+  let rejectFirstFetch;
+
+  await withStubFetch(
+    (url) => {
+      fetchedUrls.push(url);
+      if (url.endsWith('.m4a')) {
+        return new Promise((_resolve, reject) => {
+          rejectFirstFetch = reject;
+        });
+      }
+      return Promise.resolve({ ok: true, arrayBuffer: async () => new ArrayBuffer(16) });
+    },
+    async () => {
+      const audio = createVeilAudio({
+        AudioContextCtor: FakeAudioContext,
+        musicUrls: ['/game/audio/veil-loop.m4a', '/game/audio/veil-loop.mp3'],
+      });
+      assert.equal(await audio.enable(), true);
+      assert.deepEqual(fetchedUrls, ['/game/audio/veil-loop.m4a']);
+
+      audio.disable();
+      rejectFirstFetch(new Error('network aborted'));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      assert.deepEqual(fetchedUrls, ['/game/audio/veil-loop.m4a']);
+      assert.equal(audio.isOn(), false);
+    },
+  );
 });

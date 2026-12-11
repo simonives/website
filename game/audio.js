@@ -162,6 +162,8 @@ export function createVeilAudio({ AudioContextCtor, musicUrl, fallbackMusicUrl, 
     if (!ctx || typeof ctx.decodeAudioData !== 'function') return false;
     for (const url of candidateUrls) {
       if (!on || token !== generation || !ctx || !master) return false;
+      let gainNode = null;
+      let src = null;
       try {
         const response = await globalThis.fetch(url);
         if (!on || token !== generation || !ctx || !master) return false;
@@ -172,18 +174,21 @@ export function createVeilAudio({ AudioContextCtor, musicUrl, fallbackMusicUrl, 
         if (!on || token !== generation || !ctx || !master) return false;
         if (!decoded) continue;
 
-        musicGain = ctx.createGain();
-        musicGain.gain.value = MUSIC_GAIN;
-        musicGain.connect(master);
+        gainNode = ctx.createGain();
+        gainNode.gain.value = MUSIC_GAIN;
+        gainNode.connect(master);
 
-        const src = ctx.createBufferSource();
+        src = ctx.createBufferSource();
         src.buffer = decoded;
         src.loop = true;
-        src.connect(musicGain);
+        src.connect(gainNode);
         src.start(0);
+        musicGain = gainNode;
         musicSource = src;
         return true;
       } catch {
+        stopAndDisconnect(src);
+        stopAndDisconnect(gainNode);
         /* try next fallback stem URL */
       }
     }

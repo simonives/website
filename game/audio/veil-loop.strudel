@@ -9,7 +9,7 @@ setcps(112 / 60 / 4);
 
 // 19-EDO frequency helper rooted on dropped D2 (73.416 Hz).
 // Step 5 is a neutral third (316c), step 10 is a flattened fifth (632c),
-// and step -1.5 is a quarter-tone sub-tonic shadow.
+// and step -1.5 is a micro-tonal sub-tonic shadow (-94.74 cents).
 const D2 = 73.416;
 const edo = (step, oct = 0) => +(D2 * Math.pow(2, step / 19 + oct)).toFixed(2);
 
@@ -33,7 +33,7 @@ const clubPulse = stack(
 );
 
 // 2. 90s grunge: low-passed, soft-clipped dropped-D fuzz bass and power-chord drone
-// 7-bar progression: D2 -> F2(19-EDO neutral) -> C2(19-EDO) -> Db2(quarter-tone)
+// 7-bar progression: D2 -> F2(19-EDO neutral) -> C2(19-EDO) -> Db2(-94.74 cents)
 const grungeBass = stack(
   freq(`<${edo(0)} ${edo(0)} ${edo(5)} ${edo(5)} ${edo(-3)} ${edo(-1.5)} ${edo(-1.5)}>`)
     .s("sawtooth")
@@ -72,7 +72,7 @@ const mathPluckR = freq(
   `~ ${edo(0, 2)} ${edo(8, 2)} ${edo(5, 2)} ~ ${edo(11, 2)} ${edo(14, 1)}`
 )
   .slow(7 / 8)
-  .s("pluck")
+  .s("triangle")
   .decay(0.26)
   .sustain(0.04)
   .lpf(2400)
@@ -102,4 +102,4 @@ const microPad = stack(
     .gain(0.12)
 );
 
-stack(clubPulse, grungeBass, mathPluckL, mathPluckR, microPad).gain(0.72);
+stack(clubPulse, grungeBass, mathPluckL, mathPluckR, microPad).postgain(0.72);
