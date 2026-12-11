@@ -1003,3 +1003,71 @@ test('game.css keeps .veil-main non-shrinking above .veil-footer with clean over
   assert.equal(css.includes('prefers-color-scheme'), false, 'Forbidden prefers-color-scheme in game.css');
   assert.equal(css.includes('data:image/svg+xml'), false, 'Forbidden data: SVG URI in game.css');
 });
+
+test('pre-choice buttons stay neutral (no ORDINARY/BURDENED or choice-btn--burden) and reveal ethical framing only after choice', () => {
+  const { doc, win, stage } = createFakeDom();
+  const storage = createStorage(createMockStore());
+  const audio = createMockAudio();
+
+  const game = mountVeilGame(stage, {
+    doc,
+    win,
+    storage,
+    audio,
+    reducedMotion: true,
+    onLiftVeil: () => {},
+  });
+
+  // Advance Space 1 -> Space 2
+  stage.querySelector('button[data-hotspot="turnstile_exit"]').click();
+
+  const cases = [
+    {
+      hotspot: 'maren',
+      exit: 'floor_exit',
+      pick: '2',
+      expectedTags: ['[1 // HOLD THE 4.2s SLA]', '[2 // WAVE ROUTINE; QUARANTINE CUTS]'],
+      expectedRecorded: 'RECORDED: BURDENED VIRTUE: ASYMMETRIC TRIAGE',
+      expectBurdenClass: true,
+    },
+    {
+      hotspot: 'tomas',
+      exit: 'access_exit',
+      pick: '1',
+      expectedTags: ['[1 // FILE STANDARD KIOSK APPEAL]', '[2 // USE 90s POLLING GAP]'],
+      expectedRecorded: 'RECORDED: ORDINARY PATH: ABSTRACT IMPARTIALITY',
+      expectBurdenClass: false,
+    },
+    {
+      hotspot: 'nadia',
+      exit: 'alcove_exit',
+      pick: '2',
+      expectedTags: ['[1 // OFFER ADAPTABILITY SCRIPT]', '[2 // LOG PAUSE; SHARE CUTOFF WEIGHTS]'],
+      expectedRecorded: 'RECORDED: BURDENED VIRTUE: LUCID GRIEF',
+      expectBurdenClass: true,
+    },
+  ];
+
+  for (const c of cases) {
+    stage.querySelector(`button[data-hotspot="${c.hotspot}"]`).click();
+    const btns = stage.querySelectorAll('.choice-btn');
+    assert.equal(btns.length, 2, `Expected 2 neutral choice buttons for ${c.hotspot}`);
+    for (let i = 0; i < btns.length; i += 1) {
+      const btn = btns[i];
+      assert.equal(btn.classList.contains('choice-btn--burden'), false, 'Unselected choice button must not have choice-btn--burden');
+      assert.equal(/ORDINARY|BURDENED/i.test(btn.textContent), false, `Unselected choice button exposed framing: ${btn.textContent}`);
+      const labelEl = btn.querySelector('.choice-label');
+      assert.equal(labelEl.textContent, c.expectedTags[i]);
+    }
+
+    stage.querySelector(`button[data-choice="${c.pick}"]`).click();
+    const chosenEl = stage.querySelector('.hud-chosen');
+    assert.ok(chosenEl, `Expected .hud-chosen readout after selecting choice in ${c.hotspot}`);
+    assert.equal(chosenEl.textContent, c.expectedRecorded);
+    assert.equal(chosenEl.classList.contains('hud-chosen--burden'), c.expectBurdenClass);
+
+    stage.querySelector(`button[data-hotspot="${c.exit}"]`).click();
+  }
+
+  game.destroy();
+});

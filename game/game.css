@@ -539,20 +539,12 @@
   background: var(--veil-void);
 }
 
-.choice-btn--burden {
-  border-color: var(--veil-pink);
-}
-
 .choice-label {
   display: block;
   font-family: var(--veil-font-mono);
   font-size: 0.84rem;
   margin-bottom: 4px;
   color: var(--veil-cyan);
-}
-
-.choice-btn--burden .choice-label {
-  color: var(--veil-pink);
 }
 
 .choice-btn:focus-visible {

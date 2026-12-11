@@ -377,7 +377,7 @@ test('Ending 2 dynamically reflects all 6 mixed permutations across Floor, Acces
       assert.match(joined, /closed bot receipt and zero human appeal/);
     }
 
-    if (c2 === 2) assert.match(joined, /hard screening cutoffs/);
+    if (c2 === 2) assert.match(joined, /dated screening cutoffs/);
     else assert.match(joined, /eleven-millisecond banner/);
 
     renderedSet.add(`${resolved.readout} :: ${joined}`);
@@ -474,6 +474,10 @@ test('Ending 1 and Ending 3 preserve core narrative and solidarity invariants', 
   assert.match(greenText, /HT-04-882 \/\/ VERIFIED BY HUMAN IN THE LOOP/);
   assert.match(greenText, /Nadia/);
   assert.match(greenText, /eleven milliseconds/i);
+  assert.equal(
+    green.paragraphs.at(-1),
+    'The lift climbs into the cloud line while Precinct 04 resets for the next shift.',
+  );
 
   // Ending 3: The Weight of Seeing (3 burdens)
   let seeingState = createInitialState();
@@ -485,6 +489,18 @@ test('Ending 1 and Ending 3 preserve core narrative and solidarity invariants', 
   const seeingText = seeing.paragraphs.join(' ');
   assert.equal(seeing.key, 'seeing');
   assert.match(seeing.readout, /AUDIT FLAGS: 3/);
+  assert.equal(
+    seeing.paragraphs[0],
+    'The express lift locks red. Automated severing flashes on the glass: employment terminated. By boardroom measures, you leave stripped: flagged, out of work, locked out of the 48th floor.',
+  );
+  assert.equal(
+    seeing.paragraphs[1],
+    'Ten minutes later at shift change, the street doors open onto wet concrete:',
+  );
+  assert.equal(
+    seeing.paragraphs.at(-1),
+    'Cold rain, no badge, and a clear head at the end of a long night.',
+  );
   assert.match(seeingText, /employment terminated/i);
   assert.match(seeingText, /Maren/);
   assert.match(seeingText, /thermos tea/i);
@@ -492,6 +508,30 @@ test('Ending 1 and Ending 3 preserve core narrative and solidarity invariants', 
   assert.match(seeingText, /06:00 HUMAN SPECIALIST LOCK/);
   assert.match(seeingText, /Nadia/);
   assert.match(seeingText, /morning cadets/i);
+
+  // Space 4 Choice 2 approved prose
+  const alcoveBurdenOpt = ROOMS[3].choicePrompt.options.find((o) => o.option === 2);
+  assert.deepEqual(alcoveBurdenOpt.outcomeProse, [
+    'You stop defending the model. Your badge chimes an unapproved pause alert while you write the three cutoff weights onto her spreadsheet. The loss stays in the room with both of you; Nadia circles the cutoff dates in pen.',
+  ]);
+  assert.equal(
+    alcoveBurdenOpt.outcomeLedger,
+    'Unscheduled pause logged and internal criteria disclosed. That note will not move a single market metric, and your badge just took the strike.',
+  );
+
+  // All 6 choice options keep pre-choice tags neutral and reveal ethical framing via recordedTag
+  for (const room of ROOMS) {
+    if (!room.choicePrompt) continue;
+    for (const opt of room.choicePrompt.options) {
+      assert.equal(/ORDINARY|BURDENED/i.test(opt.tag), false, `Choice tag must stay neutral: ${opt.tag}`);
+      assert.ok(typeof opt.recordedTag === 'string' && opt.recordedTag.length > 0, `Missing recordedTag on ${opt.tag}`);
+      if (opt.kind === 'burdened') {
+        assert.match(opt.recordedTag, /^BURDENED VIRTUE:/);
+      } else {
+        assert.match(opt.recordedTag, /^ORDINARY PATH:/);
+      }
+    }
+  }
 });
 
 test('full clue playthrough word count stays <= 1050 words across all 8 permutations', () => {
@@ -741,7 +781,7 @@ test('placePlayerLabel avoids occupied boxes and all 5 rooms have zero banner or
         assert.ok(playerCall, `Missing YOU (T4) in ${room.id} at (${x},${y})`);
         const playerBox = labelBox(playerCall[1], playerCall[2], playerCall[3]);
 
-        // c) Zero prop-label overlap across every walkable tile in all 5 rooms
+        // c) Zero prop-label overlap against BOTH YOU (T4) AND avatarBox across every walkable tile in all 5 rooms
         for (const [, text, tx, ty] of fillTexts) {
           if (text === 'YOU (T4)' || !propLabels.has(text)) continue;
           const pBox = labelBox(text, tx, ty);
@@ -749,6 +789,11 @@ test('placePlayerLabel avoids occupied boxes and all 5 rooms have zero banner or
             boxesOverlap(playerBox, pBox),
             false,
             `Label collision in ${room.id} at (${x},${y}): YOU (T4) ${JSON.stringify(playerBox)} overlaps ${text} ${JSON.stringify(pBox)}`,
+          );
+          assert.equal(
+            boxesOverlap(avatarBox, pBox),
+            false,
+            `Avatar collision in ${room.id} at (${x},${y}): avatarBox ${JSON.stringify(avatarBox)} overlaps ${text} ${JSON.stringify(pBox)}`,
           );
         }
 
@@ -766,11 +811,20 @@ test('placePlayerLabel avoids occupied boxes and all 5 rooms have zero banner or
 
           const kioskCall = fillTexts.find((c) => c[1] === 'KIOSK [A]');
           assert.ok(kioskCall, 'Expected KIOSK [A] in access');
+          const kioskLabelBox = labelBox(kioskCall[1], kioskCall[2], kioskCall[3]);
           assert.equal(
-            boxesOverlap(playerBox, labelBox(kioskCall[1], kioskCall[2], kioskCall[3])),
+            boxesOverlap(playerBox, kioskLabelBox),
             false,
             `YOU (T4) at (${x},${y}) in access overlaps KIOSK [A]`,
           );
+          assert.equal(
+            boxesOverlap(avatarBox, kioskLabelBox),
+            false,
+            `Avatar body at (${x},${y}) in access overlaps KIOSK [A]`,
+          );
+          if (x === 6 && y === 3) {
+            assert.equal(kioskCall[3], 170, 'Expected KIOSK [A] flipped below kiosk frame (170) at (6,3)');
+          }
 
           const alcoveCall = fillTexts.find((c) => c[1] === 'ALCOVE ->');
           assert.ok(alcoveCall, 'Expected ALCOVE -> in access');

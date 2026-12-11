@@ -190,7 +190,8 @@ export const ROOMS = [
         {
           option: 1,
           kind: 'ordinary',
-          tag: '[1 // ORDINARY PATH: COMPLIANT CADENCE]',
+          tag: '[1 // HOLD THE 4.2s SLA]',
+          recordedTag: 'ORDINARY PATH: COMPLIANT CADENCE',
           summary: 'Hold the 4.2-second SLA on every item.',
           outcomeProse: [
             'Your eyes burn chasing the clock. Exhaustion takes your thumb; batch HT-04-882 clears green as VERIFIED BY HUMAN IN THE LOOP unread. Maren wears crimson demerits alone.',
@@ -201,7 +202,8 @@ export const ROOMS = [
         {
           option: 2,
           kind: 'burdened',
-          tag: '[2 // BURDENED VIRTUE: ASYMMETRIC TRIAGE]',
+          tag: '[2 // WAVE ROUTINE; QUARANTINE CUTS]',
+          recordedTag: 'BURDENED VIRTUE: ASYMMETRIC TRIAGE',
           summary:
             "Share Maren's risk: wave routine items green unreviewed, quarantine adverse cuts under UNVERIFIED - SLA INADEQUATE.",
           outcomeProse: [
@@ -344,7 +346,8 @@ export const ROOMS = [
         {
           option: 1,
           kind: 'ordinary',
-          tag: '[1 // ORDINARY PATH: ABSTRACT IMPARTIALITY]',
+          tag: '[1 // FILE STANDARD KIOSK APPEAL]',
+          recordedTag: 'ORDINARY PATH: ABSTRACT IMPARTIALITY',
           summary: "Log Tomas's appeal through the kiosk.",
           outcomeProse: [
             'Every field goes in clean. Two seconds later the printer spits TICKET CLOSED - BASELINE CONFIRMED. Tomas pockets the slip without a word.',
@@ -367,7 +370,8 @@ export const ROOMS = [
         {
           option: 2,
           kind: 'burdened',
-          tag: '[2 // BURDENED VIRTUE: TACTICAL OPACITY]',
+          tag: '[2 // USE 90s POLLING GAP]',
+          recordedTag: 'BURDENED VIRTUE: TACTICAL OPACITY',
           summary:
             "Explain the ninety-second gap and audit risk; get Tomas's go-ahead before re-routing his file.",
           outcomeProse: [
@@ -482,7 +486,8 @@ export const ROOMS = [
         {
           option: 1,
           kind: 'ordinary',
-          tag: '[1 // ORDINARY PATH: INSTITUTIONAL OPTIMISM]',
+          tag: '[1 // OFFER ADAPTABILITY SCRIPT]',
+          recordedTag: 'ORDINARY PATH: INSTITUTIONAL OPTIMISM',
           summary: 'Offer the boardroom resilience and adaptability line.',
           outcomeProse: [
             'The phrasing comes out smooth; you gave the same answer on a panel six months ago. Nadia shuts her notebook alone.',
@@ -493,13 +498,15 @@ export const ROOMS = [
         {
           option: 2,
           kind: 'burdened',
-          tag: '[2 // BURDENED VIRTUE: LUCID GRIEF]',
+          tag: '[2 // LOG PAUSE; SHARE CUTOFF WEIGHTS]',
+          recordedTag: 'BURDENED VIRTUE: LUCID GRIEF',
           summary:
             'Take an unscheduled badge pause, admit the grad rung was cut unbacked, and confirm internal screening weights.',
           outcomeProse: [
-            'You drop the corporate insulation for plain truth. Your badge chimes an unapproved pause as you write three screening cutoffs on her sheet. Heavy weight; Nadia now holds hard proof.',
+            'You stop defending the model. Your badge chimes an unapproved pause alert while you write the three cutoff weights onto her spreadsheet. The loss stays in the room with both of you; Nadia circles the cutoff dates in pen.',
           ],
-          outcomeLedger: 'Unscheduled pause and criteria disclosed. Grief just torched your record.',
+          outcomeLedger:
+            'Unscheduled pause logged and internal criteria disclosed. That note will not move a single market metric, and your badge just took the strike.',
           audioCue: 'burden',
         },
       ],
@@ -578,7 +585,7 @@ export const ENDINGS = {
       'At Terminal 14, Maren stays isolated under crimson penalties, signing nine hundred decisions a shift.',
       'At the Access Desk, Tomas wheels into the rain with a closed slip stamped HT-04-882 // VERIFIED BY HUMAN IN THE LOOP.',
       'In the Study Alcove, Nadia packs her notebook inside a market that cut her entry rung in eleven milliseconds.',
-      'The lift climbs into the clouds. Everyone on Precinct 04 paid the balance.',
+      'The lift climbs into the cloud line while Precinct 04 resets for the next shift.',
     ],
   },
   standing: {
@@ -602,7 +609,7 @@ export const ENDINGS = {
       },
       alcove: {
         burdened:
-          'The Study Alcove: Nadia leaves with hard screening cutoffs pinned to her log while your badge carries an off-station disclosure flag.',
+          'The Study Alcove: Nadia leaves with dated screening cutoffs pinned to her log while your badge carries an off-station disclosure flag.',
         ordinary:
           'The Study Alcove: Nadia sits alone under the eleven-millisecond banner after another smooth resilience speech.',
       },
@@ -622,13 +629,13 @@ export const ENDINGS = {
     readout:
       'SHIFT TERMINATED // TIER-4 PASS REVOKED // AUDIT FLAGS: 3 (SLA VARIANCE, TELEMETRY OVERRIDE, UNAPPROVED DISCLOSURE).',
     paragraphs: [
-      'The express lift locks red. Automated severing flashes on the glass: employment terminated. By boardroom measures, you leave worse off everywhere: flagged, unemployed, unsheltered.',
-      'At shift change, street doors open onto hard-won ground:',
+      'The express lift locks red. Automated severing flashes on the glass: employment terminated. By boardroom measures, you leave stripped: flagged, out of work, locked out of the 48th floor.',
+      'Ten minutes later at shift change, the street doors open onto wet concrete:',
       'Your head stays clear, spared the exhaustion of pretending an impossible pace was fair.',
       "Maren leaves Terminal 14 with her variance notice, pours half her thermos tea by the rain glass, and adds you to the operators' thread documenting the timing gate that tripped Tomas.",
       "In your pocket, the kiosk slip updates to 06:00 HUMAN SPECIALIST LOCK - ACTIVE beside Tomas's card.",
       'Across the concourse, Nadia sits with two morning cadets logging rejection intervals against your screening weights.',
-      'Cold rain, no job; clear judgement, steadiness, and solidarity stand beside you on the pavement.',
+      'Cold rain, no badge, and a clear head at the end of a long night.',
     ],
   },
 };

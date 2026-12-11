@@ -205,7 +205,7 @@ export function mountVeilGame(stageEl, options = {}) {
       deriveView(state),
     );
     renderer.announce(
-      picked ? `Choice recorded: ${picked.tag}.` : 'Shift choice recorded.',
+      picked ? `Choice recorded: ${picked.recordedTag || picked.tag}.` : 'Shift choice recorded.',
     );
   }
 
