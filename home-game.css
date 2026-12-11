@@ -127,6 +127,9 @@ html[data-home="game"]:not([data-home-ready])::after {
 }
 
 .veil-closing a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--md-sys-color-primary);
   text-decoration: underline;
   text-underline-offset: 3px;

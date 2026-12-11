@@ -357,7 +357,7 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.strokeRect(px, py, pw, ph);
         ctx.fillStyle = p.amber;
         ctx.font = monoFont;
-        ctx.fillText(prop.label, px + 4, py + 19);
+        ctx.fillText(prop.label, px + 8, py + 19);
       } else if (prop.kind === 'turnstile_gate') {
         ctx.fillStyle = p.slab;
         ctx.fillRect(px, py - 12, pw, ph + 24);
@@ -475,20 +475,17 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
     statusStrip.replaceChildren(spaceSpan, compSpan, burdenSpan, clueSpan);
   }
 
-  function appendProseParagraphs(container, paragraphs, speaker = null) {
-    paragraphs.forEach((line, idx) => {
+  function appendProseParagraphs(container, entries) {
+    for (const entry of entries) {
       const p = makeEl(doc, 'p', { className: 'hud-prose' });
-      if (speaker && idx === 0) {
-        const sp = makeEl(doc, 'span', { className: 'hud-speaker', text: `${speaker}:` });
-        p.append(sp, `"${line}"`);
-      } else if (speaker && idx === paragraphs.length - 1 && paragraphs.length > 1) {
-        const sp = makeEl(doc, 'span', { className: 'hud-speaker', text: `${speaker}:` });
-        p.append(sp, `"${line}"`);
+      if (entry && typeof entry === 'object' && entry.speaker) {
+        const sp = makeEl(doc, 'span', { className: 'hud-speaker', text: `${entry.speaker}:` });
+        p.append(sp, `"${entry.text}"`);
       } else {
-        p.textContent = line;
+        p.textContent = typeof entry === 'object' && entry !== null ? String(entry.text || '') : String(entry);
       }
       container.append(p);
-    });
+    }
   }
 
   function appendLedger(container, text) {
@@ -568,11 +565,7 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
     }
 
     if (activeHotspot && activeHotspot.prose) {
-      appendProseParagraphs(
-        { append: (n) => nodes.push(n) },
-        activeHotspot.prose,
-        activeHotspot.speaker || null,
-      );
+      appendProseParagraphs({ append: (n) => nodes.push(n) }, activeHotspot.prose);
       appendLedger({ append: (n) => nodes.push(n) }, activeHotspot.ledger);
     } else {
       appendProseParagraphs({ append: (n) => nodes.push(n) }, room.intro);
@@ -638,18 +631,56 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
     renderCanvas({ room, state, view, tick, reducedMotion });
   }
 
+  let announceTimer = 0;
+
   function announce(message) {
+    if (announceTimer) {
+      clearTimeout(announceTimer);
+      announceTimer = 0;
+    }
     liveRegion.textContent = '';
-    liveRegion.textContent = message;
+    announceTimer = setTimeout(() => {
+      announceTimer = 0;
+      liveRegion.textContent = message;
+    }, 30);
+  }
+
+  function focusHud() {
+    if (typeof hudCol.focus === 'function') hudCol.focus();
+  }
+
+  function focusHotspot(hotspotId) {
+    const match = hotspotBar.querySelector(`button[data-hotspot="${hotspotId}"]`);
+    if (match && typeof match.focus === 'function') {
+      match.focus();
+      return true;
+    }
+    focusHud();
+    return false;
+  }
+
+  function focusFirstChoice() {
+    const choiceBtn = hudCol.querySelector('.choice-btn');
+    if (choiceBtn && typeof choiceBtn.focus === 'function') {
+      choiceBtn.focus();
+      return true;
+    }
+    focusHud();
+    return false;
   }
 
   function destroy() {
+    if (announceTimer) {
+      clearTimeout(announceTimer);
+      announceTimer = 0;
+    }
     stageEl.replaceChildren();
   }
 
   return {
     root,
     canvas,
+    hudCol,
     drawer,
     saveBtn,
     saveInput,
@@ -660,6 +691,9 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
     renderCanvas,
     update,
     announce,
+    focusHud,
+    focusHotspot,
+    focusFirstChoice,
     destroy,
   };
 }

@@ -132,7 +132,19 @@ function createFakeDom() {
         }
       }
     };
+    el.contains = (target) => {
+      if (!target) return false;
+      if (target === el) return true;
+      for (const c of el.children) {
+        if (c === target || (typeof c.contains === 'function' && c.contains(target))) return true;
+      }
+      return false;
+    };
     el.replaceChildren = (...nodes) => {
+      if (doc.activeElement && el.contains(doc.activeElement) && doc.activeElement !== el) {
+        doc.activeElement = doc.body || null;
+      }
+      for (const c of el.children) c.parentElement = null;
       el.children = [];
       el._textContent = '';
       el.append(...nodes);
@@ -538,4 +550,221 @@ test('home-game.css removes legacy skateboard tokens and uses dimming scrim with
   assert.equal(css.includes('min-height: 280px'), false, 'Legacy min-height: 280px in home-game.css');
   assert.equal(css.includes('backdrop-filter'), false, 'Forbidden backdrop-filter in home-game.css');
   assert.equal(css.includes('rgba(6, 7, 11, 0.82)'), true, 'Expected rgba(6, 7, 11, 0.82) dimming scrim');
+  assert.match(css, /\.veil-closing a\s*\{[^}]*min-height:\s*44px/s, 'Expected 44px min-height on .veil-closing a');
+});
+
+test('focus stays inside .veil-root across hotspot inspection, choice open/select, room entry, and valid save-code restore', () => {
+  const { doc, win, stage } = createFakeDom();
+  doc.body = doc.createElement('body');
+  const mockStore = createMockStore();
+  const storage = createStorage(mockStore);
+  const audio = createMockAudio();
+
+  const game = mountVeilGame(stage, {
+    doc,
+    win,
+    storage,
+    audio,
+    reducedMotion: true,
+    onLiftVeil: () => {},
+  });
+
+  const root = stage.querySelector('.veil-root');
+  const hudCol = stage.querySelector('.veil-hud-col');
+
+  // Inspecting a non-choice hotspot restores focus to the matching hotspot button
+  const plaqueBtn = stage.querySelector('button[data-hotspot="plaque"]');
+  plaqueBtn.focus();
+  plaqueBtn.click();
+  assert.equal(root.contains(doc.activeElement), true, 'Focus must stay inside .veil-root after hotspot click');
+  assert.equal(doc.activeElement.getAttribute('data-hotspot'), 'plaque');
+
+  // Room transition moves focus to .veil-hud-col inside .veil-root
+  const exitBtn = stage.querySelector('button[data-hotspot="turnstile_exit"]');
+  exitBtn.focus();
+  exitBtn.click();
+  assert.equal(doc.activeElement, hudCol, 'Room entry should focus .veil-hud-col');
+
+  // Inspecting Maren (opens choice cards) moves focus to first .choice-btn
+  const marenBtn = stage.querySelector('button[data-hotspot="maren"]');
+  marenBtn.focus();
+  marenBtn.click();
+  assert.equal(root.contains(doc.activeElement), true);
+  assert.equal(doc.activeElement.getAttribute('data-choice'), '1', 'Opening choices should focus first choice card');
+
+  // Selecting a choice moves focus to .veil-hud-col inside .veil-root
+  const burdenBtn = stage.querySelector('button[data-choice="2"]');
+  burdenBtn.focus();
+  burdenBtn.click();
+  assert.equal(doc.activeElement, hudCol, 'Recording choice should focus .veil-hud-col');
+
+  // Valid save-code restore closes drawer and moves focus off hidden input onto .veil-hud-col
+  stage.querySelector('button[data-action="toggle-save"]').click();
+  const input = stage.querySelector('#veil-save-code');
+  assert.equal(doc.activeElement, input);
+  input.value = encodeSaveCode({
+    version: 1,
+    room: 4,
+    choices: [2, 0, 0],
+    clues: CLUE_BITS.initials,
+    endingsSeen: 0,
+  });
+  stage.querySelector('button[data-action="load-save"]').click();
+  assert.equal(stage.querySelector('.veil-drawer').hidden, true);
+  assert.equal(doc.activeElement, hudCol, 'Valid save restore should move focus to .veil-hud-col');
+
+  // Replay Shift moves focus to .veil-hud-col
+  const replayBtn = stage.querySelector('button[data-action="replay-shift"]');
+  replayBtn.focus();
+  replayBtn.click();
+  assert.equal(doc.activeElement, hudCol, 'Replay Shift should focus .veil-hud-col');
+
+  game.destroy();
+});
+
+test('modifier shortcuts and .veil-hud-col scrolling keys are never intercepted by canvas movement', () => {
+  const { doc, win, stage } = createFakeDom();
+  const storage = createStorage(createMockStore());
+  const audio = createMockAudio();
+
+  const game = mountVeilGame(stage, {
+    doc,
+    win,
+    storage,
+    audio,
+    reducedMotion: true,
+    onLiftVeil: () => {},
+  });
+
+  const root = stage.querySelector('.veil-root');
+  const canvas = stage.querySelector('#precinct-canvas');
+  const hudCol = stage.querySelector('.veil-hud-col');
+  const startPos = { ...game.getState().player };
+
+  // Focus canvas and dispatch modifier shortcuts: must NOT preventDefault or move player
+  canvas.focus();
+  for (const mod of [
+    { key: 'w', metaKey: true },
+    { key: 'a', ctrlKey: true },
+    { key: 'ArrowLeft', altKey: true },
+  ]) {
+    const ev = new Event('keydown', { cancelable: true });
+    Object.assign(ev, mod);
+    root.dispatchEvent(ev);
+    assert.equal(ev.defaultPrevented, false, `Modifier shortcut ${JSON.stringify(mod)} must not be intercepted`);
+    assert.deepEqual(game.getState().player, startPos);
+  }
+
+  // Focus .veil-hud-col and press ArrowDown: must NOT preventDefault or move player
+  hudCol.focus();
+  const scrollEv = new Event('keydown', { cancelable: true });
+  scrollEv.key = 'ArrowDown';
+  root.dispatchEvent(scrollEv);
+  assert.equal(scrollEv.defaultPrevented, false, 'ArrowDown inside .veil-hud-col must scroll natively');
+  assert.deepEqual(game.getState().player, startPos);
+
+  // Focus canvas and press plain ArrowRight: SHOULD move player
+  canvas.focus();
+  const moveEv = new Event('keydown', { cancelable: true });
+  moveEv.key = 'ArrowRight';
+  root.dispatchEvent(moveEv);
+  assert.equal(moveEv.defaultPrevented, true);
+  assert.equal(game.getState().player.x, startPos.x + 1);
+
+  game.destroy();
+});
+
+test('toggleSound resolving while paused suspends audio cleanly and liftVeil delays suspend for chime', async () => {
+  const { doc, win, stage } = createFakeDom();
+  const storage = createStorage(createMockStore());
+
+  let resolveEnable;
+  const events = [];
+  let on = false;
+  const asyncAudio = {
+    enable() {
+      events.push('enable-start');
+      return new Promise((res) => {
+        resolveEnable = () => {
+          on = true;
+          events.push('enable-done');
+          res(true);
+        };
+      });
+    },
+    disable() { on = false; events.push('disable'); },
+    isOn: () => on,
+    suspend() { events.push('suspend'); },
+    resume() { events.push('resume'); },
+    playTurnstile() { events.push('turnstile'); },
+    playBlip() { events.push('blip'); },
+    playCompliant() { events.push('compliant'); },
+    playVariance() { events.push('variance'); },
+    playBurden() { events.push('burden'); },
+    playLift() { events.push('lift'); },
+  };
+
+  let gameRef = null;
+  const game = mountVeilGame(stage, {
+    doc,
+    win,
+    storage,
+    audio: asyncAudio,
+    reducedMotion: true,
+    onLiftVeil: () => { gameRef.pause(); },
+  });
+  gameRef = game;
+
+  // Click Sound: Off -> pause before enable resolves -> resolve enable -> must suspend!
+  stage.querySelector('button[data-action="toggle-sound"]').click();
+  game.pause();
+  resolveEnable();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(events.at(-1), 'suspend', 'enable() resolving while paused must immediately suspend audio');
+
+  // Resume, then lift Veil -> playLift triggers and immediate pause defers suspend
+  game.resume();
+  const suspendCountBeforeLift = events.filter((e) => e === 'suspend').length;
+  stage.querySelector('button[data-action="lift-veil"]').click();
+  assert.ok(events.includes('lift'), 'Expected lift chime to play');
+  assert.equal(
+    events.filter((e) => e === 'suspend').length,
+    suspendCountBeforeLift,
+    'Immediate pause after liftVeil should defer audio.suspend so chime is heard',
+  );
+
+  game.destroy();
+});
+
+test('structured dialogue turns attribute speakers explicitly and Space 1 exit door click advances to Space 2', () => {
+  const { doc, win, stage } = createFakeDom();
+  const storage = createStorage(createMockStore());
+  const audio = createMockAudio();
+
+  const game = mountVeilGame(stage, {
+    doc,
+    win,
+    storage,
+    audio,
+    reducedMotion: true,
+    onLiftVeil: () => {},
+  });
+
+  // Clicking the drawn exit door in Space 1 (tile x=14, y=5 -> pixel 435, 165) triggers Space 2 transition
+  const canvas = stage.querySelector('#precinct-canvas');
+  const clickEv = new Event('click');
+  clickEv.clientX = 435;
+  clickEv.clientY = 165;
+  canvas.dispatchEvent(clickEv);
+  assert.equal(game.getState().room, 1, 'Clicking Space 1 exit door should enter Space 2');
+
+  // In Space 2, Maren's dialogue has 2 spoken turns and 1 stage direction -> exactly 2 .hud-speaker spans
+  stage.querySelector('button[data-hotspot="maren"]').click();
+  const speakers = stage.querySelectorAll('.hud-speaker');
+  assert.equal(speakers.length, 2, 'Expected speaker attribution on spoken lines only');
+  assert.equal(speakers[0].textContent, 'MAREN:');
+  assert.equal(speakers[1].textContent, 'MAREN:');
+
+  game.destroy();
 });

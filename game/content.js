@@ -25,10 +25,10 @@ export const ROOMS = [
     width: 16,
     height: 10,
     spawn: { x: 2, y: 6 },
-    walls: new Set(['6,4', '7,4', '11,3', '11,4', '11,6', '11,7']),
+    walls: new Set(['6,4', '7,4', '8,4', '11,3', '11,4', '11,6', '11,7']),
     props: [
       { kind: 'glass_panel', x: 2, y: 1, w: 4, h: 1, label: 'RAIN GLASS' },
-      { kind: 'plaque', x: 6, y: 4, w: 2, h: 1, label: 'CHARTER [B]' },
+      { kind: 'plaque', x: 6, y: 4, w: 3, h: 1, label: 'CHARTER [B]' },
       { kind: 'turnstile_gate', x: 11, y: 5, w: 1, h: 1, label: 'GATE [C]' },
       { kind: 'exit_door', x: 14, y: 4, w: 1, h: 2, label: 'FLOOR ->' },
     ],
@@ -79,8 +79,12 @@ export const ROOMS = [
         key: 'C',
         label: '[C] Scan Pass -> The Floor',
         canvasLabel: 'TURNSTILE [C]',
-        x: 11,
+        x: 14,
         y: 5,
+        altCoords: [
+          { x: 11, y: 5 },
+          { x: 14, y: 4 },
+        ],
         approach: { x: 10, y: 5 },
         kind: 'exit',
         targetRoom: 1,
@@ -150,12 +154,17 @@ export const ROOMS = [
         y: 6,
         approach: { x: 6, y: 6 },
         kind: 'dialogue',
-        speaker: 'MAREN',
         opensChoice: true,
         prose: [
-          'Keep your eyes on your own counter, rookie. Nine hundred items before dawn, four seconds a file, and your badge stamps every output as "human verified".',
+          {
+            speaker: 'MAREN',
+            text: 'Keep your eyes on your own counter, rookie. Nine hundred items before dawn, four seconds a file, and your badge stamps every output as "human verified".',
+          },
           'She pulls a manual quarantine hold on an adverse cut; her desk flashes crimson and her shift rate drops a band.',
-          'Try to verify all nine hundred inside the SLA and your head splits open by hour three while your fingers still wave errors through. I clear low-risk routine items blind so I stay standing, and eat the variance hits on the ones that hurt people. Your desk just went live. Choose how you run your queue.',
+          {
+            speaker: 'MAREN',
+            text: 'Try to verify all nine hundred inside the SLA and your head splits open by hour three while your fingers still wave errors through. I clear low-risk routine items blind so I stay standing, and eat the variance hits on the ones that hurt people. Your desk just went live. Choose how you run your queue.',
+          },
         ],
         ledger:
           'The classifier cleared ninety-four percent validation accuracy and cut public waiting lists in half. Hold the 4.2-second SLA cleanly; individual pacing variance destabilises throughput.',

@@ -53,6 +53,15 @@ export function mountVeilGame(stageEl, options = {}) {
   let destroyed = false;
   let tick = 0;
   let rafId = 0;
+  let suspendTimer = 0;
+  let liftingAudio = false;
+
+  function clearSuspendTimer() {
+    if (suspendTimer) {
+      clearTimeout(suspendTimer);
+      suspendTimer = 0;
+    }
+  }
 
   function currentRoom() {
     return ROOMS[state.room] || ROOMS[0];
@@ -97,6 +106,7 @@ export function mountVeilGame(stageEl, options = {}) {
     }
     persist();
     syncUi();
+    renderer.focusHud();
     renderer.announce(`Entered ${targetRoom.name}.`);
   }
 
@@ -121,6 +131,7 @@ export function mountVeilGame(stageEl, options = {}) {
         audio.playVariance();
         persist();
         syncUi();
+        renderer.focusHotspot(hotspot.id);
         renderer.announce(notice);
         return;
       }
@@ -142,6 +153,16 @@ export function mountVeilGame(stageEl, options = {}) {
     audio.playBlip();
     persist();
     syncUi();
+    const openedChoices =
+      Boolean(hotspot.opensChoice && room.choicePrompt) &&
+      room.choiceIndex !== null &&
+      room.choiceIndex !== undefined &&
+      state.choices[room.choiceIndex] === 0;
+    if (openedChoices) {
+      renderer.focusFirstChoice();
+    } else {
+      renderer.focusHotspot(hotspot.id);
+    }
     renderer.announce(`Inspected ${hotspot.label}.${clueNote}`);
   }
 
@@ -161,6 +182,7 @@ export function mountVeilGame(stageEl, options = {}) {
     }
     persist();
     syncUi();
+    renderer.focusHud();
     const picked = room.choicePrompt?.options?.find((o) => o.option === option);
     renderer.announce(
       picked ? `Choice recorded: ${picked.tag}.` : 'Shift choice recorded.',
@@ -169,6 +191,7 @@ export function mountVeilGame(stageEl, options = {}) {
 
   function toggleSound() {
     if (audio.isOn()) {
+      clearSuspendTimer();
       audio.disable();
       syncUi();
       renderer.announce('Sound off.');
@@ -176,6 +199,9 @@ export function mountVeilGame(stageEl, options = {}) {
     }
     Promise.resolve(audio.enable()).then((enabled) => {
       if (destroyed) return;
+      if (paused && enabled) {
+        audio.suspend();
+      }
       syncUi();
       renderer.announce(enabled ? 'Sound on.' : 'Sound unavailable.');
     });
@@ -247,6 +273,7 @@ export function mountVeilGame(stageEl, options = {}) {
     persist();
     audio.playTurnstile();
     syncUi();
+    renderer.focusHud();
     renderer.announce(`Restored shift at ${targetRoom.name}.`);
   }
 
@@ -268,12 +295,21 @@ export function mountVeilGame(stageEl, options = {}) {
     audio.playTurnstile();
     persist();
     syncUi();
+    renderer.focusHud();
     renderer.announce('New shift started at The Turnstile.');
   }
 
   function liftVeil() {
-    audio.playLift();
-    onLiftVeil();
+    const soundActive = audio.isOn();
+    if (soundActive) {
+      liftingAudio = true;
+      audio.playLift();
+    }
+    try {
+      onLiftVeil();
+    } finally {
+      liftingAudio = false;
+    }
   }
 
   function movePlayer(dx, dy) {
@@ -296,10 +332,13 @@ export function mountVeilGame(stageEl, options = {}) {
     let best = null;
     let bestDist = Infinity;
     for (const h of room.hotspots) {
-      const d = Math.abs(h.x - tx) + Math.abs(h.y - ty);
-      if (d <= maxDist && d < bestDist) {
-        best = h;
-        bestDist = d;
+      const points = [{ x: h.x, y: h.y }, ...(h.altCoords || [])];
+      for (const pt of points) {
+        const d = Math.abs(pt.x - tx) + Math.abs(pt.y - ty);
+        if (d <= maxDist && d < bestDist) {
+          best = h;
+          bestDist = d;
+        }
       }
     }
     return best;
@@ -344,6 +383,10 @@ export function mountVeilGame(stageEl, options = {}) {
 
   function onRootKeyDown(e) {
     if (paused || destroyed || drawerOpen || isEditableFocus(doc)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (renderer.hudCol && typeof renderer.hudCol.contains === 'function' && renderer.hudCol.contains(doc.activeElement)) {
+      return;
+    }
     const key = e.key;
     if (key === 'ArrowUp' || key === 'w' || key === 'W') {
       e.preventDefault();
@@ -407,11 +450,20 @@ export function mountVeilGame(stageEl, options = {}) {
       if (paused || destroyed) return;
       paused = true;
       stopLoop();
-      audio.suspend();
+      clearSuspendTimer();
+      if (liftingAudio && audio.isOn()) {
+        suspendTimer = setTimeout(() => {
+          suspendTimer = 0;
+          if (paused && !destroyed) audio.suspend();
+        }, 650);
+      } else {
+        audio.suspend();
+      }
     },
     resume() {
       if (!paused || destroyed) return;
       paused = false;
+      clearSuspendTimer();
       renderer.refreshPalette();
       audio.resume();
       syncUi();
@@ -437,6 +489,7 @@ export function mountVeilGame(stageEl, options = {}) {
       destroyed = true;
       paused = true;
       stopLoop();
+      clearSuspendTimer();
       renderer.canvas.removeEventListener('click', onCanvasClick);
       renderer.root.removeEventListener('keydown', onRootKeyDown);
       audio.disable();
