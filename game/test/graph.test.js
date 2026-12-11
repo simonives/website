@@ -219,11 +219,20 @@ function createMemoryStorage() {
   });
 }
 
-test('all 5 Precinct spaces exist with valid hotspots and forward exits', () => {
+test('all 5 Precinct spaces exist with valid hotspots, walkable spawns/approaches, altCoords, and forward exits', () => {
   assert.deepEqual(ROOMS.map((r) => r.id), ['turnstile', 'floor', 'access', 'alcove', 'lift']);
   for (const r of ROOMS) {
     assert.ok(r.width >= 8 && r.width <= 12, `Room ${r.id} width ${r.width} outside 8-12 tile cap`);
     assert.ok(Array.isArray(r.hotspots) && r.hotspots.length >= 2, `Room ${r.id} must have >= 2 hotspots`);
+    assert.ok(
+      r.spawn.x >= 1 && r.spawn.x <= r.width - 2 && r.spawn.y >= 1 && r.spawn.y <= r.height - 2,
+      `Room ${r.id} spawn (${r.spawn.x},${r.spawn.y}) outside stepPlayer walkable bounds`,
+    );
+    assert.equal(
+      r.walls.has(`${r.spawn.x},${r.spawn.y}`),
+      false,
+      `Room ${r.id} spawn (${r.spawn.x},${r.spawn.y}) collides with wall`,
+    );
     if (r.index < 4) {
       const exit = r.hotspots.find((h) => h.kind === 'exit');
       assert.ok(exit, `Room ${r.id} missing forward exit hotspot`);
@@ -232,7 +241,34 @@ test('all 5 Precinct spaces exist with valid hotspots and forward exits', () => 
     for (const h of r.hotspots) {
       assert.ok(h.x >= 0 && h.x < r.width, `Hotspot ${h.id} x=${h.x} out of bounds for width ${r.width}`);
       assert.ok(h.y >= 0 && h.y < r.height, `Hotspot ${h.id} y=${h.y} out of bounds for height ${r.height}`);
+      if (h.approach) {
+        assert.ok(
+          h.approach.x >= 1 &&
+            h.approach.x <= r.width - 2 &&
+            h.approach.y >= 1 &&
+            h.approach.y <= r.height - 2,
+          `Hotspot ${h.id} approach (${h.approach.x},${h.approach.y}) outside walkable bounds`,
+        );
+        assert.equal(
+          r.walls.has(`${h.approach.x},${h.approach.y}`),
+          false,
+          `Hotspot ${h.id} approach (${h.approach.x},${h.approach.y}) collides with wall`,
+        );
+      }
+      for (const pt of h.altCoords || []) {
+        assert.ok(
+          pt.x >= 0 && pt.x < r.width && pt.y >= 0 && pt.y < r.height,
+          `Hotspot ${h.id} altCoord (${pt.x},${pt.y}) out of room bounds`,
+        );
+      }
     }
+  }
+  // Space 2 terminal_player tile (9,4) must stay > 1 Manhattan tile away from floor_exit coordinates
+  const floorExit = ROOMS[1].hotspots.find((h) => h.id === 'floor_exit');
+  const exitPts = [{ x: floorExit.x, y: floorExit.y }, ...(floorExit.altCoords || [])];
+  for (const pt of exitPts) {
+    const dist = Math.abs(pt.x - 9) + Math.abs(pt.y - 4);
+    assert.ok(dist > 1, `Space 2 floor_exit coord (${pt.x},${pt.y}) is too close to terminal_player (9,4)`);
   }
 });
 
@@ -414,8 +450,56 @@ test('full 5-space mounted playthrough renders Spaces 3-5 props, universal bridg
   game.destroy();
 });
 
-test('full clue playthrough word count stays <= 1050 words for 3-to-5-minute pacing', () => {
+test('Ending 1 and Ending 3 preserve core narrative and solidarity invariants', () => {
+  // Ending 1: The Green Balance (0 burdens)
+  let greenState = createInitialState();
+  greenState = chooseSpaceOption(greenState, 0, 1);
+  greenState = chooseSpaceOption(greenState, 1, 1);
+  greenState = chooseSpaceOption(greenState, 2, 1);
+  const greenView = deriveView(greenState);
+  const green = resolveEnding(greenState, greenView);
+  const greenText = green.paragraphs.join(' ');
+  assert.equal(green.key, 'green');
+  assert.match(green.readout, /COMPLIANCE: GREEN/);
+  assert.match(greenText, /review fatigue/i);
+  assert.match(greenText, /Maren/);
+  assert.match(greenText, /Tomas/);
+  assert.match(greenText, /HT-04-882 \/\/ VERIFIED BY HUMAN IN THE LOOP/);
+  assert.match(greenText, /Nadia/);
+  assert.match(greenText, /eleven milliseconds/i);
+
+  // Ending 3: The Weight of Seeing (3 burdens)
+  let seeingState = createInitialState();
+  seeingState = chooseSpaceOption(seeingState, 0, 2);
+  seeingState = chooseSpaceOption(seeingState, 1, 2);
+  seeingState = chooseSpaceOption(seeingState, 2, 2);
+  const seeingView = deriveView(seeingState);
+  const seeing = resolveEnding(seeingState, seeingView);
+  const seeingText = seeing.paragraphs.join(' ');
+  assert.equal(seeing.key, 'seeing');
+  assert.match(seeing.readout, /AUDIT FLAGS: 3/);
+  assert.match(seeingText, /employment terminated/i);
+  assert.match(seeingText, /Maren/);
+  assert.match(seeingText, /thermos tea/i);
+  assert.match(seeingText, /Tomas/);
+  assert.match(seeingText, /06:00 HUMAN SPECIALIST LOCK/);
+  assert.match(seeingText, /Nadia/);
+  assert.match(seeingText, /morning cadets/i);
+});
+
+test('full clue playthrough word count stays <= 1050 words across all 8 permutations', () => {
   const words = countFullCluePlaythroughWords();
   assert.ok(words > 400, `Expected substantial playthrough word count, got ${words}`);
   assert.ok(words <= 1050, `Full clue playthrough is ${words} words (cap 1050)`);
+  for (const c0 of [1, 2]) {
+    for (const c1 of [1, 2]) {
+      for (const c2 of [1, 2]) {
+        const permWords = countFullCluePlaythroughWords([c0, c1, c2]);
+        assert.ok(
+          permWords > 400 && permWords <= 1050,
+          `Permutation [${c0},${c1},${c2}] is ${permWords} words (cap 1050)`,
+        );
+      }
+    }
+  }
 });

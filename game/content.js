@@ -39,12 +39,12 @@ export const ROOMS = [
       { kind: 'exit_door', x: 10, y: 4, w: 1, h: 2, label: 'FLOOR ->' },
     ],
     intro: [
-      'Rain slams twenty storeys of concourse glass; behind acoustic panels, server stacks hum like a low tide.',
-      "Yesterday on the 48th floor you signed Precinct 04's charter: clearing queues for two million people and breaking regional hiring favouritism. You bolted a compliance plaque on the gate, skipping work-design review, override authority, and grad transition planning.",
-      "Overnight, Rawls' post-veil test collected. Your 48th-floor seat is gone. You stand at the turnstile in wet boots with a chipped TIER-4 CONTINGENT pass, carrying uncosted variance.",
+      'Rain slams twenty storeys of glass; server stacks hum low behind acoustic panels.',
+      "Yesterday on the 48th floor you signed Precinct 04's charter: faster queues for two million people, no regional hiring favouritism, compliance plaque bolted on, work-design review and grad transition skipped.",
+      "Overnight, Rawls' post-veil test collected. No 48th-floor seat; wet boots, chipped TIER-4 CONTINGENT pass, uncosted variance.",
     ],
     ledgerIntro:
-      "Two million claims cleared a week early. Eighty-one percent of cohorts came out ahead. Drop the theatrics over your badge. Scan in; you're forty-seven seconds down.",
+      'Two million claims cleared early. Eighty-one percent ahead. Drop the theatrics over your badge. Scan in; forty-seven seconds down.',
     choiceIndex: null,
     hotspots: [
       {
@@ -58,7 +58,7 @@ export const ROOMS = [
         kind: 'inspect',
         clue: null,
         prose: [
-          'A tired stranger looks back over a frayed lanyard. Above the rain line, the 48th-floor windows glow steady amber.',
+          'A tired stranger over a frayed lanyard. High above the rain, the 48th floor glows amber.',
         ],
       },
       {
@@ -72,7 +72,7 @@ export const ROOMS = [
         kind: 'inspect',
         clue: 'initials',
         prose: [
-          'Brushed brass in slate: "HALCYON-TURBATOR: Calm systems yield civic prosperity. Every automated workflow retains accountable human oversight." Etched in small italics at the corner: APPROVED: EXEC COMMITTEE // Q3, beside your initials.',
+          'Brushed brass in slate: "HALCYON-TURBATOR: Calm systems yield civic prosperity. Every workflow retains human oversight." Bottom corner: APPROVED: EXEC COMMITTEE // Q3, beside your initials.',
         ],
       },
       {
@@ -84,7 +84,7 @@ export const ROOMS = [
         y: 5,
         altCoords: [
           { x: 8, y: 5 },
-          { x: 10, y: 4 },
+          { x: 11, y: 4 },
           { x: 11, y: 5 },
         ],
         approach: { x: 7, y: 5 },
@@ -119,11 +119,11 @@ export const ROOMS = [
       { kind: 'exit_door', x: 10, y: 4, w: 1, h: 2, label: 'ACCESS ->' },
     ],
     intro: [
-      'Narrow terminals throw green light across damp linoleum under a backlit sign: HUMAN IN THE LOOP: KEEPING JUDGEMENT AT THE HEART OF AUTOMATION.',
-      'At Terminal 14, Maren works in jagged bursts: waving routine items fast, then stopping hard on adverse cuts as crimson >6.0s variance lights flash.',
+      'Green terminals glow beneath a backlit sign: HUMAN IN THE LOOP: KEEPING JUDGEMENT AT THE HEART OF AUTOMATION.',
+      'At Terminal 14, Maren waves routine items fast, stopping hard on adverse cuts as crimson >6.0s lights flash.',
     ],
     ledgerIntro:
-      'Ninety-four percent validation accuracy in trials. Halved the municipal backlog. Hold the four-point-two; drifting off cadence breaks the line.',
+      'Ninety-four percent validation accuracy. Halved the municipal backlog. Hold four-point-two; drifting breaks the line.',
     choiceIndex: 0,
     hotspots: [
       {
@@ -137,7 +137,7 @@ export const ROOMS = [
         kind: 'inspect',
         clue: 'cadence',
         prose: [
-          'TARGET SLA: 4.2s // REMAINING: 842 // PAUSE >6.0s LOGS VARIANCE DEMERIT. OPERATOR CONFIRMATION CERTIFIES FULL INDEPENDENT REVIEW. Reading one three-paragraph file takes twenty seconds.',
+          'SLA: 4.2s // REMAINING: 842 // >6.0s LOGS VARIANCE DEMERIT. CONFIRMATION CERTIFIES FULL REVIEW. One file takes twenty seconds to read.',
         ],
       },
       {
@@ -155,14 +155,14 @@ export const ROOMS = [
             speaker: 'MAREN',
             text: "Don't talk to me on a live clock. Nine hundred before dawn. Four point two seconds each, and your badge stamps every single one as 'human verified'.",
           },
-          'She pulls a manual hold on an adverse cut; her desk chimes low and her pay band drops.',
+          'She holds an adverse cut; her desk chimes low, pay band dropping.',
           {
             speaker: 'MAREN',
             text: "Try reading all nine hundred properly and your eyes pack it in by three AM. Worse, your thumb still hits green out of habit. I wave the harmless stuff through blind so I stay upright, then wear the variance hits on the cuts that actually wreck someone's week. Your terminal's live. Run it how you like.",
           },
         ],
         ledger:
-          'Ninety-four percent validation accuracy in trials. Halved the municipal backlog. Hold the four-point-two; drifting off cadence breaks the line.',
+          'Ninety-four percent validation accuracy. Halved the municipal backlog. Hold four-point-two; drifting breaks the line.',
       },
       {
         id: 'floor_exit',
@@ -172,7 +172,7 @@ export const ROOMS = [
         x: 10,
         y: 5,
         altCoords: [
-          { x: 10, y: 4 },
+          { x: 11, y: 4 },
           { x: 11, y: 5 },
         ],
         approach: { x: 9, y: 6 },
@@ -191,9 +191,9 @@ export const ROOMS = [
           option: 1,
           kind: 'ordinary',
           tag: '[1 // ORDINARY PATH: COMPLIANT CADENCE]',
-          summary: 'Hold the 4.2-second SLA across every item as written.',
+          summary: 'Hold the 4.2-second SLA on every item.',
           outcomeProse: [
-            'Your eyes burn chasing the clock. Exhaustion presses behind your temples as muscle memory takes your thumb; batch HT-04-882 clears green as VERIFIED BY HUMAN IN THE LOOP unread. Maren wears crimson demerits alone.',
+            'Your eyes burn chasing the clock. Exhaustion takes your thumb; batch HT-04-882 clears green as VERIFIED BY HUMAN IN THE LOOP unread. Maren wears crimson demerits alone.',
           ],
           outcomeLedger: 'Green queue. Throughput intact.',
           audioCue: 'compliant',
@@ -203,12 +203,12 @@ export const ROOMS = [
           kind: 'burdened',
           tag: '[2 // BURDENED VIRTUE: ASYMMETRIC TRIAGE]',
           summary:
-            "Share Maren's risk: wave low-risk routine items green without full review to stay standing, and quarantine adverse cuts under UNVERIFIED - SLA INADEQUATE.",
+            "Share Maren's risk: wave routine items green unreviewed, quarantine adverse cuts under UNVERIFIED - SLA INADEQUATE.",
           outcomeProse: [
-            'You wave routine clearances unexamined so two nervous systems reach dawn, then spend reclaimed seconds quarantining adverse denials. Batch HT-04-882 locks on hold; crimson >6.0s demerits clip your pay band. Maren gives one quick nod without looking up.',
+            'You wave routine items unexamined so two people reach dawn, quarantining adverse denials. Batch HT-04-882 freezes on hold; crimson >6.0s demerits clip your pay band. Maren nods once.',
           ],
           outcomeLedger:
-            'Routine AI output left unreviewed and a variance strike on your badge. You broke formal control to improvise.',
+            'Routine output unreviewed; variance strike on your badge. You broke formal control.',
           audioCue: 'burden',
         },
       ],
@@ -236,10 +236,10 @@ export const ROOMS = [
       { kind: 'exit_door', x: 10, y: 4, w: 1, h: 2, label: 'ALCOVE ->' },
     ],
     intro: [
-      'Behind glass, twelve-year systems analyst Tomas sits beside an eligibility kiosk, folded cane across his knees, magnifier beside his tablet.',
+      'Behind glass, twelve-year analyst Tomas sits beside a kiosk, folded cane across his knees, magnifier ready.',
     ],
     ledgerIntro:
-      "Same baseline for everyone killed the regional favouritism problem overnight. Start carving out manual exceptions and you're straight back to favours.",
+      "One baseline killed regional favouritism overnight. Carve out manual exceptions and you're straight back to favours.",
     choiceIndex: 1,
     hotspots: [
       {
@@ -254,18 +254,18 @@ export const ROOMS = [
         kind: 'inspect',
         clue: null,
         prose: [
-          'CONTINUOUS-RESPONSIVENESS BASELINE NOT MET. STANDARDISED FAIRNESS REQUIRES IDENTICAL BASELINES.',
-          'Footer stamp: BATCH HT-04-882 // STATUS PENDING ON THE FLOOR.',
+          'RESPONSIVENESS BASELINE NOT MET. STANDARDISED FAIRNESS REQUIRES IDENTICAL BASELINES.',
+          'Stamp: BATCH HT-04-882 // STATUS PENDING ON THE FLOOR.',
         ],
         resolve(_state, view) {
           const base =
-            'CONTINUOUS-RESPONSIVENESS BASELINE NOT MET. STANDARDISED FAIRNESS REQUIRES IDENTICAL BASELINES.';
+            'RESPONSIVENESS BASELINE NOT MET. STANDARDISED FAIRNESS REQUIRES IDENTICAL BASELINES.';
           if (view.batch882 === 'verified_rubber_stamp') {
             return {
               clue: 'ripple_hit',
               prose: [
                 base,
-                'Footer stamp: FINAL DETERMINATION: BATCH HT-04-882 // VERIFIED BY HUMAN IN THE LOOP. Your compliant run on The Floor just sealed his lockout.',
+                'Stamp: BATCH HT-04-882 // VERIFIED BY HUMAN IN THE LOOP. Your Floor run sealed his lockout.',
               ],
             };
           }
@@ -274,13 +274,13 @@ export const ROOMS = [
               clue: null,
               prose: [
                 base,
-                'Footer stamp: BATCH HT-04-882 // HELD IN VARIANCE QUARANTINE (AUTO-CLOSES 05:30). Your hold bought him a narrow window before dawn.',
+                'Stamp: BATCH HT-04-882 // HELD IN VARIANCE QUARANTINE (CLOSES 05:30). Your hold bought him time.',
               ],
             };
           }
           return {
             clue: null,
-            prose: [base, 'Footer stamp: BATCH HT-04-882 // STATUS PENDING ON THE FLOOR.'],
+            prose: [base, 'Stamp: BATCH HT-04-882 // STATUS PENDING ON THE FLOOR.'],
           };
         },
       },
@@ -296,7 +296,7 @@ export const ROOMS = [
         kind: 'inspect',
         clue: 'blindspot',
         prose: [
-          '48th-floor muscle memory kicks in: the automated appeals sweep polls every ninety seconds. Slipping a dossier into the blind gap locks it into the 06:00 human specialist tray, though overnight reconciliation flags the override.',
+          'Appeals sweep polls every ninety seconds. Slipping a file in that blind gap locks it into the 06:00 specialist tray; overnight reconciliation flags your override.',
         ],
       },
       {
@@ -316,7 +316,7 @@ export const ROOMS = [
           },
         ],
         ledger:
-          "Same baseline for everyone killed the regional favouritism problem overnight. Start carving out manual exceptions and you're straight back to favours.",
+          "One baseline killed regional favouritism overnight. Carve out manual exceptions and you're straight back to favours.",
       },
       {
         id: 'access_exit',
@@ -326,7 +326,7 @@ export const ROOMS = [
         x: 10,
         y: 5,
         altCoords: [
-          { x: 10, y: 4 },
+          { x: 11, y: 4 },
           { x: 11, y: 5 },
         ],
         approach: { x: 9, y: 5 },
@@ -345,7 +345,7 @@ export const ROOMS = [
           option: 1,
           kind: 'ordinary',
           tag: '[1 // ORDINARY PATH: ABSTRACT IMPARTIALITY]',
-          summary: "Log Tomas's appeal cleanly through the standard kiosk.",
+          summary: "Log Tomas's appeal through the kiosk.",
           outcomeProse: [
             'Every field goes in clean. Two seconds later the printer spits TICKET CLOSED - BASELINE CONFIRMED. Tomas pockets the slip without a word.',
           ],
@@ -357,16 +357,15 @@ export const ROOMS = [
           kind: 'burdened',
           tag: '[2 // BURDENED VIRTUE: TACTICAL OPACITY]',
           summary:
-            'Lay out the ninety-second polling gap and the audit risk plainly; ask Tomas for his go-ahead before re-routing his file.',
+            "Explain the ninety-second gap and audit risk; get Tomas's go-ahead before re-routing his file.",
           outcomeProse: [
             {
               speaker: 'TOMAS',
               text: "I'll take an audit flag over a brick wall. Run it, and give me the queue number.",
             },
-            'The amber LED blinks out. You crack the latch, lock his file into 06:00 HUMAN SPECIALIST LOCK, and hand him the slip. He slides over his contact card. Overnight reconciliation will trace it straight to your badge.',
+            'The LED blinks out. You crack the latch, lock 06:00 HUMAN SPECIALIST LOCK, and hand him the slip. He passes his card; reconciliation traces your badge.',
           ],
-          outcomeLedger:
-            'Off-ledger workaround for one person in front of you. Expect the reconciliation flag.',
+          outcomeLedger: 'Off-ledger workaround for one person. Expect the reconciliation flag.',
           audioCue: 'burden',
         },
       ],
@@ -394,10 +393,10 @@ export const ROOMS = [
       { kind: 'exit_door', x: 10, y: 4, w: 1, h: 2, label: 'LIFT ->' },
     ],
     intro: [
-      "Under rain-streaked glass, final-year student Nadia spreads printed spreadsheets beside a laptop open to Halcyon-Turbator's Career Portal.",
+      "Under rain-streaked glass, student Nadia spreads printed spreadsheets beside Halcyon-Turbator's Career Portal.",
     ],
     ledgerIntro:
-      'Junior processing always goes first. Give her the adaptability line and get back to station; unscheduled pauses log to compliance.',
+      'Junior processing always goes first. Give the adaptability line and return; unscheduled pauses log compliance.',
     choiceIndex: 2,
     hotspots: [
       {
@@ -417,8 +416,8 @@ export const ROOMS = [
         kind: 'inspect',
         clue: 'memo',
         prose: [
-          'Fourteen rejections stamped in eleven milliseconds under an amber banner: ENTRY TIERS RETIRED. UPSKILL INTO SENIOR AI GOVERNANCE.',
-          'Pinned above hangs a faded Q2 brief: Junior Cohort Retirement - Margin +11.4%. In the margin sits your handwriting: "Accept short-term cohort displacement; market equilibrium self-corrects."',
+          'Fourteen rejections in eleven milliseconds: ENTRY TIERS RETIRED. UPSKILL INTO SENIOR AI GOVERNANCE.',
+          'Pinned above hangs a Q2 brief: Junior Cohort Retirement - Margin +11.4%. Your margin note: "Accept short-term cohort displacement; market equilibrium self-corrects."',
         ],
       },
       {
@@ -443,7 +442,7 @@ export const ROOMS = [
           },
         ],
         ledger:
-          'Junior processing always goes first. Give her the adaptability line and get back to station; unscheduled pauses log to compliance.',
+          'Junior processing always goes first. Give the adaptability line and return; unscheduled pauses log compliance.',
       },
       {
         id: 'alcove_exit',
@@ -453,7 +452,7 @@ export const ROOMS = [
         x: 10,
         y: 5,
         altCoords: [
-          { x: 10, y: 4 },
+          { x: 11, y: 4 },
           { x: 11, y: 5 },
         ],
         approach: { x: 9, y: 5 },
@@ -472,7 +471,7 @@ export const ROOMS = [
           option: 1,
           kind: 'ordinary',
           tag: '[1 // ORDINARY PATH: INSTITUTIONAL OPTIMISM]',
-          summary: 'Offer the boardroom resilience line on adaptability and new roles.',
+          summary: 'Offer the boardroom resilience and adaptability line.',
           outcomeProse: [
             'The phrasing comes out smooth; you gave the same answer on a panel six months ago. Nadia shuts her notebook alone.',
           ],
@@ -484,12 +483,11 @@ export const ROOMS = [
           kind: 'burdened',
           tag: '[2 // BURDENED VIRTUE: LUCID GRIEF]',
           summary:
-            'Take an unscheduled off-station badge pause, admit the grad rung was cut without a transition plan, and confirm the internal screening weights from memory.',
+            'Take an unscheduled badge pause, admit the grad rung was cut unbacked, and confirm internal screening weights.',
           outcomeProse: [
-            'You drop the corporate insulation and stay with the plain truth. Your badge chimes an unapproved pause alert as you write the three screening cutoffs onto her sheet. The weight sits heavy, yet Nadia now holds hard institutional proof.',
+            'You drop the corporate insulation for plain truth. Your badge chimes an unapproved pause as you write three screening cutoffs on her sheet. Heavy weight; Nadia now holds hard proof.',
           ],
-          outcomeLedger:
-            'Unscheduled pause and internal criteria disclosed. Grief moves zero numbers and torched your record.',
+          outcomeLedger: 'Unscheduled pause and criteria disclosed. Grief just torched your record.',
           audioCue: 'burden',
         },
       ],
@@ -516,7 +514,7 @@ export const ROOMS = [
       { kind: 'street_exit', x: 1, y: 8, w: 3, h: 1, label: 'STREET EXIT' },
     ],
     intro: [
-      'Grey dawn breaks behind the rain. The exit terminal reads your Tier-4 badge and totals the shift.',
+      'Grey dawn breaks through rain. The exit terminal reads your Tier-4 badge.',
     ],
     ledgerIntro: null,
     choiceIndex: null,
@@ -533,7 +531,7 @@ export const ROOMS = [
         kind: 'inspect',
         clue: null,
         prose: [
-          'The exit terminal displays your compiled shift balance across Precinct 04.',
+          'The terminal prints your Precinct 04 shift balance.',
         ],
       },
       {
@@ -548,7 +546,7 @@ export const ROOMS = [
         kind: 'inspect',
         clue: null,
         prose: [
-          'Wet grey light breaks across the concourse below while the 48th floor disappears into low cloud.',
+          'Grey light breaks over the concourse; low cloud hides the 48th floor.',
         ],
       },
     ],
@@ -676,7 +674,6 @@ function countSinglePlaythroughWords(choices) {
 
     for (const h of room.hotspots) {
       if (h.kind === 'exit') continue;
-      if (room.id === 'lift') continue;
       const resolved = resolveHotspot(h, state, view);
       if (resolved.prose) chunks.push(...resolved.prose);
       if (resolved.ledger && resolved.ledger !== room.ledgerIntro) {
@@ -685,6 +682,9 @@ function countSinglePlaythroughWords(choices) {
     }
 
     if (room.choicePrompt && room.choiceIndex !== null && room.choiceIndex !== undefined) {
+      for (const opt of room.choicePrompt.options) {
+        if (opt.summary) chunks.push(opt.summary);
+      }
       const picked = room.choicePrompt.options.find(
         (o) => o.option === state.choices[room.choiceIndex],
       );
