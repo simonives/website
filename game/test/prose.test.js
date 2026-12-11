@@ -44,8 +44,6 @@ test('public game content and ADRs pass prose hygiene and boundary checks', () =
     assert.equal(PROHIBITED.test(text), false, `Prohibited term found in ${file}`);
     assert.equal(NEGATION.test(text), false, `Negation-correction found in ${file}`);
     assert.equal(LEAKED_INTERNAL.test(text), false, `Gitignored internal path leaked in ${file}`);
-    if (file.endsWith('.md')) {
-      assert.equal(US_SPELLING.test(text), false, `US spelling found in ${file}`);
-    }
+    assert.equal(US_SPELLING.test(text), false, `US spelling found in ${file}`);
   }
 });

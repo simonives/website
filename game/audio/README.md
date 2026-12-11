@@ -9,7 +9,7 @@ The 45.0-second stereo loop runs at 112 BPM across an exact polymetric grid (21 
 - **80s underground club:** Muted 4-on-the-floor analogue kick, gated warehouse snare on beats 2 and 4, and low-level off-beat metallic hi-hats.
 - **90s grunge:** Soft-clipped dropped-D fuzz bass and power-chord drone (`D2 -> F2 -> C2 -> Db2`), low-pass sculpted between 480 Hz and 760 Hz for weight without harsh treble fatigue.
 - **Math-rock:** Interlocking 7/8 plucked arpeggios panned across left and right channels, cycling against the 4/4 club kick across a 7-bar polymetric phrase.
-- **Micro-tonal:** 19-EDO intervals (neutral thirds at 316 cents, flattened fifths at 632 cents, and quarter-tone sub-tonic inflections) woven through both the plucked guitars and a ghosted dark club pad.
+- **Micro-tonal:** 19-EDO intervals (neutral thirds at 316 cents, flattened fifths at 632 cents, and micro-tonal sub-tonic shadow (-94.74 cents)) woven through both the plucked guitars and a ghosted dark club pad.
 
 ## Live-Coding Source (`veil-loop.strudel`)
 

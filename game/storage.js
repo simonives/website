@@ -15,6 +15,7 @@ function crc8(payload22) {
 }
 
 export function encodeSaveCode(state) {
+  if (!state || typeof state !== 'object') state = {};
   const version = Math.max(1, Math.min(7, state.version | 0));
   const room = Math.max(0, Math.min(4, state.room | 0));
   const c0 = Math.max(0, Math.min(2, state.choices?.[0] | 0));
@@ -75,11 +76,22 @@ export function decodeSaveCode(raw) {
   };
 }
 
-export function createStorage(store = globalThis.localStorage) {
+function resolveStore(explicitStore) {
+  if (explicitStore !== undefined) return explicitStore;
+  try {
+    return globalThis.localStorage || null;
+  } catch {
+    return null;
+  }
+}
+
+export function createStorage(store) {
   return {
     load() {
       try {
-        const raw = store?.getItem(STORAGE_KEY);
+        const backing = resolveStore(store);
+        if (!backing) return null;
+        const raw = backing.getItem(STORAGE_KEY);
         if (!raw) return null;
         const decoded = decodeSaveCode(raw);
         return decoded.ok ? decoded.state : null;
@@ -89,7 +101,9 @@ export function createStorage(store = globalThis.localStorage) {
     },
     save(state) {
       try {
-        store?.setItem(STORAGE_KEY, encodeSaveCode(state));
+        const backing = resolveStore(store);
+        if (!backing) return false;
+        backing.setItem(STORAGE_KEY, encodeSaveCode(state));
         return true;
       } catch {
         return false;
@@ -97,7 +111,9 @@ export function createStorage(store = globalThis.localStorage) {
     },
     clear() {
       try {
-        store?.removeItem(STORAGE_KEY);
+        const backing = resolveStore(store);
+        if (!backing) return false;
+        backing.removeItem(STORAGE_KEY);
         return true;
       } catch {
         return false;

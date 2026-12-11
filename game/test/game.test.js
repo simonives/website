@@ -850,3 +850,37 @@ test('mountVeilGame wires Layer 2 default stem lazily with zero fetch until Soun
     else globalThis.AudioContext = prevAudioCtx;
   }
 });
+
+test('exit_door labels across Spaces 1 to 4 render cleanly above the door without overlapping Space 2 terminal_player', () => {
+  const expectedLabels = [
+    { room: 0, label: 'FLOOR ->' },
+    { room: 1, label: 'ACCESS ->' },
+    { room: 2, label: 'ALCOVE ->' },
+    { room: 3, label: 'LIFT ->' },
+  ];
+
+  for (const { room, label } of expectedLabels) {
+    const { doc, win, stage } = createFakeDom();
+    const s = encodeSaveCode({ version: 1, room, choices: [0, 0, 0], clues: 0, endingsSeen: 0 });
+    const store = createMockStore();
+    store.map.set(STORAGE_KEY, s);
+    const game = mountVeilGame(stage, {
+      doc,
+      win,
+      storage: createStorage(store),
+      audio: createMockAudio(),
+      reducedMotion: true,
+      onLiftVeil: () => {},
+    });
+
+    const ctx = stage.querySelector('#precinct-canvas').getContext('2d');
+    const doorCalls = ctx.calls.filter((c) => c[0] === 'fillText' && c[1] === label);
+    assert.equal(doorCalls.length, 1, `Expected exit_door fillText call for ${label}`);
+    const [, , labelX, labelY] = doorCalls[0];
+    // Door row py is 4 * 30 = 120; drawing at py - 6 keeps the label cleanly above terminal_player (y=120..158)
+    assert.equal(labelY, 114, `Expected ${label} at py - 6 (114), got ${labelY}`);
+    assert.ok(labelX >= 375 && labelX <= 405, `Expected ${label} aligned cleanly inside canvas width, got x=${labelX}`);
+
+    game.destroy();
+  }
+});

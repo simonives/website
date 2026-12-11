@@ -550,7 +550,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.strokeRect(CANVAS_WIDTH - 42, py, 10, ph);
         ctx.fillStyle = p.cyan;
         ctx.font = monoFont;
-        ctx.fillText(prop.label, CANVAS_WIDTH - 104, py + Math.floor(ph / 2) + 4);
+        const labelX = Math.max(38, Math.min(px, CANVAS_WIDTH - 40 - Math.ceil(prop.label.length * 6.5)));
+        ctx.fillText(prop.label, labelX, py - 6);
       } else if (prop.kind === 'glass_panel') {
         ctx.strokeStyle = p.cyan;
         ctx.lineWidth = 1.5;

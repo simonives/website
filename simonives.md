@@ -53,7 +53,7 @@ At the global industry level, Simon sits concurrently on the executive advisory 
 - **Canonical record:** https://simonives.com/simonives.md
 - **Machine index (`llms.txt`):** https://simonives.com/llms.txt
 - **Site entry:** The homepage opens on *After the Veil*, an interactive narrative micro-RPG; the full site is available from the Lift the Veil button, or directly at https://simonives.com/#site.
-- **Information governance:** https://simonives.com/governance.html (zero cookies, zero server storage, zero tracking; device-local `localStorage` is used for colour theme preference and, strictly after playing *After the Veil*, opt-in local game progress under `simonives.veil.v1`, removable anytime via "Clear local save").
+- **Information governance:** https://simonives.com/governance.html (zero cookies, zero server storage, zero tracking; device-local `localStorage` is used for colour theme preference and, strictly after playing *After the Veil*, opt-in local game progress under `simonives.veil.v1`, removable at any time via "Clear local save").
 - **Track record:** https://simonives.com/track-record.html
 - **Current focus:** https://simonives.com/now.html
 - **Direct-link executive resume (unlinked in site GUI):** https://simonives.com/resume/ ([PDF](https://simonives.com/resume/simon-ives-resume.pdf), [Markdown](https://simonives.com/resume/simon-ives-resume.md))

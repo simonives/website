@@ -31,9 +31,9 @@ function contrast(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-test('all Veil cyberpunk foreground tokens exceed WCAG 2.2 AA on void and panel surfaces', () => {
+test('all Veil cyberpunk foreground tokens exceed WCAG 2.2 AA on void, panel, and slab surfaces', () => {
   const fgKeys = ['white', 'green', 'greenBright', 'cyan', 'pink', 'amber', 'violet', 'red'];
-  for (const bgKey of ['void', 'panel']) {
+  for (const bgKey of ['void', 'panel', 'slab']) {
     for (const fgKey of fgKeys) {
       const ratio = contrast(VEIL_PALETTE[fgKey], VEIL_PALETTE[bgKey]);
       const min = fgKey === 'red' ? 4.5 : 7.0;
