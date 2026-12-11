@@ -234,7 +234,7 @@ def render_site_header() -> str:
                     </a>
                 </div>
             </div>
-            <a href="/" class="skate-link">I'd rather be skating</a>
+            <a href="/" class="veil-link">Enter After the Veil</a>
         </nav>
     </header>"""
 
