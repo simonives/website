@@ -80,6 +80,12 @@ function fakeElement(tag, opts = {}) {
   };
   el.focus = (arg) => {
     el.focused.push(arg ?? null);
+    if (opts.onFocus) opts.onFocus(el);
+  };
+  el.contains = (target) => {
+    if (!target) return false;
+    if (target === el) return true;
+    return el.children.some((c) => c === target || (typeof c.contains === 'function' && c.contains(target)));
   };
   el.querySelector = (selector) => findInTree(el, selector);
   return el;
@@ -109,9 +115,14 @@ function findInTree(root, selector) {
   return null;
 }
 
-function createFakeEnv({ pathname = '/', search = '', hash = '', historyState = null, reducedMotion = false, failImport = false } = {}) {
+function createFakeEnv({ pathname = '/', search = '', hash = '', historyState = null, reducedMotion = false, failImport = false, withAsyncRaf = false } = {}) {
   const doc = new EventTarget();
-  const html = fakeElement('html');
+  doc.activeElement = null;
+  const onFocus = (el) => {
+    doc.activeElement = el;
+  };
+  const makeEl = (tag, opts = {}) => fakeElement(tag, { ...opts, onFocus });
+  const html = makeEl('html');
   html.dataset = new Proxy({}, {
     set(target, prop, value) {
       target[prop] = String(value);
@@ -123,22 +134,22 @@ function createFakeEnv({ pathname = '/', search = '', hash = '', historyState = 
       return target[prop];
     },
   });
-  const body = fakeElement('body');
-  const skipLink = fakeElement('a', { className: 'skip-link' });
-  const header = fakeElement('header', { className: 'site-header' });
-  const nav = fakeElement('nav', { className: 'container' });
-  const menuToggle = fakeElement('button', { className: 'menu-toggle' });
+  const body = makeEl('body');
+  const skipLink = makeEl('a', { className: 'skip-link' });
+  const header = makeEl('header', { className: 'site-header' });
+  const nav = makeEl('nav', { className: 'container' });
+  const menuToggle = makeEl('button', { className: 'menu-toggle' });
   menuToggle.setAttribute('aria-expanded', 'false');
-  const navContainer = fakeElement('div', { className: 'nav-container' });
+  const navContainer = makeEl('div', { className: 'nav-container' });
   nav.append(menuToggle, navContainer);
   header.append(nav);
 
-  const main = fakeElement('main', { id: 'main-content' });
-  const h1 = fakeElement('h1', { className: 'hero-headline' });
+  const main = makeEl('main', { id: 'main-content' });
+  const h1 = makeEl('h1', { className: 'hero-headline' });
   main.append(h1);
 
-  const engage = fakeElement('section', { className: 'engage-section' });
-  const footer = fakeElement('footer', { className: 'site-footer' });
+  const engage = makeEl('section', { className: 'engage-section' });
+  const footer = makeEl('footer', { className: 'site-footer' });
 
   body.append(skipLink, header, main, engage, footer);
   html.append(body);
@@ -146,8 +157,8 @@ function createFakeEnv({ pathname = '/', search = '', hash = '', historyState = 
   doc.documentElement = html;
   doc.body = body;
   doc.readyState = 'complete';
-  doc.createElement = (tag) => fakeElement(tag);
-  doc.createElementNS = (_ns, tag) => fakeElement(tag);
+  doc.createElement = (tag) => makeEl(tag);
+  doc.createElementNS = (_ns, tag) => makeEl(tag);
   doc.querySelector = (selector) => findInTree(html, selector);
 
   const loc = { pathname, search, hash };
@@ -161,6 +172,14 @@ function createFakeEnv({ pathname = '/', search = '', hash = '', historyState = 
   win.scrollEvents = 0;
   win.scrollTo = (x, y) => win.scrollCalls.push([x, y]);
   win.addEventListener('scroll', () => { win.scrollEvents++; });
+
+  const rafQueue = [];
+  if (withAsyncRaf) {
+    win.requestAnimationFrame = (cb) => {
+      rafQueue.push(cb);
+      return rafQueue.length;
+    };
+  }
 
   const hist = {
     get state() {
@@ -190,6 +209,7 @@ function createFakeEnv({ pathname = '/', search = '', hash = '', historyState = 
   let loadCalls = 0;
   let paused = reducedMotion;
   let liftBtn = null;
+  let hudCol = null;
   let mountOpts = null;
   const gameCalls = [];
   const loadGame = async () => {
@@ -198,10 +218,12 @@ function createFakeEnv({ pathname = '/', search = '', hash = '', historyState = 
     return {
       mountVeilGame(stage, opts) {
         mountOpts = opts;
-        liftBtn = fakeElement('button', { className: 'veil-btn veil-btn--lift' });
+        liftBtn = makeEl('button', { className: 'veil-btn veil-btn--lift' });
         liftBtn.textContent = 'Lift the Veil -> simonives.com';
         liftBtn.addEventListener('click', () => opts.onLiftVeil?.());
-        stage.append(liftBtn);
+        hudCol = makeEl('div', { className: 'veil-hud-col' });
+        hudCol.setAttribute('tabindex', '0');
+        stage.append(liftBtn, hudCol);
         gameCalls.push({ op: 'mount', stage, opts });
         return {
           pause() {
@@ -245,8 +267,10 @@ function createFakeEnv({ pathname = '/', search = '', hash = '', historyState = 
     footer,
     historyCalls,
     gameCalls,
+    rafQueue,
     getLoadCalls: () => loadCalls,
     getLiftBtn: () => liftBtn,
+    getHudCol: () => hudCol,
     getMountOpts: () => mountOpts,
     setPaused: (v) => { paused = v; },
     loadGame,
@@ -480,5 +504,56 @@ describe('home-game.js', () => {
     assert.equal(skipClick.defaultPrevented, true);
     assert.equal(env.html.getAttribute('data-home'), 'site');
     assert.deepEqual(env.historyCalls[1], { op: 'pushState', state: { fromGame: true }, url: '/?ref=1#site' });
+  });
+
+  it('lifting the Veil via button click or Escape while .veil-hud-col holds focus moves focus synchronously to h1.hero-headline', async () => {
+    const { initHomeGame } = await import('../home-game.js');
+    const env = createFakeEnv({ pathname: '/', hash: '', withAsyncRaf: true });
+    const ctrl = initHomeGame(env);
+    await ctrl.ready;
+
+    const wrapper = env.doc.querySelector('#home-game');
+    const hudCol = env.getHudCol();
+
+    // Case 1: .veil-hud-col holds focus, then Lift button is clicked
+    hudCol.focus();
+    assert.equal(env.doc.activeElement, hudCol);
+    assert.equal(wrapper.contains(env.doc.activeElement), true);
+
+    env.getLiftBtn().dispatchEvent(new Event('click'));
+
+    // Focus must move synchronously to h1.hero-headline BEFORE any rAF fires
+    assert.equal(env.html.getAttribute('data-home'), 'site');
+    assert.equal(wrapper.hidden, true);
+    assert.equal(wrapper.inert, true);
+    assert.equal(env.doc.activeElement, env.h1, 'Button lift must synchronously move focus to h1.hero-headline');
+    assert.equal(wrapper.contains(env.doc.activeElement), false, 'Focus must not stay stranded inside hidden #home-game');
+    assert.equal(env.h1.getAttribute('tabindex'), '-1');
+    const focusCountAfterClick = env.h1.focused.length;
+    assert.equal(focusCountAfterClick, 1);
+
+    // Flushing rAF should not re-focus when h1 already holds focus
+    while (env.rafQueue.length) env.rafQueue.shift()();
+    assert.equal(env.h1.focused.length, focusCountAfterClick);
+
+    // Case 2: Re-enter game, focus .veil-hud-col, then press Escape
+    const headerLink = env.nav.children.at(-1);
+    const reenterClick = new Event('click', { cancelable: true });
+    Object.assign(reenterClick, { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false });
+    headerLink.dispatchEvent(reenterClick);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(env.html.getAttribute('data-home'), 'game');
+
+    hudCol.focus();
+    assert.equal(env.doc.activeElement, hudCol);
+    const esc = new Event('keydown', { cancelable: true });
+    esc.key = 'Escape';
+    env.doc.dispatchEvent(esc);
+
+    assert.equal(env.html.getAttribute('data-home'), 'site');
+    assert.equal(wrapper.hidden, true);
+    assert.equal(wrapper.inert, true);
+    assert.equal(env.doc.activeElement, env.h1, 'Escape lift must synchronously move focus to h1.hero-headline');
+    assert.equal(wrapper.contains(env.doc.activeElement), false, 'Focus must not stay stranded inside hidden #home-game on Escape');
   });
 });

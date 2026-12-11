@@ -54,7 +54,7 @@ export const ROOMS = [
         canvasLabel: 'GLASS [A]',
         x: 2,
         y: 2,
-        approach: { x: 2, y: 3 },
+        approach: { x: 2, y: 4 },
         kind: 'inspect',
         clue: null,
         prose: [
@@ -250,7 +250,7 @@ export const ROOMS = [
         x: 6,
         y: 4,
         altCoords: [{ x: 7, y: 4 }],
-        approach: { x: 6, y: 5 },
+        approach: { x: 6, y: 6 },
         kind: 'inspect',
         clue: null,
         prose: [
@@ -350,6 +350,18 @@ export const ROOMS = [
             'Every field goes in clean. Two seconds later the printer spits TICKET CLOSED - BASELINE CONFIRMED. Tomas pockets the slip without a word.',
           ],
           outcomeLedger: 'Clean process. Zero audit exposure.',
+          resolve(_state, view) {
+            if (view?.batch882 === 'quarantined') {
+              return {
+                outcomeProse: [
+                  'Every field goes in straight. The kiosk queues a standard appeal behind the 05:30 auto-close sweep; your Floor quarantine buys an hour, then expires untouched. Tomas pockets the slip without a word.',
+                ],
+                outcomeLedger:
+                  'Clean process. Quarantine times out at 05:30 with zero audit exposure.',
+              };
+            }
+            return {};
+          },
           audioCue: 'compliant',
         },
         {
@@ -542,7 +554,7 @@ export const ROOMS = [
         x: 2,
         y: 2,
         altCoords: [{ x: 3, y: 2 }],
-        approach: { x: 2, y: 3 },
+        approach: { x: 2, y: 4 },
         kind: 'inspect',
         clue: null,
         prose: [
@@ -585,6 +597,8 @@ export const ENDINGS = {
           "The Access Desk: Tomas's file sits locked for the 06:00 human specialist tray while overnight reconciliation traces your override.",
         ordinary:
           'The Access Desk: Tomas walks out with a closed bot receipt and zero human appeal.',
+        ordinaryQuarantined:
+          'The Access Desk: Your Floor quarantine held until 05:30, then expired into the automated sweep, leaving Tomas with a closed receipt and zero human appeal.',
       },
       alcove: {
         burdened:
@@ -597,7 +611,7 @@ export const ENDINGS = {
       'The lift doors open onto the wet concourse. You step out carrying real moral residue, clearer than you were at midnight and stripped of easy comfort.',
     paragraphs: [
       'The Floor: Maren finishes shift upright beside you, sharing the crimson variance hits while routine AI output slipped past unreviewed.',
-      'The Access Desk: Tomas walks out with a closed bot receipt and zero human appeal.',
+      'The Access Desk: Your Floor quarantine held until 05:30, then expired into the automated sweep, leaving Tomas with a closed receipt and zero human appeal.',
       'The Study Alcove: Nadia sits alone under the eleven-millisecond banner after another smooth resilience speech.',
       'The lift doors open onto the wet concourse. You step out carrying real moral residue, clearer than you were at midnight and stripped of easy comfort.',
     ],
@@ -627,17 +641,31 @@ export function resolveHotspot(hotspot, state, view) {
   return hotspot;
 }
 
+export function resolveChoiceOption(option, state, view) {
+  if (!option) return null;
+  if (typeof option.resolve === 'function') {
+    return { ...option, ...option.resolve(state, view) };
+  }
+  return option;
+}
+
 export function resolveEnding(state, view) {
   if (view.endingKey === 'standing') {
     const [c0, c1, c2] = state.choices;
     const npc = ENDINGS.standing.perNpc;
+    const accessLine =
+      c1 === 2
+        ? npc.access.burdened
+        : c0 === 2
+          ? npc.access.ordinaryQuarantined
+          : npc.access.ordinary;
     return {
       key: 'standing',
       title: ENDINGS.standing.title,
       readout: `SHIFT COMPLETE // COMPLIANCE: AMBER (UNDER REVIEW) // AUDIT FLAGS: ${view.auditFlags.length}.`,
       paragraphs: [
         c0 === 2 ? npc.floor.burdened : npc.floor.ordinary,
-        c1 === 2 ? npc.access.burdened : npc.access.ordinary,
+        accessLine,
         c2 === 2 ? npc.alcove.burdened : npc.alcove.ordinary,
         ENDINGS.standing.closing,
       ],
@@ -685,8 +713,12 @@ function countSinglePlaythroughWords(choices) {
       for (const opt of room.choicePrompt.options) {
         if (opt.summary) chunks.push(opt.summary);
       }
-      const picked = room.choicePrompt.options.find(
-        (o) => o.option === state.choices[room.choiceIndex],
+      const picked = resolveChoiceOption(
+        room.choicePrompt.options.find(
+          (o) => o.option === state.choices[room.choiceIndex],
+        ),
+        state,
+        view,
       );
       if (picked) {
         chunks.push(...picked.outcomeProse);

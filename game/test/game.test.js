@@ -167,6 +167,15 @@ function createFakeDom() {
       const ctx = makeCanvasCtx();
       el.getContext = () => ctx;
     }
+    el.closest = (sel) => {
+      const parts = sel.split(',').map((s) => s.trim()).filter(Boolean);
+      let cur = el;
+      while (cur) {
+        if (parts.some((p) => matches(cur, p))) return cur;
+        cur = cur.parentElement;
+      }
+      return null;
+    };
     el.querySelector = (sel) => queryAll(el, sel)[0] || null;
     el.querySelectorAll = (sel) => queryAll(el, sel);
     return el;
@@ -650,7 +659,7 @@ test('modifier shortcuts and .veil-hud-col scrolling keys are never intercepted 
   ]) {
     const ev = new Event('keydown', { cancelable: true });
     Object.assign(ev, mod);
-    root.dispatchEvent(ev);
+    doc.dispatchEvent(ev);
     assert.equal(ev.defaultPrevented, false, `Modifier shortcut ${JSON.stringify(mod)} must not be intercepted`);
     assert.deepEqual(game.getState().player, startPos);
   }
@@ -659,7 +668,7 @@ test('modifier shortcuts and .veil-hud-col scrolling keys are never intercepted 
   hudCol.focus();
   const scrollEv = new Event('keydown', { cancelable: true });
   scrollEv.key = 'ArrowDown';
-  root.dispatchEvent(scrollEv);
+  doc.dispatchEvent(scrollEv);
   assert.equal(scrollEv.defaultPrevented, false, 'ArrowDown inside .veil-hud-col must scroll natively');
   assert.deepEqual(game.getState().player, startPos);
 
@@ -667,7 +676,7 @@ test('modifier shortcuts and .veil-hud-col scrolling keys are never intercepted 
   canvas.focus();
   const moveEv = new Event('keydown', { cancelable: true });
   moveEv.key = 'ArrowRight';
-  root.dispatchEvent(moveEv);
+  doc.dispatchEvent(moveEv);
   assert.equal(moveEv.defaultPrevented, true);
   assert.equal(game.getState().player.x, startPos.x + 1);
 
@@ -883,4 +892,114 @@ test('exit_door labels across Spaces 1 to 4 render cleanly above the door withou
 
     game.destroy();
   }
+});
+
+test('WASD and Arrow keys move avatar immediately on fresh load with body focus, while honouring guards', () => {
+  const { doc, win, stage } = createFakeDom();
+  const body = doc.createElement('body');
+  const wrapper = doc.createElement('div');
+  wrapper.id = 'home-game';
+  wrapper.append(stage);
+  body.append(wrapper);
+  doc.body = body;
+  doc.activeElement = body;
+
+  const game = mountVeilGame(stage, {
+    doc,
+    win,
+    storage: createStorage(createMockStore()),
+    audio: createMockAudio(),
+    reducedMotion: true,
+    onLiftVeil: () => {},
+  });
+
+  const startPos = { ...game.getState().player };
+  const hudCol = stage.querySelector('.veil-hud-col');
+
+  // Fresh load (activeElement === doc.body): ArrowRight moves avatar immediately
+  const rightEv = new Event('keydown', { cancelable: true });
+  rightEv.key = 'ArrowRight';
+  doc.dispatchEvent(rightEv);
+  assert.equal(rightEv.defaultPrevented, true);
+  assert.equal(game.getState().player.x, startPos.x + 1);
+
+  // Fresh load: KeyD ('d') also moves avatar immediately
+  const dEv = new Event('keydown', { cancelable: true });
+  dEv.key = 'd';
+  doc.dispatchEvent(dEv);
+  assert.equal(dEv.defaultPrevented, true);
+  assert.equal(game.getState().player.x, startPos.x + 2);
+
+  // Enter when body (not canvas) is focused must NOT hijack interaction
+  const enterEv = new Event('keydown', { cancelable: true });
+  enterEv.key = 'Enter';
+  doc.dispatchEvent(enterEv);
+  assert.equal(enterEv.defaultPrevented, false);
+
+  // Modifier shortcut still ignored
+  const metaPos = { ...game.getState().player };
+  const metaEv = new Event('keydown', { cancelable: true });
+  metaEv.key = 'd';
+  metaEv.metaKey = true;
+  doc.dispatchEvent(metaEv);
+  assert.equal(metaEv.defaultPrevented, false);
+  assert.deepEqual(game.getState().player, metaPos);
+
+  // Focus inside .veil-hud-col still ignores movement keys
+  hudCol.focus();
+  const hudEv = new Event('keydown', { cancelable: true });
+  hudEv.key = 'ArrowLeft';
+  doc.dispatchEvent(hudEv);
+  assert.equal(hudEv.defaultPrevented, false);
+  assert.deepEqual(game.getState().player, metaPos);
+
+  // Hidden/inert wrapper blocks movement keys even if not paused
+  doc.activeElement = body;
+  wrapper.setAttribute('hidden', '');
+  const hiddenEv = new Event('keydown', { cancelable: true });
+  hiddenEv.key = 'ArrowLeft';
+  doc.dispatchEvent(hiddenEv);
+  assert.equal(hiddenEv.defaultPrevented, false);
+  assert.deepEqual(game.getState().player, metaPos);
+  wrapper.removeAttribute('hidden');
+
+  wrapper.setAttribute('inert', '');
+  const inertEv = new Event('keydown', { cancelable: true });
+  inertEv.key = 'ArrowLeft';
+  doc.dispatchEvent(inertEv);
+  assert.equal(inertEv.defaultPrevented, false);
+  assert.deepEqual(game.getState().player, metaPos);
+  wrapper.removeAttribute('inert');
+
+  // Pausing blocks movement keys
+  game.pause();
+  const pausedEv = new Event('keydown', { cancelable: true });
+  pausedEv.key = 'ArrowLeft';
+  doc.dispatchEvent(pausedEv);
+  assert.equal(pausedEv.defaultPrevented, false);
+  assert.deepEqual(game.getState().player, metaPos);
+
+  game.resume();
+  game.destroy();
+
+  // After destroy(), document keydown listener is removed cleanly
+  const afterDestroyEv = new Event('keydown', { cancelable: true });
+  afterDestroyEv.key = 'ArrowLeft';
+  doc.dispatchEvent(afterDestroyEv);
+  assert.equal(afterDestroyEv.defaultPrevented, false);
+});
+
+test('game.css keeps .veil-main non-shrinking above .veil-footer with clean overflow-y scroll', () => {
+  const cssPath = path.resolve(import.meta.dirname, '..', 'game.css');
+  const css = fs.readFileSync(cssPath, 'utf8');
+
+  assert.match(css, /\.veil-main\s*\{[^}]*flex:\s*1\s+0\s+auto;/s, '.veil-main must use flex: 1 0 auto so it never shrinks over .veil-footer');
+  assert.match(css, /\.veil-main\s*\{[^}]*align-items:\s*start;/s, '.veil-main must align grid items to start');
+  assert.match(css, /\.veil-footer\s*\{[^}]*flex:\s*0\s+0\s+auto;/s, '.veil-footer must use flex: 0 0 auto');
+  assert.match(css, /\.veil-footer\s*\{[^}]*position:\s*relative;/s, '.veil-footer must use position: relative');
+  assert.match(css, /\.veil-footer\s*\{[^}]*z-index:\s*1;/s, '.veil-footer must use z-index: 1');
+  assert.match(css, /\.veil-root\s*\{[^}]*overflow-y:\s*auto;/s, '.veil-root must scroll vertically when viewport height is tight');
+  assert.equal(css.includes('backdrop-filter'), false, 'Forbidden backdrop-filter in game.css');
+  assert.equal(css.includes('prefers-color-scheme'), false, 'Forbidden prefers-color-scheme in game.css');
+  assert.equal(css.includes('data:image/svg+xml'), false, 'Forbidden data: SVG URI in game.css');
 });

@@ -137,6 +137,15 @@ export function initHomeGame(deps = {}) {
     doc.documentElement.dataset.home = 'site';
     setSiteInert(false);
 
+    let heading = null;
+    if (focus) {
+      heading = doc.querySelector('h1.hero-headline');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      }
+    }
+
     if (wrapper) {
       if (game && !wrapper.hidden) {
         const wasPaused = typeof game.isPaused === 'function' ? game.isPaused() : false;
@@ -169,19 +178,12 @@ export function initHomeGame(deps = {}) {
       win.dispatchEvent(new Event('scroll'));
     }
 
-    if (focus) {
-      const heading = doc.querySelector('h1.hero-headline');
-      if (heading) {
-        heading.setAttribute('tabindex', '-1');
-        const focusHeading = () => {
+    if (heading && typeof win.requestAnimationFrame === 'function') {
+      win.requestAnimationFrame(() => {
+        if (currentState === 'site' && doc.activeElement !== heading) {
           heading.focus({ preventScroll: true });
-        };
-        if (typeof win.requestAnimationFrame === 'function') {
-          win.requestAnimationFrame(() => win.requestAnimationFrame(focusHeading));
-        } else {
-          focusHeading();
         }
-      }
+      });
     }
 
     markReady();

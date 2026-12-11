@@ -1,7 +1,7 @@
 // After the Veil: Canvas 2D architectural renderer, narrative HUD, semantic hotspots, and save drawer.
 // Reads computed --veil-* CSS variables on mount; zero inline CSS mutations and zero hardcoded hex colours.
 
-import { SHIFT_STAMP, BRIDGE_TEXT, MIRROR_TEXT, resolveEnding } from './content.js';
+import { SHIFT_STAMP, BRIDGE_TEXT, MIRROR_TEXT, resolveChoiceOption, resolveEnding } from './content.js';
 
 export const CANVAS_WIDTH = 480;
 export const CANVAS_HEIGHT = 300;
@@ -387,7 +387,7 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.stroke();
         ctx.fillStyle = p.cyan;
         ctx.font = `bold 9px ${p.fontMono}`;
-        ctx.fillText(prop.label, px + 4, py + ph + 12);
+        ctx.fillText(prop.label, px + 4, py - 6);
         ctx.restore();
       } else if (prop.kind === 'kiosk') {
         const kioskColor =
@@ -414,7 +414,7 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillText(kioskCode, px + 12, py + 16);
         ctx.fillStyle = kioskColor;
         ctx.font = monoFont;
-        ctx.fillText(prop.label, px + 4, py + ph + 20);
+        ctx.fillText(prop.label, px + 4, py - 6);
       } else if (prop.kind === 'telemetry_latch') {
         const overridden = state.choices[1] === 2;
         const ledLit = overridden || reducedMotion || Math.floor(tick / 18) % 2 === 0;
@@ -473,7 +473,7 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillRect(px + 62, py + 15, 28, 2);
         ctx.fillStyle = p.amber;
         ctx.font = monoFont;
-        ctx.fillText(prop.label, px + 18, py + ph + 18);
+        ctx.fillText(prop.label, px + 18, py - 6);
       } else if (prop.kind === 'memo_board') {
         ctx.fillStyle = p.slab;
         ctx.fillRect(px, py + 4, pw, ph - 4);
@@ -504,7 +504,7 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.fillText('SHIFT', px + 14, py + 15);
         ctx.fillStyle = termColor;
         ctx.font = monoFont;
-        ctx.fillText(prop.label, px + 8, py + ph + 18);
+        ctx.fillText(prop.label, px + 8, py - 6);
       } else if (prop.kind === 'street_exit') {
         ctx.fillStyle = p.slab;
         ctx.fillRect(px, py + 4, pw, ph - 8);
@@ -524,7 +524,7 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
         ctx.strokeRect(nx - 4, ny - 4, 24, 24);
         ctx.fillStyle = p.cyan;
         ctx.font = monoFont;
-        ctx.fillText(prop.label, nx - 16, ny + 32);
+        ctx.fillText(prop.label, nx - 16, ny - 8);
       } else if (prop.kind === 'lift_cabin') {
         const liftColor =
           view.compliance === 'revoked' ? p.red : view.compliance === 'amber' ? p.amber : p.green;
@@ -572,7 +572,8 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
     ctx.strokeRect(ax - 4, ay - 4, 24, 24);
     ctx.fillStyle = p.green;
     ctx.font = monoFont;
-    ctx.fillText('YOU (T4)', ax - 14, ay + 32);
+    const playerLabelY = state.player.y >= 8 ? ay - 8 : ay + 32;
+    ctx.fillText('YOU (T4)', ax - 14, playerLabelY);
 
     ctx.restore();
   }
@@ -736,7 +737,11 @@ export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
 
     // Show chosen outcome if a choice has already been made in this room
     if (room.choicePrompt && selectedOption > 0) {
-      const picked = room.choicePrompt.options.find((o) => o.option === selectedOption);
+      const picked = resolveChoiceOption(
+        room.choicePrompt.options.find((o) => o.option === selectedOption),
+        state,
+        view,
+      );
       if (picked) {
         const chosenHeader = makeEl(doc, 'p', {
           className: picked.kind === 'burdened' ? 'hud-chosen hud-chosen--burden' : 'hud-chosen',

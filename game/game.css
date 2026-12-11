@@ -105,7 +105,8 @@
   gap: 16px;
   position: relative;
   min-height: 0;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .matrix-edge {
@@ -127,6 +128,7 @@
 
 /* Top Veil command bar */
 .veil-topbar {
+  flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -213,6 +215,7 @@
 
 /* Save Code & Local Storage Drawer */
 .veil-drawer {
+  flex: 0 0 auto;
   background: var(--veil-slab);
   border: 1px solid var(--veil-cyan);
   border-radius: 4px;
@@ -299,16 +302,16 @@
 .veil-main {
   display: grid;
   grid-template-columns: minmax(320px, 1.05fr) minmax(320px, 1fr);
+  align-items: start;
   gap: 20px;
-  min-height: 0;
-  flex: 1 1 auto;
+  flex: 1 0 auto;
 }
 
 .veil-map-col {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: 0;
+  min-width: 0;
 }
 
 .canvas-frame {
@@ -397,6 +400,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
   max-height: 520px;
   text-align: left;
 }
@@ -564,6 +568,9 @@
 }
 
 .veil-footer {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;

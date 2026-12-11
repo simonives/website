@@ -11,13 +11,28 @@ import {
 } from './engine.js';
 import { encodeSaveCode, decodeSaveCode, createStorage } from './storage.js';
 import { createVeilAudio, DEFAULT_MUSIC_URLS } from './audio.js';
-import { ROOMS, resolveHotspot } from './content.js';
+import { ROOMS, resolveHotspot, resolveChoiceOption } from './content.js';
 import { createVeilRenderer, CANVAS_WIDTH, CANVAS_HEIGHT } from './render.js';
 
 function isEditableFocus(doc) {
   const active = doc?.activeElement;
   if (!active || !active.tagName) return false;
   return active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT';
+}
+
+function isHiddenOrInert(el) {
+  if (!el) return false;
+  if (typeof el.closest === 'function' && el.closest('[hidden], [inert]')) {
+    return true;
+  }
+  let cur = el;
+  while (cur) {
+    if (cur.hidden || cur.inert || cur.hasAttribute?.('hidden') || cur.hasAttribute?.('inert')) {
+      return true;
+    }
+    cur = cur.parentElement;
+  }
+  return false;
 }
 
 function resolveReducedMotion(win, override) {
@@ -184,7 +199,11 @@ export function mountVeilGame(stageEl, options = {}) {
     persist();
     syncUi();
     renderer.focusHud();
-    const picked = room.choicePrompt?.options?.find((o) => o.option === option);
+    const picked = resolveChoiceOption(
+      room.choicePrompt?.options?.find((o) => o.option === option),
+      state,
+      deriveView(state),
+    );
     renderer.announce(
       picked ? `Choice recorded: ${picked.tag}.` : 'Shift choice recorded.',
     );
@@ -388,6 +407,7 @@ export function mountVeilGame(stageEl, options = {}) {
   function onRootKeyDown(e) {
     if (paused || destroyed || drawerOpen || isEditableFocus(doc)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (isHiddenOrInert(renderer.root)) return;
     if (renderer.hudCol && typeof renderer.hudCol.contains === 'function' && renderer.hudCol.contains(doc.activeElement)) {
       return;
     }
@@ -412,7 +432,9 @@ export function mountVeilGame(stageEl, options = {}) {
   }
 
   renderer.canvas.addEventListener('click', onCanvasClick);
-  renderer.root.addEventListener('keydown', onRootKeyDown);
+  if (doc && typeof doc.addEventListener === 'function') {
+    doc.addEventListener('keydown', onRootKeyDown);
+  }
 
   function frame() {
     if (paused || destroyed || reducedMotion) {
@@ -495,7 +517,9 @@ export function mountVeilGame(stageEl, options = {}) {
       stopLoop();
       clearSuspendTimer();
       renderer.canvas.removeEventListener('click', onCanvasClick);
-      renderer.root.removeEventListener('keydown', onRootKeyDown);
+      if (doc && typeof doc.removeEventListener === 'function') {
+        doc.removeEventListener('keydown', onRootKeyDown);
+      }
       audio.disable();
       renderer.destroy();
     },

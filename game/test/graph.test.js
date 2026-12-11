@@ -6,6 +6,7 @@ import {
   BRIDGE_TEXT,
   MIRROR_TEXT,
   resolveHotspot,
+  resolveChoiceOption,
   resolveEnding,
   countFullCluePlaythroughWords,
 } from '../content.js';
@@ -18,6 +19,7 @@ import {
 } from '../engine.js';
 import { createStorage } from '../storage.js';
 import { mountVeilGame } from '../game.js';
+import { createVeilRenderer } from '../render.js';
 
 function createMiniDom() {
   function makeClassList(el) {
@@ -367,8 +369,13 @@ test('Ending 2 dynamically reflects all 6 mixed permutations across Floor, Acces
     if (c0 === 2) assert.match(joined, /Maren finishes shift upright/);
     else assert.match(joined, /HT-04-882 sailed through unchecked/);
 
-    if (c1 === 2) assert.match(joined, /06:00 human specialist tray/);
-    else assert.match(joined, /closed bot receipt/);
+    if (c1 === 2) {
+      assert.match(joined, /06:00 human specialist tray/);
+    } else if (c0 === 2) {
+      assert.match(joined, /Your Floor quarantine held until 05:30, then expired into the automated sweep, leaving Tomas with a closed receipt and zero human appeal\./);
+    } else {
+      assert.match(joined, /closed bot receipt and zero human appeal/);
+    }
 
     if (c2 === 2) assert.match(joined, /hard screening cutoffs/);
     else assert.match(joined, /eleven-millisecond banner/);
@@ -502,4 +509,143 @@ test('full clue playthrough word count stays <= 1050 words across all 8 permutat
       }
     }
   }
+});
+
+test('Space 3 Ordinary Path reflects Space 2 quarantine expiry vs immediate baseline close', () => {
+  const accessRoom = ROOMS[2];
+  const ordinaryOpt = accessRoom.choicePrompt.options.find((o) => o.option === 1);
+  assert.ok(ordinaryOpt, 'Expected Space 3 ordinary choice option');
+
+  // Branch A: Floor = Compliant Cadence (1) -> verified_rubber_stamp -> immediate TICKET CLOSED
+  const rubberState = chooseSpaceOption(createInitialState(), 0, 1);
+  const rubberView = deriveView(rubberState);
+  const rubberResolved = resolveChoiceOption(ordinaryOpt, rubberState, rubberView);
+  assert.match(rubberResolved.outcomeProse.join(' '), /TICKET CLOSED - BASELINE CONFIRMED/);
+  assert.equal(rubberResolved.outcomeLedger, 'Clean process. Zero audit exposure.');
+
+  // Branch B: Floor = Asymmetric Triage (2) -> quarantined -> 05:30 quarantine expiry prose & ledger
+  const holdState = chooseSpaceOption(createInitialState(), 0, 2);
+  const holdView = deriveView(holdState);
+  const holdResolved = resolveChoiceOption(ordinaryOpt, holdState, holdView);
+  const holdProse = holdResolved.outcomeProse.join(' ');
+  assert.match(holdProse, /05:30 auto-close sweep/);
+  assert.match(holdProse, /your Floor quarantine buys an hour, then expires untouched/);
+  assert.equal(holdProse.includes('TICKET CLOSED - BASELINE CONFIRMED'), false);
+  assert.equal(
+    holdResolved.outcomeLedger,
+    'Clean process. Quarantine times out at 05:30 with zero audit exposure.',
+  );
+
+  // Live mounted verification for [2, 1, 1] and [2, 1, 2]
+  for (const alcoveChoice of [1, 2]) {
+    const { doc, win, stage } = createMiniDom();
+    const game = mountVeilGame(stage, {
+      doc,
+      win,
+      storage: createMemoryStorage(),
+      audio: createSilentAudio(),
+      reducedMotion: true,
+      onLiftVeil: () => {},
+    });
+
+    stage.querySelector('button[data-hotspot="turnstile_exit"]').click();
+    stage.querySelector('button[data-hotspot="maren"]').click();
+    stage.querySelector('button[data-choice="2"]').click();
+    stage.querySelector('button[data-hotspot="floor_exit"]').click();
+
+    stage.querySelector('button[data-hotspot="tomas"]').click();
+    stage.querySelector('button[data-choice="1"]').click();
+    const accessHud = stage.querySelector('.veil-hud-col').textContent;
+    assert.match(accessHud, /05:30 auto-close sweep/);
+    assert.match(accessHud, /Quarantine times out at 05:30 with zero audit exposure\./);
+    assert.equal(accessHud.includes('TICKET CLOSED - BASELINE CONFIRMED'), false);
+
+    stage.querySelector('button[data-hotspot="access_exit"]').click();
+    stage.querySelector('button[data-hotspot="nadia"]').click();
+    stage.querySelector(`button[data-choice="${alcoveChoice}"]`).click();
+    stage.querySelector('button[data-hotspot="alcove_exit"]').click();
+
+    const liftHud = stage.querySelector('.veil-hud-col').textContent;
+    assert.match(
+      liftHud,
+      /Your Floor quarantine held until 05:30, then expired into the automated sweep, leaving Tomas with a closed receipt and zero human appeal\./,
+    );
+
+    game.destroy();
+  }
+});
+
+test('avatar label YOU (T4) never collides with prop labels across Spaces 1-5 approaches and flips above at y >= 8', () => {
+  const { doc, win, stage } = createMiniDom();
+  const renderer = createVeilRenderer(stage, { doc, win, handlers: {} });
+  const ctx = renderer.canvas.getContext('2d');
+
+  // Verify Space 3 kiosk approach is cleanly moved to (6, 6)
+  const accessKiosk = ROOMS[2].hotspots.find((h) => h.id === 'kiosk');
+  assert.deepEqual(accessKiosk.approach, { x: 6, y: 6 });
+
+  function labelBox(text, x, y) {
+    const width = Math.ceil(text.length * 6);
+    return { x1: x, x2: x + width, y1: y - 9, y2: y + 1 };
+  }
+
+  function boxesOverlap(a, b) {
+    return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+  }
+
+  for (const room of ROOMS) {
+    const propLabels = new Set((room.props || []).map((p) => p.label));
+    for (const h of room.hotspots) {
+      if (!h.approach) continue;
+      ctx.calls.length = 0;
+      const state = { ...createInitialState(h.approach), room: room.index };
+      renderer.renderCanvas({
+        room,
+        state,
+        view: deriveView(state),
+        tick: 0,
+        reducedMotion: true,
+      });
+
+      const fillTexts = ctx.calls.filter((c) => c[0] === 'fillText');
+      const playerCall = fillTexts.find((c) => c[1] === 'YOU (T4)');
+      assert.ok(playerCall, `Missing YOU (T4) label in ${room.id} at ${h.id}`);
+      const playerBox = labelBox(playerCall[1], playerCall[2], playerCall[3]);
+
+      for (const [, text, x, y] of fillTexts) {
+        if (text === 'YOU (T4)' || !propLabels.has(text)) continue;
+        const propBox = labelBox(text, x, y);
+        assert.equal(
+          boxesOverlap(playerBox, propBox),
+          false,
+          `Label collision in ${room.id} at hotspot ${h.id} (${h.approach.x},${h.approach.y}): YOU (T4) ${JSON.stringify(playerBox)} overlaps ${text} ${JSON.stringify(propBox)}`,
+        );
+      }
+
+      if (room.id === 'access' && h.id === 'kiosk') {
+        const kioskCall = fillTexts.find((c) => c[1] === 'KIOSK [A]');
+        assert.ok(kioskCall, 'Expected KIOSK [A] label in Space 3');
+        // Kiosk row py is 4 * 30 = 120 -> above kiosk is py - 6 = 114
+        assert.equal(kioskCall[3], 114, `Expected KIOSK [A] drawn above kiosk at y=114, got ${kioskCall[3]}`);
+      }
+    }
+  }
+
+  // Avatar near bottom wall (y = 8) flips YOU (T4) above avatar at ay - 8 so it never clips bottom wall (y=276)
+  ctx.calls.length = 0;
+  const bottomState = { ...createInitialState({ x: 5, y: 8 }), room: 4 };
+  renderer.renderCanvas({
+    room: ROOMS[4],
+    state: bottomState,
+    view: deriveView(bottomState),
+    tick: 0,
+    reducedMotion: true,
+  });
+  const bottomPlayerCall = ctx.calls.find((c) => c[0] === 'fillText' && c[1] === 'YOU (T4)');
+  assert.ok(bottomPlayerCall, 'Expected YOU (T4) label at bottom row y=8');
+  const expectedAy = 8 * 30 + Math.floor((30 - 16) / 2); // 247
+  assert.equal(bottomPlayerCall[3], expectedAy - 8, 'Expected YOU (T4) drawn above avatar at ay - 8 when y >= 8');
+  assert.ok(bottomPlayerCall[3] < 276, 'Expected YOU (T4) strictly inside bottom wall');
+
+  renderer.destroy();
 });
