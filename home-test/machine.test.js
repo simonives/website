@@ -44,28 +44,32 @@ describe('nextState', () => {
     });
   });
 
-  it('escape does nothing without fromGame', () => {
-    const result = nextState('site', 'escape', { fromGame: false });
+  it('escape from game lifts the Veil to site via push-site', () => {
+    const result = nextState('game', 'escape', { fromGame: false });
     assert.deepEqual(result, {
       state: 'site',
-      historyOp: 'none',
-      fromGame: false,
-    });
-
-    const defaultCtx = nextState('site', 'escape');
-    assert.deepEqual(defaultCtx, {
-      state: 'site',
-      historyOp: 'none',
-      fromGame: false,
+      historyOp: 'push-site',
+      fromGame: true,
     });
   });
 
-  it('escape with fromGame returns to game via back', () => {
-    const result = nextState('site', 'escape', { fromGame: true });
-    assert.deepEqual(result, {
-      state: 'game',
-      historyOp: 'back',
+  it('escape from site does not bounce back to game regardless of fromGame', () => {
+    assert.deepEqual(nextState('site', 'escape', { fromGame: false }), {
+      state: 'site',
+      historyOp: 'none',
       fromGame: false,
+    });
+
+    assert.deepEqual(nextState('site', 'escape'), {
+      state: 'site',
+      historyOp: 'none',
+      fromGame: false,
+    });
+
+    assert.deepEqual(nextState('site', 'escape', { fromGame: true }), {
+      state: 'site',
+      historyOp: 'none',
+      fromGame: true,
     });
   });
 
@@ -125,8 +129,8 @@ describe('nextState', () => {
       { state: 'game', historyOp: 'none', fromGame: false },
     );
     assert.deepEqual(
-      nextState('game', 'escape', { fromGame: true }),
-      { state: 'game', historyOp: 'none', fromGame: true },
+      nextState('site', 'escape', { fromGame: true }),
+      { state: 'site', historyOp: 'none', fromGame: true },
     );
   });
 });

@@ -4,14 +4,14 @@
   <!-- Tier 1: AI & Machine-Readable Entry Points -->
   <url>
     <loc>https://simonives.com/llms.txt</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
   <url>
     <loc>https://simonives.com/simonives.md</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -19,35 +19,35 @@
   <!-- Tier 2: Core Editorial Pages -->
   <url>
     <loc>https://simonives.com/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
   <url>
     <loc>https://simonives.com/doctrine.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://simonives.com/track-record.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://simonives.com/now.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://simonives.com/governance.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -55,14 +55,14 @@
   <!-- Tier 3: Executive Resume and Global Skills Matrix -->
   <url>
     <loc>https://simonives.com/resume/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <url>
     <loc>https://simonives.com/resume/skills-matrix.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>

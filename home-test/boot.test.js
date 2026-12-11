@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { stateFromLocation } from '../home-machine.js';
 
 const BOOT_URL = new URL('../home-boot.js', import.meta.url);
+const HOME_GAME_CSS_URL = new URL('../home-game.css', import.meta.url);
 
 const LOCATION_TABLE = [
   { label: 'root path "/" with empty hash', pathname: '/', hash: '', expected: 'game' },
@@ -110,7 +111,7 @@ describe('home-boot.js', () => {
   });
 
   describe('4000ms failsafe', () => {
-    it('removes data-home after 4000ms when data-home-ready is absent', () => {
+    it('removes data-home and sets data-home-timeout after 4000ms when data-home-ready is absent', () => {
       const { attrs, timers } = runBoot({ pathname: '/', hash: '' });
       assert.equal(attrs.get('data-home'), 'game');
       assert.equal(timers.length, 1);
@@ -118,6 +119,7 @@ describe('home-boot.js', () => {
 
       timers[0].fn();
       assert.equal(attrs.has('data-home'), false);
+      assert.equal(attrs.has('data-home-timeout'), true);
     });
 
     it('keeps data-home after 4000ms when data-home-ready is present', () => {
@@ -129,6 +131,7 @@ describe('home-boot.js', () => {
       attrs.set('data-home-ready', '');
       timers[0].fn();
       assert.equal(attrs.get('data-home'), 'game');
+      assert.equal(attrs.has('data-home-timeout'), false);
     });
 
     it('does not schedule the failsafe timer when initial state is site', () => {
@@ -136,5 +139,11 @@ describe('home-boot.js', () => {
       assert.equal(attrs.get('data-home'), 'site');
       assert.equal(timers.length, 0);
     });
+  });
+
+  it('home-game.css uses pre-mount dimming scrim instead of visibility: hidden', () => {
+    const css = fs.readFileSync(HOME_GAME_CSS_URL, 'utf8');
+    assert.match(css, /html\[data-home="game"\]:not\(\[data-home-ready\]\)::after/);
+    assert.doesNotMatch(css, /visibility\s*:\s*hidden/i);
   });
 });

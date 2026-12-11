@@ -1,325 +1,532 @@
-import { PHRASES } from './content.js';
-import { createRider, stepRider } from './lib/physics.js';
-import { TRICK_NAMES, createTrickState, airPress, airRelease, startTrick, endGrab, stepTrick, judgeLanding } from './lib/tricks.js';
-import { createGround } from './lib/ground.js';
-import { lightNearest } from './lib/obstacles.js';
-import { extend, relay } from './lib/feed.js';
-import { createPressLatch } from './lib/press.js';
-import { PHASES, mixAt } from './lib/palette.js';
-import { speedAt, advanceClock } from './lib/difficulty.js';
-import { createLoop } from './lib/loop.js';
-import { createRenderer } from './lib/render.js';
-import { attachInput } from './lib/input.js';
-import { createA11y } from './lib/a11y.js';
-import { createAudio } from './lib/audio.js';
-import { autoInput } from './lib/auto.js';
+// After the Veil: Shell mount/unmount controller wiring engine, storage, audio, content, and renderer.
 
-const STEP = 1 / 60;
-const CAPTION_SECONDS = 5;
-const SLOW = 0.6; // speed factor after a bump
-const SLOW_SECONDS = 0.6;
+import {
+  createInitialState,
+  chooseSpaceOption,
+  unlockClue,
+  markEndingSeen,
+  moveToRoom,
+  stepPlayer,
+  deriveView,
+} from './engine.js';
+import { encodeSaveCode, decodeSaveCode, createStorage } from './storage.js';
+import { createVeilAudio, DEFAULT_MUSIC_URLS, DEFAULT_OVERLAY_URLS } from './audio.js';
+import { ROOMS, resolveHotspot, resolveChoiceOption } from './content.js';
+import { createVeilRenderer, CANVAS_WIDTH, CANVAS_HEIGHT } from './render.js';
 
-export function mountSkateGame(canvas, options = {}) {
-  const phrases = options.phrases || PHRASES;
-  const rng = options.rng || Math.random;
-  const root = canvas.parentElement;
-  const mq = globalThis.matchMedia ? globalThis.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  const opts = { reducedMotion: options.reducedMotion ?? !!(mq && mq.matches) };
-  const renderer = createRenderer(canvas, opts);
-  const audio = createAudio();
-  const a11y = createA11y(root, phrases);
+function isEditableFocus(doc) {
+  const active = doc?.activeElement;
+  if (!active || !active.tagName) return false;
+  return active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT';
+}
 
-  canvas.setAttribute('tabindex', '0');
-  canvas.setAttribute('role', 'application');
-  canvas.setAttribute('aria-roledescription', 'game');
-  canvas.setAttribute(
-    'aria-label',
-    `Skateboard game. Press Space or Up Arrow to ollie. Tap again in the air for a trick, hold to ${TRICK_NAMES.grab.toLowerCase()}, press again for a ${TRICK_NAMES.shoveit.toLowerCase()}. Left Arrow or Z for ${TRICK_NAMES.kickflip}, Right Arrow or X for ${TRICK_NAMES.shoveit}, Down Arrow or C for ${TRICK_NAMES.grab}, V for ${TRICK_NAMES.grind}. P pauses, M toggles sound. There is no way to fail.`,
-  );
-
-  const s = {
-    rider: createRider(),
-    trick: createTrickState(),
-    obstacles: [],
-    ground: createGround([]),
-    genTo: 0,
-    simT: 0,
-    rideT: 0, // difficulty clock, seconds of riding
-    caption: null,
-    captionUntil: 0,
-    slowUntil: 0,
-    press: createPressLatch(),
-    auto: false,
-    phaseIdx: 0,
-    prevIdx: 0,
-    phaseStart: -1,
-    cameraY: 0,
-  };
-  const why = { user: !!opts.reducedMotion, hidden: false, offscreen: false };
-  let loop = createLoop();
-  let raf = 0;
-  let grabTimer = 0;
-  let destroyed = false;
-
-  // ----- controls -----
-  const controls = document.createElement('div');
-  controls.className = 'skate-controls';
-  controls.setAttribute('role', 'group');
-  controls.setAttribute('aria-label', 'Game controls');
-  function button(label, onClick, pressed) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = label;
-    if (pressed !== undefined) b.setAttribute('aria-pressed', String(pressed));
-    b.addEventListener('click', onClick);
-    controls.append(b);
-    return b;
+function isHiddenOrInert(el) {
+  if (!el) return false;
+  if (typeof el.closest === 'function' && el.closest('[hidden], [inert]')) {
+    return true;
   }
-  const pauseBtn = button('Pause', () => setUserPaused(!why.user));
-  const soundBtn = button('Sound off', () => toggleSound(), false);
-  const autoBtn = button('Auto-ride', () => {
-    s.auto = !s.auto;
-    autoBtn.setAttribute('aria-pressed', String(s.auto));
-  }, false);
-  const motionBtn = button('Calm motion', () => {
-    applyMotion(!opts.reducedMotion, { fromSystem: false });
-  }, opts.reducedMotion);
-  button(TRICK_NAMES.kickflip, () => doTrick('kickflip'));
-  button(TRICK_NAMES.shoveit, () => doTrick('shoveit'));
-  const grabBtn = button(TRICK_NAMES.grab, (e) => {
-    // A keyboard activation has no press and release, so it grabs for a moment.
-    if (e.detail === 0) {
-      doTrick('grab');
-      clearTimeout(grabTimer);
-      grabTimer = setTimeout(() => {
-        grabTimer = 0;
-        releaseGrab();
-      }, 450);
+  let cur = el;
+  while (cur) {
+    if (cur.hidden || cur.inert || cur.hasAttribute?.('hidden') || cur.hasAttribute?.('inert')) {
+      return true;
     }
-  });
-  button(TRICK_NAMES.grind, () => doTrick('grind'));
-  grabBtn.addEventListener('pointerdown', () => doTrick('grab'));
-  for (const t of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) grabBtn.addEventListener(t, releaseGrab);
-  canvas.after(controls);
-
-  function syncButtons() {
-    pauseBtn.textContent = why.user ? 'Resume' : 'Pause';
-    motionBtn.setAttribute('aria-pressed', String(opts.reducedMotion));
+    cur = cur.parentElement;
   }
+  return false;
+}
 
-  // ----- helpers -----
-  const running = () => !why.user && !why.hidden && !why.offscreen;
-  const airborne = () => !s.rider.grounded;
-
-  function schedule() {
-    if (!raf && !destroyed) raf = requestAnimationFrame(tick);
+function resolveReducedMotion(win, override) {
+  if (typeof override === 'boolean') return override;
+  try {
+    return Boolean(win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  } catch {
+    return false;
   }
+}
 
-  function setUserPaused(v) {
-    why.user = v;
-    syncButtons();
-    refresh();
-  }
+export function mountVeilGame(stageEl, options = {}) {
+  const doc = options.doc || globalThis.document;
+  const win = options.win || globalThis.window;
+  const storage = options.storage || createStorage();
+  const audio =
+    options.audio ||
+    createVeilAudio({
+      musicUrls: DEFAULT_MUSIC_URLS,
+      overlayUrls: DEFAULT_OVERLAY_URLS,
+    });
+  const onLiftVeil = typeof options.onLiftVeil === 'function' ? options.onLiftVeil : () => {};
+  const reducedMotion = resolveReducedMotion(win, options.reducedMotion);
 
-  function refresh() {
-    loop = createLoop();
-    if (running()) {
-      audio.resume();
-      schedule();
-    } else {
-      audio.suspend();
-      render();
-    }
-  }
-
-  async function toggleSound() {
-    if (audio.isOn()) {
-      audio.disable();
-      soundBtn.textContent = 'Sound off';
-      soundBtn.setAttribute('aria-pressed', 'false');
-    } else if (await audio.enable()) {
-      if (destroyed) {
-        audio.disable();
-        return;
+  const loaded = storage.load();
+  let state = loaded
+    ? {
+        ...loaded,
+        player: { ...(ROOMS[loaded.room]?.spawn || ROOMS[0].spawn) },
       }
-      soundBtn.textContent = 'Sound on';
-      soundBtn.setAttribute('aria-pressed', 'true');
-      if (!running()) audio.suspend();
-    } else if (!destroyed) a11y.announce('Sound is not available in this browser.');
-  }
+    : createInitialState(ROOMS[0].spawn);
 
-  function doTrick(kind) {
-    if (!running()) return;
-    s.trick = startTrick(s.trick, kind, airborne());
-  }
+  let activeHotspotId = null;
+  let notice = null;
+  let drawerOpen = false;
+  let saveMessage = '';
+  let paused = false;
+  let destroyed = false;
+  let tick = 0;
+  let rafId = 0;
+  let suspendTimer = 0;
+  let liftingAudio = false;
 
-  function releaseGrab() {
-    if (grabTimer) {
-      clearTimeout(grabTimer);
-      grabTimer = 0;
-    }
-    s.trick = endGrab(s.trick);
-  }
-
-  function overGrindable() {
-    const surf = s.ground.surface(s.rider.x, s.rider.y);
-    return surf === 'rail' || surf === 'ledge';
-  }
-
-  function control(down) {
-    if (down && !running() && why.user) setUserPaused(false);
-    if (down) {
-      s.press.press();
-      if (!running()) return;
-      s.trick = airPress(s.trick, airborne());
-    } else {
-      s.press.release();
-      s.trick = airRelease(s.trick, rng, overGrindable());
+  function clearSuspendTimer() {
+    if (suspendTimer) {
+      clearTimeout(suspendTimer);
+      suspendTimer = 0;
     }
   }
 
-  function rebuildGround() {
-    s.ground = createGround(s.obstacles);
+  function currentRoom() {
+    return ROOMS[state.room] || ROOMS[0];
   }
 
-  function extendObstacles(x) {
-    const n = extend({ obstacles: s.obstacles, genTo: s.genTo }, x, phrases, opts.reducedMotion);
-    if (n.obstacles === s.obstacles && n.genTo === s.genTo) return;
-    s.obstacles = n.obstacles;
-    s.genTo = n.genTo;
-    rebuildGround();
+  function activeHotspotObj() {
+    if (!activeHotspotId) return null;
+    return currentRoom().hotspots.find((h) => h.id === activeHotspotId) || null;
   }
 
-  function landed(angle) {
-    const j = judgeLanding(s.trick, angle, Math.atan(s.ground.slope(s.rider.x)), s.rider.grinding);
-    s.trick = j.trickState;
-    audio.land();
-    if (!j.clean) return;
-    if (options.onTrick) options.onTrick({ trick: j.trick, streak: s.trick.streak });
-    const ob = lightNearest(s.obstacles, s.rider.x);
-    if (!ob) {
-      if (!s.auto) a11y.announce(`Clean ${TRICK_NAMES[j.trick].toLowerCase()}.`);
-      return;
-    }
-    s.caption = ob.sentence;
-    s.captionUntil = s.simT + CAPTION_SECONDS;
-    audio.chime();
-    a11y.announce(ob.sentence);
-    const p = phrases.find((x) => x.id === ob.id);
-    if (p && options.onReveal) options.onReveal(p);
+  function persist() {
+    storage.save(state);
   }
 
-  function step() {
-    s.simT += STEP;
-    const speed = speedAt(s.rideT, opts.reducedMotion) * (s.simT < s.slowUntil ? SLOW : 1);
-    let ollieDown = s.press.take(s.rider.grounded);
-    if (s.auto) {
-      const a = autoInput({ rider: s.rider, obstacles: s.obstacles, speed });
-      ollieDown = a.ollieDown;
-      if (a.trick && !s.trick.attempted) s.trick = startTrick(s.trick, a.trick, airborne());
-    }
-    const wasGrounded = s.rider.grounded;
-    const wasHeld = s.rider.ollieHeld;
-    const prevAngle = s.rider.angle;
-    s.rider = stepRider(s.rider, { ollieDown }, STEP, speed, s.ground);
-    if (s.rider.ollied) {
-      s.prevIdx = s.phaseIdx;
-      s.phaseIdx = (s.phaseIdx + 1) % PHASES.length;
-      s.phaseStart = s.simT;
-      audio.pop();
-    }
-    const hit = s.rider.hit === 'wall';
-    if (hit) {
-      if (!s.auto && wasGrounded && ollieDown && !wasHeld) s.press.requeue();
-      s.slowUntil = s.simT + SLOW_SECONDS;
-      audio.land();
-    }
-    s.rideT = advanceClock(s.rideT, STEP, true, hit);
-    s.trick = stepTrick(s.trick, STEP);
-    if (!wasGrounded && s.rider.grounded) landed(prevAngle);
-    if (s.caption && s.simT > s.captionUntil) s.caption = null;
-    extendObstacles(s.rider.x);
-    s.cameraY += (Math.max(0, s.rider.y - 80) - s.cameraY) * 0.1;
-    audio.setSpeed(speed / 640);
-  }
-
-  function render() {
-    renderer.draw({
-      rider: s.rider,
-      trick: s.trick,
-      obstacles: s.obstacles,
-      phase: { from: PHASES[s.prevIdx], to: PHASES[s.phaseIdx], mix: mixAt(s.simT - s.phaseStart, opts.reducedMotion) },
-      cameraX: s.rider.x,
-      cameraY: s.cameraY,
-      caption: s.caption,
-      paused: !running(),
+  function syncUi() {
+    if (destroyed) return;
+    const room = currentRoom();
+    const view = deriveView(state);
+    renderer.update({
+      room,
+      state,
+      view,
+      activeHotspot: resolveHotspot(activeHotspotObj(), state, view),
+      notice,
+      saveCode: encodeSaveCode(state),
+      soundOn: audio.isOn(),
+      drawerOpen,
+      saveMessage,
+      tick,
+      reducedMotion,
     });
   }
 
-  function tick(now) {
-    raf = 0;
-    if (!running()) return render();
-    const n = loop.advance(now);
-    for (let i = 0; i < n; i++) step();
-    render();
-    schedule();
+  function enterRoom(targetIndex) {
+    const targetRoom = ROOMS[targetIndex] || ROOMS[0];
+    state = moveToRoom(state, targetIndex, targetRoom);
+    activeHotspotId = null;
+    notice = null;
+    if (targetRoom.id === 'lift') {
+      const view = deriveView(state);
+      state = markEndingSeen(state, view.endingKey, view.hasMirror);
+    }
+    persist();
+    syncUi();
+    renderer.focusHud();
+    renderer.announce(`Entered ${targetRoom.name}.`);
   }
 
-  // ----- wiring -----
-  extendObstacles(0);
-  const detachInput = attachInput(canvas, {
-    control,
-    trick: doTrick,
-    trickEnd: releaseGrab,
-    pause: () => setUserPaused(!why.user),
-    mute: toggleSound,
+  function activateHotspot(hotspotId) {
+    const room = currentRoom();
+    const hotspot = room.hotspots.find((h) => h.id === hotspotId);
+    if (!hotspot) return;
+
+    if (hotspot.approach) {
+      state = { ...state, player: { x: hotspot.approach.x, y: hotspot.approach.y } };
+    }
+
+    if (hotspot.kind === 'exit') {
+      const needsChoice =
+        hotspot.requiresChoice &&
+        room.choiceIndex !== null &&
+        room.choiceIndex !== undefined &&
+        state.choices[room.choiceIndex] === 0;
+      if (needsChoice) {
+        notice = hotspot.blockedProse?.[0] || 'Complete your shift decision before exiting.';
+        activeHotspotId = hotspot.id;
+        audio.playVariance();
+        persist();
+        syncUi();
+        renderer.focusHotspot(hotspot.id);
+        renderer.announce(notice);
+        return;
+      }
+      audio.playTurnstile();
+      enterRoom(hotspot.targetRoom);
+      return;
+    }
+
+    activeHotspotId = hotspot.id;
+    notice = null;
+    const resolved = resolveHotspot(hotspot, state, deriveView(state));
+    let clueNote = '';
+    if (resolved.clue) {
+      const prevClues = state.clues;
+      state = unlockClue(state, resolved.clue);
+      if (state.clues !== prevClues) {
+        clueNote = ' Evidence logged.';
+      }
+    }
+    audio.playBlip();
+    persist();
+    syncUi();
+    const openedChoices =
+      Boolean(hotspot.opensChoice && room.choicePrompt) &&
+      room.choiceIndex !== null &&
+      room.choiceIndex !== undefined &&
+      state.choices[room.choiceIndex] === 0;
+    if (openedChoices) {
+      renderer.focusFirstChoice();
+    } else {
+      renderer.focusHotspot(hotspot.id);
+    }
+    renderer.announce(`Inspected ${hotspot.label}.${clueNote}`);
+  }
+
+  function selectChoice(option) {
+    const room = currentRoom();
+    if (room.choiceIndex === null || room.choiceIndex === undefined) return;
+    const prev = state.choices[room.choiceIndex];
+    if (prev !== 0) return;
+
+    state = chooseSpaceOption(state, room.choiceIndex, option);
+    notice = null;
+    if (option === 2) {
+      audio.playBurden();
+      audio.playVariance();
+    } else {
+      audio.playCompliant();
+    }
+    persist();
+    syncUi();
+    renderer.focusHud();
+    const picked = resolveChoiceOption(
+      room.choicePrompt?.options?.find((o) => o.option === option),
+      state,
+      deriveView(state),
+    );
+    renderer.announce(
+      picked ? `Choice recorded: ${picked.recordedTag || picked.tag}.` : 'Shift choice recorded.',
+    );
+  }
+
+  function toggleSound() {
+    if (audio.isOn()) {
+      clearSuspendTimer();
+      audio.disable();
+      syncUi();
+      renderer.announce('Sound off.');
+      return;
+    }
+    Promise.resolve(audio.enable()).then((enabled) => {
+      if (destroyed) return;
+      if (paused && enabled) {
+        audio.suspend();
+      }
+      syncUi();
+      renderer.announce(enabled ? 'Sound on.' : 'Sound unavailable.');
+    });
+  }
+
+  function openDrawer() {
+    drawerOpen = true;
+    saveMessage = '';
+    syncUi();
+    renderer.saveInput.value = '';
+    renderer.saveInput.focus();
+    renderer.announce('Save code drawer opened.');
+  }
+
+  function closeDrawer({ restoreFocus = true } = {}) {
+    if (!drawerOpen) return false;
+    drawerOpen = false;
+    saveMessage = '';
+    syncUi();
+    if (restoreFocus) renderer.saveBtn.focus();
+    renderer.announce('Save code drawer closed.');
+    return true;
+  }
+
+  function toggleDrawer() {
+    if (drawerOpen) closeDrawer({ restoreFocus: true });
+    else openDrawer();
+  }
+
+  function copySaveCode() {
+    const code = encodeSaveCode(state);
+    const clip = globalThis.navigator?.clipboard;
+    if (clip && typeof clip.writeText === 'function') {
+      Promise.resolve(clip.writeText(code))
+        .then(() => {
+          if (destroyed) return;
+          saveMessage = `Copied ${code} to clipboard.`;
+          syncUi();
+          renderer.announce(saveMessage);
+        })
+        .catch(() => {
+          if (destroyed) return;
+          saveMessage = `Save code ready: ${code}`;
+          syncUi();
+        });
+    } else {
+      saveMessage = `Save code ready: ${code}`;
+      syncUi();
+    }
+  }
+
+  function loadSaveCode(raw) {
+    const result = decodeSaveCode(raw);
+    if (!result.ok) {
+      saveMessage = result.error;
+      syncUi();
+      renderer.announce(result.error);
+      return;
+    }
+    const targetRoom = ROOMS[result.state.room] || ROOMS[0];
+    state = {
+      ...result.state,
+      player: { ...targetRoom.spawn },
+    };
+    activeHotspotId = null;
+    notice = null;
+    drawerOpen = false;
+    saveMessage = '';
+    persist();
+    audio.playTurnstile();
+    syncUi();
+    renderer.focusHud();
+    renderer.announce(`Restored shift at ${targetRoom.name}.`);
+  }
+
+  function clearLocalSave() {
+    storage.clear();
+    state = createInitialState(ROOMS[0].spawn);
+    activeHotspotId = null;
+    notice = null;
+    saveMessage = 'Local save cleared.';
+    syncUi();
+    renderer.announce('Local save cleared.');
+  }
+
+  function replayShift() {
+    const keepEndings = state.endingsSeen;
+    state = { ...createInitialState(ROOMS[0].spawn), endingsSeen: keepEndings };
+    activeHotspotId = null;
+    notice = null;
+    audio.playTurnstile();
+    persist();
+    syncUi();
+    renderer.focusHud();
+    renderer.announce('New shift started at The Turnstile.');
+  }
+
+  function liftVeil() {
+    const soundActive = audio.isOn();
+    if (soundActive) {
+      liftingAudio = true;
+      audio.playLift();
+    }
+    try {
+      onLiftVeil();
+    } finally {
+      liftingAudio = false;
+    }
+  }
+
+  function movePlayer(dx, dy) {
+    const room = currentRoom();
+    const next = stepPlayer(state, dx, dy, room);
+    if (next === state) return;
+    state = next;
+    persist();
+    renderer.renderCanvas({
+      room,
+      state,
+      view: deriveView(state),
+      tick,
+      reducedMotion,
+    });
+  }
+
+  function findNearbyHotspot(tx, ty, maxDist = 2) {
+    const room = currentRoom();
+    let best = null;
+    let bestDist = Infinity;
+    for (const h of room.hotspots) {
+      const points = [{ x: h.x, y: h.y }, ...(h.altCoords || [])];
+      for (const pt of points) {
+        const d = Math.abs(pt.x - tx) + Math.abs(pt.y - ty);
+        if (d <= maxDist && d < bestDist) {
+          best = h;
+          bestDist = d;
+        }
+      }
+    }
+    return best;
+  }
+
+  const renderer = createVeilRenderer(stageEl, {
+    doc,
+    win,
+    handlers: {
+      onToggleSound: toggleSound,
+      onToggleSave: toggleDrawer,
+      onCloseDrawer: () => closeDrawer({ restoreFocus: true }),
+      onCopySave: copySaveCode,
+      onLoadSave: loadSaveCode,
+      onClearSave: clearLocalSave,
+      onLiftVeil: liftVeil,
+      onHotspot: activateHotspot,
+      onChoice: selectChoice,
+      onReplayShift: replayShift,
+    },
   });
 
-  const onVisibility = () => { why.hidden = document.hidden; refresh(); };
-  document.addEventListener('visibilitychange', onVisibility);
-  const io = 'IntersectionObserver' in globalThis
-    ? new IntersectionObserver((entries) => { why.offscreen = !entries[entries.length - 1].isIntersecting; refresh(); })
-    : null;
-  if (io) io.observe(canvas);
-  const ro = 'ResizeObserver' in globalThis ? new ResizeObserver(() => { renderer.resize(); if (!running()) render(); }) : null;
-  if (ro) ro.observe(canvas);
-  function applyMotion(reduced, { fromSystem } = {}) {
-    opts.reducedMotion = !!reduced;
-    if (fromSystem && opts.reducedMotion) why.user = true;
-    // Re-lay the obstacles ahead of the rider with the new difficulty setting.
-    const n = relay({ obstacles: s.obstacles, genTo: s.genTo }, s.rider.x, phrases, opts.reducedMotion);
-    s.obstacles = n.obstacles;
-    s.genTo = n.genTo;
-    rebuildGround();
-    syncButtons();
-    refresh();
-    a11y.announce(opts.reducedMotion ? 'Calm motion on.' : 'Full motion on.');
+  function onCanvasClick(e) {
+    const rect = renderer.canvas.getBoundingClientRect();
+    if (!rect || !rect.width || !rect.height) return;
+    const room = currentRoom();
+    const cellW = CANVAS_WIDTH / (room.width || 12);
+    const cellH = CANVAS_HEIGHT / (room.height || 10);
+    const cx = ((e.clientX - rect.left) / rect.width) * CANVAS_WIDTH;
+    const cy = ((e.clientY - rect.top) / rect.height) * CANVAS_HEIGHT;
+    const tx = Math.floor(cx / cellW);
+    const ty = Math.floor(cy / cellH);
+
+    const nearby = findNearbyHotspot(tx, ty, 1);
+    if (nearby) {
+      activateHotspot(nearby.id);
+      return;
+    }
+
+    const dx = Math.sign(tx - state.player.x);
+    const dy = Math.sign(ty - state.player.y);
+    if (dx !== 0) movePlayer(dx, 0);
+    else if (dy !== 0) movePlayer(0, dy);
   }
 
-  const onMotion = (e) => applyMotion(e.matches, { fromSystem: true });
-  if (mq && mq.addEventListener) mq.addEventListener('change', onMotion);
+  function onRootKeyDown(e) {
+    if (paused || destroyed || drawerOpen || isEditableFocus(doc)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (isHiddenOrInert(renderer.root)) return;
+    if (renderer.hudCol && typeof renderer.hudCol.contains === 'function' && renderer.hudCol.contains(doc.activeElement)) {
+      return;
+    }
+    const key = e.key;
+    if (key === 'ArrowUp' || key === 'w' || key === 'W') {
+      e.preventDefault();
+      movePlayer(0, -1);
+    } else if (key === 'ArrowDown' || key === 's' || key === 'S') {
+      e.preventDefault();
+      movePlayer(0, 1);
+    } else if (key === 'ArrowLeft' || key === 'a' || key === 'A') {
+      e.preventDefault();
+      movePlayer(-1, 0);
+    } else if (key === 'ArrowRight' || key === 'd' || key === 'D') {
+      e.preventDefault();
+      movePlayer(1, 0);
+    } else if ((key === 'Enter' || key === ' ') && doc.activeElement === renderer.canvas) {
+      e.preventDefault();
+      const nearby = findNearbyHotspot(state.player.x, state.player.y, 2);
+      if (nearby) activateHotspot(nearby.id);
+    }
+  }
 
-  renderer.resize();
-  syncButtons();
-  refresh();
+  renderer.canvas.addEventListener('click', onCanvasClick);
+  if (doc && typeof doc.addEventListener === 'function') {
+    doc.addEventListener('keydown', onRootKeyDown);
+  }
+
+  function frame() {
+    if (paused || destroyed || reducedMotion) {
+      rafId = 0;
+      return;
+    }
+    tick += 1;
+    renderer.renderCanvas({
+      room: currentRoom(),
+      state,
+      view: deriveView(state),
+      tick,
+      reducedMotion,
+    });
+    if (typeof win?.requestAnimationFrame === 'function') {
+      rafId = win.requestAnimationFrame(frame);
+    }
+  }
+
+  function startLoop() {
+    if (paused || destroyed || reducedMotion || rafId) return;
+    if (typeof win?.requestAnimationFrame === 'function') {
+      rafId = win.requestAnimationFrame(frame);
+    }
+  }
+
+  function stopLoop() {
+    if (rafId && typeof win?.cancelAnimationFrame === 'function') {
+      win.cancelAnimationFrame(rafId);
+    }
+    rafId = 0;
+  }
+
+  syncUi();
+  startLoop();
 
   return {
-    pause() { setUserPaused(true); },
-    resume() { setUserPaused(false); },
-    isPaused() { return why.user; },
+    pause() {
+      if (paused || destroyed) return;
+      paused = true;
+      stopLoop();
+      clearSuspendTimer();
+      if (liftingAudio && audio.isOn()) {
+        suspendTimer = setTimeout(() => {
+          suspendTimer = 0;
+          if (paused && !destroyed) audio.suspend();
+        }, 650);
+      } else {
+        audio.suspend();
+      }
+    },
+    resume() {
+      if (!paused || destroyed) return;
+      paused = false;
+      clearSuspendTimer();
+      renderer.refreshPalette();
+      audio.resume();
+      syncUi();
+      startLoop();
+    },
+    isPaused() {
+      return paused;
+    },
+    handleEscape() {
+      if (destroyed) return false;
+      if (drawerOpen) {
+        closeDrawer({ restoreFocus: true });
+        return true;
+      }
+      liftVeil();
+      return true;
+    },
+    getState() {
+      return state;
+    },
     destroy() {
+      if (destroyed) return;
       destroyed = true;
-      cancelAnimationFrame(raf);
-      clearTimeout(grabTimer);
-      grabTimer = 0;
-      detachInput();
-      document.removeEventListener('visibilitychange', onVisibility);
-      if (io) io.disconnect();
-      if (ro) ro.disconnect();
-      if (mq && mq.removeEventListener) mq.removeEventListener('change', onMotion);
+      paused = true;
+      stopLoop();
+      clearSuspendTimer();
+      renderer.canvas.removeEventListener('click', onCanvasClick);
+      if (doc && typeof doc.removeEventListener === 'function') {
+        doc.removeEventListener('keydown', onRootKeyDown);
+      }
       audio.disable();
-      a11y.destroy();
-      controls.remove();
+      renderer.destroy();
     },
   };
 }

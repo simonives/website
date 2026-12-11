@@ -1123,10 +1123,10 @@ body.no-scroll { overflow: hidden; }
 }
 
 /* ============================================================
-   Skate link: returns to the homepage game. Static on inner pages,
-   injected by home-game.js on the homepage.
+   Veil link: enters After the Veil on the homepage. Static on inner
+   pages, injected by home-game.js on the homepage.
    ============================================================ */
-.skate-link {
+.veil-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1139,34 +1139,43 @@ body.no-scroll { overflow: hidden; }
   line-height: 1.2;
   letter-spacing: .01em;
   color: var(--md-sys-color-primary);
+  text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
   transition: background-color var(--md-motion-short) var(--md-motion-standard),
               color var(--md-motion-short) var(--md-motion-standard);
 }
-.skate-link:hover {
+.veil-link:hover {
   background: rgba(var(--md-state-rgb), var(--md-state-hover));
   color: var(--md-sys-color-primary);
   opacity: 1;
 }
-.skate-link:active {
+.veil-link:active {
   background: rgba(var(--md-state-rgb), var(--md-state-pressed));
+}
+.veil-link:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+  border-radius: var(--md-shape-full);
 }
 @media (max-width: 1024px) {
   .site-header nav.container {
     gap: var(--space-3);
   }
-  .skate-link {
+  .veil-link {
     padding: 6px 10px;
     font-size: 13px;
   }
 }
-.skate-closing {
+.veil-closing {
   margin: var(--space-8, 3rem) auto 0;
   text-align: center;
   font-family: var(--font-body);
 }
-.skate-closing a {
+.veil-closing a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--md-sys-color-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1178,5 +1187,5 @@ body.no-scroll { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skate-link { transition: none; }
+  .veil-link { transition: none; }
 }

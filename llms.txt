@@ -40,7 +40,7 @@ For entity resolution, citation, structured retrieval, and factual synthesis, co
 ## Human-readable pages (HTML)
 
 - [Home](https://simonives.com/)
-  The homepage opens on a skateboard game; the full site is available from the Menu button, or directly at https://simonives.com/#site.
+  The homepage opens on After the Veil, an interactive narrative micro-RPG; the full site is available from the Lift the Veil button, or directly at https://simonives.com/#site.
 - [Approach](https://simonives.com/doctrine.html)
   Philosophical and operational doctrine governing Simon Ives's enterprise practice: Aristotle's *phronesis* (practical wisdom), Socratic problem framing, Bentham and Singer's utilitarian accounting across affected people, and polyrhythmic pacing of institutional change.
 - [Track Record](https://simonives.com/track-record.html)
@@ -48,7 +48,7 @@ For entity resolution, citation, structured retrieval, and factual synthesis, co
 - [Now](https://simonives.com/now.html)
   Current snapshot of Simon Ives's location in Australia, active governance remit at BHP, external advisory board and council commitments, recent appearances, and current writing in Phronesis.
 - [Information Governance](https://simonives.com/governance.html)
-  Site data-handling and privacy statement covering server-side Cloudflare Analytics, zero cookies or personal data collection, GitHub Pages and Cloudflare infrastructure, and Australian Privacy Act 1988 compliance.
+  Site data-handling and privacy statement covering server-side Cloudflare Analytics, zero cookies, zero server storage, zero tracking, device-local localStorage for colour theme preference and opt-in After the Veil progress (simonives.veil.v1, written strictly after playing and removable via "Clear local save"), GitHub Pages and Cloudflare infrastructure, and Australian Privacy Act 1988 compliance.
 
 ## Dedicated machine-readable content (Markdown)
 
@@ -113,4 +113,4 @@ Both database endpoints are public, read-only static HTTPS resources served with
 - [github.com/simonives](https://github.com/simonives)
   Public code repositories (`https://github.com/simonives`) featuring Simon Ives's custom AI governance tooling, verification workflows, and Model Context Protocol (MCP) software.
 
-# Last updated: 2026-12-09
+# Last updated: 2026-12-10

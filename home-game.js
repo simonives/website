@@ -1,6 +1,5 @@
 import { stateFromLocation, nextState } from './home-machine.js';
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const SITE_SELECTORS = ['.site-header', 'main', '.engage-section', 'footer', '.skip-link'];
 
 export function isHomepagePath(pathname) {
@@ -18,28 +17,6 @@ export function isPlainLeftClick(event) {
   );
 }
 
-function createHamburgerSvg(doc) {
-  const svg = doc.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('width', '24');
-  svg.setAttribute('height', '24');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
-
-  for (const y of ['6', '12', '18']) {
-    const line = doc.createElementNS(SVG_NS, 'line');
-    line.setAttribute('x1', '4');
-    line.setAttribute('y1', y);
-    line.setAttribute('x2', '20');
-    line.setAttribute('y2', y);
-    svg.append(line);
-  }
-  return svg;
-}
-
 export function initHomeGame(deps = {}) {
   const win = deps.win || window;
   const doc = deps.doc || document;
@@ -51,7 +28,8 @@ export function initHomeGame(deps = {}) {
 
   let currentState = stateFromLocation(loc.pathname, loc.hash);
   let wrapper = null;
-  let menuBtn = null;
+  let stageEl = null;
+  let skipLink = null;
   let liveRegion = null;
   let game = null;
   let gamePromise = null;
@@ -101,37 +79,22 @@ export function initHomeGame(deps = {}) {
     const skip = doc.createElement('a');
     skip.className = 'home-skip';
     skip.setAttribute('href', '#main-content');
-    skip.textContent = 'Skip the game and go to the site';
+    skip.textContent = 'Lift the Veil and go to simonives.com';
     skip.addEventListener('click', (e) => {
       e.preventDefault();
       transition('open-site');
     });
 
-    const menu = doc.createElement('button');
-    menu.className = 'home-menu';
-    menu.type = 'button';
-    menu.setAttribute('type', 'button');
-    const label = doc.createElement('span');
-    label.textContent = 'Menu';
-    menu.append(createHamburgerSvg(doc), label);
-    menu.addEventListener('click', () => {
-      transition('open-site');
-    });
-
     const stage = doc.createElement('div');
     stage.className = 'home-stage';
-    const canvas = doc.createElement('canvas');
-    canvas.setAttribute('tabindex', '0');
-    canvas.setAttribute('aria-label', 'Skateboard game');
-    stage.append(canvas);
 
     const live = doc.createElement('div');
-    live.className = 'skate-sr-only';
+    live.className = 'veil-sr-only';
     live.setAttribute('role', 'status');
     live.setAttribute('aria-live', 'polite');
 
-    root.append(skip, menu, stage, live);
-    return { wrapper: root, menuBtn: menu, canvas, liveRegion: live };
+    root.append(skip, stage, live);
+    return { wrapper: root, skipLink: skip, stage, liveRegion: live };
   }
 
   function ensureGame() {
@@ -141,21 +104,26 @@ export function initHomeGame(deps = {}) {
     gamePromise = Promise.resolve()
       .then(() => loadGame())
       .then((mod) => {
-        if (!mod || typeof mod.mountSkateGame !== 'function') {
-          throw new Error('mountSkateGame unavailable');
+        if (!mod || typeof mod.mountVeilGame !== 'function') {
+          throw new Error('mountVeilGame unavailable');
         }
         const built = buildWrapper();
         wrapper = built.wrapper;
-        menuBtn = built.menuBtn;
+        stageEl = built.stage;
+        skipLink = built.skipLink;
         liveRegion = built.liveRegion;
         doc.body.append(wrapper);
-        game = mod.mountSkateGame(built.canvas, {});
+        game = mod.mountVeilGame(built.stage, {
+          onLiftVeil: () => transition('open-site'),
+        });
+        markReady();
         return true;
       })
       .catch(() => {
         if (wrapper && typeof wrapper.remove === 'function') wrapper.remove();
         wrapper = null;
-        menuBtn = null;
+        stageEl = null;
+        skipLink = null;
         liveRegion = null;
         game = null;
         gamePromise = null;
@@ -168,6 +136,15 @@ export function initHomeGame(deps = {}) {
   function applySite({ focus = false } = {}) {
     doc.documentElement.dataset.home = 'site';
     setSiteInert(false);
+
+    let heading = null;
+    if (focus) {
+      heading = doc.querySelector('h1.hero-headline');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      }
+    }
 
     if (wrapper) {
       if (game && !wrapper.hidden) {
@@ -201,21 +178,12 @@ export function initHomeGame(deps = {}) {
       win.dispatchEvent(new Event('scroll'));
     }
 
-    if (focus) {
-      const heading = doc.querySelector('h1.hero-headline');
-      if (heading) {
-        heading.setAttribute('tabindex', '-1');
-        // The site was visibility:hidden a moment ago. Where a visitor has reduced motion, the stylesheet turns that
-        // into a near-instant transition, so the heading is not focusable until the next frames. Focus after them.
-        const focusHeading = () => {
+    if (heading && typeof win.requestAnimationFrame === 'function') {
+      win.requestAnimationFrame(() => {
+        if (currentState === 'site' && doc.activeElement !== heading) {
           heading.focus({ preventScroll: true });
-        };
-        if (typeof win.requestAnimationFrame === 'function') {
-          win.requestAnimationFrame(() => win.requestAnimationFrame(focusHeading));
-        } else {
-          focusHeading();
         }
-      }
+      });
     }
 
     markReady();
@@ -235,8 +203,10 @@ export function initHomeGame(deps = {}) {
     }
 
     if (focus) {
-      if (menuBtn) menuBtn.focus();
-      announce('Back to the game.');
+      const target =
+        (stageEl && stageEl.querySelector('.veil-btn--lift')) || skipLink;
+      if (target && typeof target.focus === 'function') target.focus();
+      announce('Entered After the Veil.');
     }
 
     markReady();
@@ -248,7 +218,6 @@ export function initHomeGame(deps = {}) {
       if (targetState === 'game') {
         const loaded = await ensureGame();
         if (token !== applyToken) return;
-        // The boot failsafe already showed the site to a visitor who waited too long; do not pull the game over it.
         const lateStart = opts.initial && doc.documentElement.hasAttribute('data-home-timeout');
         if (!loaded || lateStart) {
           currentState = 'site';
@@ -309,24 +278,24 @@ export function initHomeGame(deps = {}) {
     transition('play');
   }
 
-  function injectSkatingLinks() {
+  function injectVeilLinks() {
     const nav = doc.querySelector('.site-header nav.container');
-    if (nav && !nav.querySelector('.skate-link')) {
+    if (nav && !nav.querySelector('.veil-link')) {
       const link = doc.createElement('a');
-      link.className = 'skate-link';
+      link.className = 'veil-link';
       link.setAttribute('href', '/');
-      link.textContent = "I'd rather be skating";
+      link.textContent = 'Enter After the Veil';
       link.addEventListener('click', onPlayClick);
       nav.append(link);
     }
 
     const main = doc.querySelector('main');
-    if (main && !main.querySelector('.skate-closing')) {
+    if (main && !main.querySelector('.veil-closing')) {
       const p = doc.createElement('p');
-      p.className = 'skate-closing';
+      p.className = 'veil-closing';
       const link = doc.createElement('a');
       link.setAttribute('href', '/');
-      link.textContent = "I'd rather be skating";
+      link.textContent = 'Enter After the Veil';
       link.addEventListener('click', onPlayClick);
       p.append(link);
       main.append(p);
@@ -345,16 +314,20 @@ export function initHomeGame(deps = {}) {
   function onKeyDown(e) {
     try {
       if (e.defaultPrevented || e.key !== 'Escape') return;
-      if (currentState !== 'site') return;
-      if (!hist.state || !hist.state.fromGame) return;
-      if (doc.querySelector('.menu-toggle[aria-expanded="true"]')) return;
-      transition('escape');
+      if (currentState !== 'game') return;
+      if (game && typeof game.handleEscape === 'function') {
+        e.preventDefault();
+        game.handleEscape();
+      } else {
+        e.preventDefault();
+        transition('escape');
+      }
     } catch (_) {
       // Never throw to the page.
     }
   }
 
-  injectSkatingLinks();
+  injectVeilLinks();
   win.addEventListener('popstate', onPopState);
   doc.addEventListener('keydown', onKeyDown);
 
