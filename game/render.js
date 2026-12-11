@@ -1,0 +1,665 @@
+// After the Veil: Canvas 2D architectural renderer, narrative HUD, semantic hotspots, and save drawer.
+// Reads computed --veil-* CSS variables on mount; zero inline CSS mutations and zero hardcoded hex colours.
+
+import { SHIFT_STAMP, ENDINGS, BRIDGE_TEXT, MIRROR_TEXT } from './content.js';
+
+export const CANVAS_WIDTH = 480;
+export const CANVAS_HEIGHT = 300;
+export const TILE_SIZE = 30;
+
+const MATRIX_GLYPHS = '01HT04VEIL882';
+const MATRIX_EDGE_TEXT =
+  '01 48F // HT-04 // VEIL_STATE::ACTIVE // 4.2s_SLA // RAWLS_TEST // 01101010 // PRECINCT_04';
+
+function readTokens(win, rootEl) {
+  const styles = typeof win?.getComputedStyle === 'function' ? win.getComputedStyle(rootEl) : null;
+  const pick = (prop, fallback) => {
+    const val = styles?.getPropertyValue(prop)?.trim();
+    return val || fallback;
+  };
+  return {
+    void: pick('--veil-void', 'black'),
+    panel: pick('--veil-panel', 'black'),
+    slab: pick('--veil-slab', 'navy'),
+    white: pick('--veil-white', 'white'),
+    green: pick('--veil-green', 'lime'),
+    greenBright: pick('--veil-green-bright', 'lime'),
+    cyan: pick('--veil-cyan', 'cyan'),
+    pink: pick('--veil-pink', 'magenta'),
+    amber: pick('--veil-amber', 'orange'),
+    violet: pick('--veil-violet', 'violet'),
+    red: pick('--veil-red', 'red'),
+    fontMono: pick('--veil-font-mono', 'monospace'),
+  };
+}
+
+function makeEl(doc, tag, opts = {}) {
+  const el = doc.createElement(tag);
+  if (opts.className) el.className = opts.className;
+  if (opts.id) el.id = opts.id;
+  if (opts.text !== undefined) el.textContent = opts.text;
+  if (opts.attrs) {
+    for (const [k, v] of Object.entries(opts.attrs)) {
+      if (v !== undefined && v !== null) el.setAttribute(k, String(v));
+    }
+  }
+  return el;
+}
+
+function countBits(mask) {
+  let n = mask & 0x1f;
+  let total = 0;
+  while (n) {
+    total += n & 1;
+    n >>>= 1;
+  }
+  return total;
+}
+
+export function createVeilRenderer(stageEl, { doc, win, handlers = {} }) {
+  const scrim = makeEl(doc, 'div', { className: 'veil-scrim' });
+  const wrap = makeEl(doc, 'div', { className: 'veil-shell-wrap' });
+  const glow = makeEl(doc, 'div', { className: 'veil-fray-glow' });
+  const root = makeEl(doc, 'section', {
+    className: 'veil-root',
+    attrs: { 'aria-label': 'After the Veil interactive narrative' },
+  });
+
+  const matrixEdge = makeEl(doc, 'div', {
+    className: 'matrix-edge',
+    text: MATRIX_EDGE_TEXT,
+    attrs: { 'aria-hidden': 'true' },
+  });
+
+  // Top command bar
+  const topbar = makeEl(doc, 'header', { className: 'veil-topbar' });
+  const titleGroup = makeEl(doc, 'div', { className: 'veil-title-group' });
+  const title = makeEl(doc, 'h1', { className: 'veil-title', text: 'After the Veil' });
+  const tag = makeEl(doc, 'span', { className: 'veil-tag', text: SHIFT_STAMP });
+  titleGroup.append(title, tag);
+
+  const actions = makeEl(doc, 'div', { className: 'veil-actions' });
+  const soundBtn = makeEl(doc, 'button', {
+    className: 'veil-btn',
+    text: 'Sound: Off',
+    attrs: { type: 'button', 'data-action': 'toggle-sound', 'aria-pressed': 'false' },
+  });
+  const saveBtn = makeEl(doc, 'button', {
+    className: 'veil-btn',
+    text: 'Save: VEIL-000000',
+    attrs: {
+      type: 'button',
+      'data-action': 'toggle-save',
+      'aria-expanded': 'false',
+      'aria-controls': 'veil-save-drawer',
+    },
+  });
+  const liftBtn = makeEl(doc, 'button', {
+    className: 'veil-btn veil-btn--lift',
+    text: 'Lift the Veil -> simonives.com',
+    attrs: { type: 'button', 'data-action': 'lift-veil' },
+  });
+  actions.append(soundBtn, saveBtn, liftBtn);
+  topbar.append(titleGroup, actions);
+
+  // Accessible Save Code & Local Storage Drawer
+  const drawer = makeEl(doc, 'div', {
+    className: 'veil-drawer',
+    id: 'veil-save-drawer',
+    attrs: { role: 'region', 'aria-label': 'Save code and local storage', hidden: '' },
+  });
+  const drawerRow = makeEl(doc, 'div', { className: 'veil-drawer-row' });
+  const codeReadout = makeEl(doc, 'p', {
+    className: 'veil-drawer-code',
+    text: 'Current save code: VEIL-000000',
+  });
+  const copyBtn = makeEl(doc, 'button', {
+    className: 'veil-btn',
+    text: 'Copy code',
+    attrs: { type: 'button', 'data-action': 'copy-save' },
+  });
+  const closeDrawerBtn = makeEl(doc, 'button', {
+    className: 'veil-btn',
+    text: 'Close',
+    attrs: { type: 'button', 'data-action': 'close-drawer' },
+  });
+  drawerRow.append(codeReadout, copyBtn, closeDrawerBtn);
+
+  const saveForm = makeEl(doc, 'form', {
+    className: 'veil-save-form',
+    attrs: { 'data-action': 'load-save-form', novalidate: '' },
+  });
+  const saveLabel = makeEl(doc, 'label', {
+    className: 'veil-save-label',
+    text: 'Restore from save code',
+    attrs: { for: 'veil-save-code' },
+  });
+  const saveHelp = makeEl(doc, 'p', {
+    className: 'veil-save-help',
+    id: 'veil-save-help',
+    text: 'Enter a six-character code such as VEIL-XXXXXX. Stored only on your device.',
+  });
+  const saveInputRow = makeEl(doc, 'div', { className: 'veil-save-input-row' });
+  const saveInput = makeEl(doc, 'input', {
+    className: 'veil-save-input',
+    id: 'veil-save-code',
+    attrs: {
+      type: 'text',
+      name: 'saveCode',
+      autocomplete: 'off',
+      spellcheck: 'false',
+      placeholder: 'VEIL-XXXXXX',
+      'aria-describedby': 'veil-save-help veil-save-status',
+    },
+  });
+  const loadBtn = makeEl(doc, 'button', {
+    className: 'veil-btn',
+    text: 'Load code',
+    attrs: { type: 'submit', 'data-action': 'load-save' },
+  });
+  const clearBtn = makeEl(doc, 'button', {
+    className: 'veil-btn veil-btn--danger',
+    text: 'Clear local save',
+    attrs: { type: 'button', 'data-action': 'clear-save' },
+  });
+  saveInputRow.append(saveInput, loadBtn, clearBtn);
+
+  const saveStatus = makeEl(doc, 'p', {
+    className: 'veil-save-status',
+    id: 'veil-save-status',
+    attrs: { role: 'status', 'aria-live': 'polite' },
+  });
+  saveForm.append(saveLabel, saveHelp, saveInputRow, saveStatus);
+  drawer.append(drawerRow, saveForm);
+
+  // Main split: Top-down canvas + narrative HUD column
+  const main = makeEl(doc, 'div', { className: 'veil-main' });
+  const mapCol = makeEl(doc, 'div', { className: 'veil-map-col' });
+  const canvasFrame = makeEl(doc, 'div', { className: 'canvas-frame' });
+  const canvas = makeEl(doc, 'canvas', {
+    className: 'veil-canvas',
+    id: 'precinct-canvas',
+    attrs: {
+      width: CANVAS_WIDTH,
+      height: CANVAS_HEIGHT,
+      tabindex: '0',
+      role: 'img',
+      'aria-label': 'Retro top-down architectural floorplan of Precinct 04',
+    },
+  });
+  canvasFrame.append(canvas);
+
+  const hotspotBar = makeEl(doc, 'div', {
+    className: 'hotspot-bar',
+    attrs: { role: 'group', 'aria-label': 'Room hotspots' },
+  });
+
+  const statusStrip = makeEl(doc, 'div', {
+    className: 'status-strip',
+    attrs: { 'aria-label': 'Shift status' },
+  });
+  mapCol.append(canvasFrame, hotspotBar, statusStrip);
+
+  const hudCol = makeEl(doc, 'div', {
+    className: 'veil-hud-col',
+    attrs: { tabindex: '0', 'aria-label': 'Narrative column' },
+  });
+
+  main.append(mapCol, hudCol);
+
+  // Footer
+  const footer = makeEl(doc, 'footer', { className: 'veil-footer' });
+  const privacyNote = makeEl(doc, 'span', {
+    text: 'Saved locally on your device after you start playing. Zero cookies, zero tracking.',
+  });
+  const controlsHint = makeEl(doc, 'span');
+  const keysStrong = makeEl(doc, 'strong', { text: 'WASD / Arrows' });
+  const hotspotsStrong = makeEl(doc, 'strong', { text: 'Hotspot Buttons' });
+  const escStrong = makeEl(doc, 'strong', { text: 'Esc' });
+  controlsHint.append(keysStrong, ' or ', hotspotsStrong, ' · ', escStrong, ' lifts Veil');
+  footer.append(privacyNote, controlsHint);
+
+  const liveRegion = makeEl(doc, 'div', {
+    className: 'veil-sr-only',
+    attrs: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+  });
+
+  root.append(matrixEdge, topbar, drawer, main, footer, liveRegion);
+  glow.append(root);
+  wrap.append(glow);
+  scrim.append(wrap);
+  stageEl.replaceChildren(scrim);
+
+  soundBtn.addEventListener('click', () => handlers.onToggleSound?.());
+  saveBtn.addEventListener('click', () => handlers.onToggleSave?.());
+  liftBtn.addEventListener('click', () => handlers.onLiftVeil?.());
+  copyBtn.addEventListener('click', () => handlers.onCopySave?.());
+  closeDrawerBtn.addEventListener('click', () => handlers.onCloseDrawer?.());
+  clearBtn.addEventListener('click', () => handlers.onClearSave?.());
+  saveForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    handlers.onLoadSave?.(saveInput.value);
+  });
+  loadBtn.addEventListener('click', (e) => {
+    if (e.defaultPrevented) return;
+    e.preventDefault();
+    handlers.onLoadSave?.(saveInput.value);
+  });
+
+  const ctx = canvas.getContext('2d');
+  let palette = readTokens(win, root);
+
+  function refreshPalette() {
+    palette = readTokens(win, root);
+  }
+
+  function renderCanvas({ room, state, view, tick, reducedMotion }) {
+    if (!ctx) return;
+    const p = palette;
+    const monoFont = `bold 10px ${p.fontMono}`;
+
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = p.void;
+    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+    // Subtle architectural grid
+    ctx.strokeStyle = p.violet;
+    ctx.globalAlpha = 0.14;
+    ctx.lineWidth = 1;
+    for (let x = TILE_SIZE; x < CANVAS_WIDTH; x += TILE_SIZE) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, CANVAS_HEIGHT);
+      ctx.stroke();
+    }
+    for (let y = TILE_SIZE; y < CANVAS_HEIGHT; y += TILE_SIZE) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(CANVAS_WIDTH, y);
+      ctx.stroke();
+    }
+
+    // Outer room walls
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = p.violet;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(24, 24, CANVAS_WIDTH - 48, CANVAS_HEIGHT - 48);
+
+    // Rain glass strip + animated streaks
+    ctx.fillStyle = p.cyan;
+    ctx.fillRect(48, 22, CANVAS_WIDTH - 96, 5);
+    ctx.globalAlpha = 0.55;
+    for (let i = 0; i < 18; i++) {
+      const rx = 56 + i * 21;
+      const ry = reducedMotion ? 8 : (tick * 1.4 + i * 7) % 16;
+      ctx.fillRect(rx, ry, 2, 7);
+    }
+
+    // Matrix code column in left gutter
+    ctx.fillStyle = p.green;
+    ctx.globalAlpha = 0.35;
+    ctx.font = `10px ${p.fontMono}`;
+    const step = reducedMotion ? 0 : Math.floor(tick / 18);
+    for (let g = 0; g < 9; g++) {
+      const ch = MATRIX_GLYPHS[(g + step) % MATRIX_GLYPHS.length];
+      ctx.fillText(ch, 32, 52 + g * 24);
+    }
+
+    // Corporate room banner
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = p.slab;
+    ctx.fillRect(114, 38, 252, 24);
+    ctx.strokeStyle = p.amber;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(114, 38, 252, 24);
+    ctx.fillStyle = p.amber;
+    ctx.font = `bold 11px ${p.fontMono}`;
+    ctx.fillText(room.bannerText, 126, 54);
+
+    // Room props
+    for (const prop of room.props || []) {
+      const px = prop.x * TILE_SIZE;
+      const py = prop.y * TILE_SIZE;
+      const pw = prop.w * TILE_SIZE;
+      const ph = prop.h * TILE_SIZE;
+
+      if (prop.kind === 'terminal_ok' || prop.kind === 'terminal_alert' || prop.kind === 'terminal_player') {
+        const isAlert =
+          prop.kind === 'terminal_alert' ||
+          (prop.kind === 'terminal_player' && state.choices[0] === 2);
+        const screenColor = isAlert ? p.red : p.green;
+        const screenLabel =
+          prop.kind === 'terminal_player'
+            ? state.choices[0] === 2
+              ? '! >6.0s'
+              : state.choices[0] === 1
+                ? 'OK 4.2s'
+                : 'T4 LIVE'
+            : prop.label;
+
+        ctx.fillStyle = p.panel;
+        ctx.fillRect(px, py, pw, ph + 10);
+        ctx.strokeStyle = screenColor;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py, pw, ph + 10);
+
+        ctx.fillStyle = screenColor;
+        ctx.fillRect(px + 10, py + 8, pw - 20, 14);
+        ctx.fillStyle = p.void;
+        ctx.font = `bold 9px ${p.fontMono}`;
+        ctx.fillText(screenLabel, px + 14, py + 18);
+      } else if (prop.kind === 'plaque') {
+        ctx.fillStyle = p.slab;
+        ctx.fillRect(px, py, pw, ph);
+        ctx.strokeStyle = p.amber;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py, pw, ph);
+        ctx.fillStyle = p.amber;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, px + 4, py + 19);
+      } else if (prop.kind === 'turnstile_gate') {
+        ctx.fillStyle = p.slab;
+        ctx.fillRect(px, py - 12, pw, ph + 24);
+        ctx.strokeStyle = p.green;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py - 12, pw, ph + 24);
+        ctx.fillStyle = p.green;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, px - 12, py + ph + 24);
+      } else if (prop.kind === 'npc') {
+        ctx.fillStyle = p.pink;
+        ctx.fillRect(px + 7, py + 7, 16, 16);
+        ctx.strokeStyle = p.cyan;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px + 3, py + 3, 24, 24);
+        ctx.fillStyle = p.cyan;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, px - 10, py + 38);
+      } else if (prop.kind === 'lift_cabin') {
+        const liftColor =
+          view.compliance === 'revoked' ? p.red : view.compliance === 'amber' ? p.amber : p.green;
+        ctx.fillStyle = p.panel;
+        ctx.fillRect(px, py, pw, ph);
+        ctx.strokeStyle = liftColor;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(px, py, pw, ph);
+        ctx.fillStyle = liftColor;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, px + 8, py + Math.floor(ph / 2) + 4);
+      } else if (prop.kind === 'exit_door') {
+        ctx.fillStyle = p.void;
+        ctx.fillRect(CANVAS_WIDTH - 28, py, 8, ph);
+        ctx.strokeStyle = p.cyan;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(CANVAS_WIDTH - 34, py, 10, ph);
+        ctx.fillStyle = p.cyan;
+        ctx.font = monoFont;
+        ctx.fillText(prop.label, CANVAS_WIDTH - 96, py + Math.floor(ph / 2) + 4);
+      } else if (prop.kind === 'glass_panel') {
+        ctx.strokeStyle = p.cyan;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(px, py + 24, pw, 16);
+        ctx.fillStyle = p.cyan;
+        ctx.font = monoFont;
+        ctx.fillText('GLASS [A]', px + 14, py + 54);
+      }
+    }
+
+    // Player avatar (Phosphor White + Matrix Green ring)
+    const ax = state.player.x * TILE_SIZE + 7;
+    const ay = state.player.y * TILE_SIZE + 7;
+    ctx.fillStyle = p.white;
+    ctx.fillRect(ax, ay, 16, 16);
+    ctx.strokeStyle = p.green;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(ax - 4, ay - 4, 24, 24);
+    ctx.fillStyle = p.green;
+    ctx.font = monoFont;
+    ctx.fillText('YOU (T4)', ax - 14, ay + 32);
+
+    ctx.restore();
+  }
+
+  function renderHotspots(room, activeHotspotId) {
+    const buttons = [];
+    for (const h of room.hotspots) {
+      const btn = makeEl(doc, 'button', {
+        className: 'hotspot-btn',
+        text: h.label,
+        attrs: {
+          type: 'button',
+          'data-hotspot': h.id,
+          ...(activeHotspotId === h.id ? { 'aria-current': 'true' } : {}),
+        },
+      });
+      btn.addEventListener('click', () => handlers.onHotspot?.(h.id));
+      buttons.push(btn);
+    }
+    hotspotBar.replaceChildren(...buttons);
+  }
+
+  function renderStatus(room, state, view) {
+    const spaceSpan = makeEl(doc, 'span', {
+      className: 'stat-green',
+      text: room.shortLabel,
+    });
+
+    const complianceClass =
+      view.compliance === 'revoked'
+        ? 'stat-red'
+        : view.compliance === 'amber'
+          ? 'stat-amber'
+          : 'stat-green';
+    const complianceText =
+      view.compliance === 'revoked'
+        ? `[! PASS REVOKED // FLAGS: ${view.auditFlags.length}]`
+        : view.compliance === 'amber'
+          ? `[! VARIANCE: AMBER // FLAGS: ${view.auditFlags.length}]`
+          : '[COMPLIANCE: GREEN]';
+    const compSpan = makeEl(doc, 'span', {
+      className: complianceClass,
+      text: complianceText,
+    });
+
+    const burdenSpan = makeEl(doc, 'span', {
+      className: 'stat-pink',
+      text: `BURDENS: ${view.burdenCount} CARRIED`,
+    });
+
+    const clueSpan = makeEl(doc, 'span', {
+      className: 'stat-cyan',
+      text: `CLUES: ${countBits(state.clues)}/5`,
+    });
+
+    statusStrip.replaceChildren(spaceSpan, compSpan, burdenSpan, clueSpan);
+  }
+
+  function appendProseParagraphs(container, paragraphs, speaker = null) {
+    paragraphs.forEach((line, idx) => {
+      const p = makeEl(doc, 'p', { className: 'hud-prose' });
+      if (speaker && idx === 0) {
+        const sp = makeEl(doc, 'span', { className: 'hud-speaker', text: `${speaker}:` });
+        p.append(sp, `"${line}"`);
+      } else if (speaker && idx === paragraphs.length - 1 && paragraphs.length > 1) {
+        const sp = makeEl(doc, 'span', { className: 'hud-speaker', text: `${speaker}:` });
+        p.append(sp, `"${line}"`);
+      } else {
+        p.textContent = line;
+      }
+      container.append(p);
+    });
+  }
+
+  function appendLedger(container, text) {
+    if (!text) return;
+    const block = makeEl(doc, 'div', { className: 'hud-ledger' });
+    const heading = makeEl(doc, 'strong', { text: 'THE LEDGER // AGGREGATE MODEL' });
+    block.append(heading, text);
+    container.append(block);
+  }
+
+  function renderHud({ room, state, view, activeHotspot, notice }) {
+    const nodes = [];
+    nodes.push(makeEl(doc, 'h2', { className: 'room-heading', text: room.heading }));
+
+    // Space 5: Ending Matrix Readout
+    if (room.id === 'lift') {
+      const ending = ENDINGS[view.endingKey] || ENDINGS.green;
+      appendProseParagraphs({ append: (n) => nodes.push(n) }, room.intro);
+
+      const readout = makeEl(doc, 'div', {
+        className:
+          view.compliance === 'revoked'
+            ? 'hud-ending-readout hud-ending-readout--revoked'
+            : view.compliance === 'amber'
+              ? 'hud-ending-readout hud-ending-readout--amber'
+              : 'hud-ending-readout',
+      });
+      const readoutTitle = makeEl(doc, 'strong', { text: `ENDING // ${ending.title.toUpperCase()}` });
+      const readoutCode = makeEl(doc, 'span', { className: 'hud-readout-code', text: ending.readout });
+      readout.append(readoutTitle, readoutCode);
+      nodes.push(readout);
+
+      appendProseParagraphs({ append: (n) => nodes.push(n) }, ending.paragraphs);
+
+      const bridge = makeEl(doc, 'div', { className: 'hud-ledger' });
+      bridge.append(makeEl(doc, 'strong', { text: 'UPSTREAM WORK-SYSTEM GOVERNANCE' }), BRIDGE_TEXT);
+      nodes.push(bridge);
+
+      if (view.hasMirror) {
+        const mirror = makeEl(doc, 'div', { className: 'hud-mirror' });
+        mirror.append(makeEl(doc, 'strong', { text: "THE ARCHITECT'S MIRROR" }), MIRROR_TEXT);
+        nodes.push(mirror);
+      }
+
+      const closing = makeEl(doc, 'div', { className: 'closing-actions' });
+      const closingLiftBtn = makeEl(doc, 'button', {
+        className: 'veil-btn veil-btn--lift',
+        text: 'Lift the Veil -> Enter simonives.com',
+        attrs: { type: 'button', 'data-action': 'lift-veil' },
+      });
+      closingLiftBtn.addEventListener('click', () => handlers.onLiftVeil?.());
+      const approachLink = makeEl(doc, 'a', {
+        className: 'veil-btn',
+        text: 'Read the Approach -> doctrine.html',
+        attrs: { href: '/doctrine.html' },
+      });
+      const replayBtn = makeEl(doc, 'button', {
+        className: 'veil-btn',
+        text: 'Replay Shift',
+        attrs: { type: 'button', 'data-action': 'replay-shift' },
+      });
+      replayBtn.addEventListener('click', () => handlers.onReplayShift?.());
+      closing.append(closingLiftBtn, approachLink, replayBtn);
+      nodes.push(closing);
+      hudCol.replaceChildren(...nodes);
+      return;
+    }
+
+    // Spaces 1-4 narrative rendering
+    const selectedOption =
+      room.choiceIndex !== null && room.choiceIndex !== undefined
+        ? state.choices[room.choiceIndex]
+        : 0;
+
+    if (notice) {
+      nodes.push(makeEl(doc, 'p', { className: 'hud-notice', text: notice }));
+    }
+
+    if (activeHotspot && activeHotspot.prose) {
+      appendProseParagraphs(
+        { append: (n) => nodes.push(n) },
+        activeHotspot.prose,
+        activeHotspot.speaker || null,
+      );
+      appendLedger({ append: (n) => nodes.push(n) }, activeHotspot.ledger);
+    } else {
+      appendProseParagraphs({ append: (n) => nodes.push(n) }, room.intro);
+      appendLedger({ append: (n) => nodes.push(n) }, room.ledgerIntro);
+    }
+
+    // Show chosen outcome if a choice has already been made in this room
+    if (room.choicePrompt && selectedOption > 0) {
+      const picked = room.choicePrompt.options.find((o) => o.option === selectedOption);
+      if (picked) {
+        const chosenHeader = makeEl(doc, 'p', {
+          className: picked.kind === 'burdened' ? 'hud-chosen hud-chosen--burden' : 'hud-chosen',
+          text: `RECORDED: ${picked.tag}`,
+        });
+        nodes.push(chosenHeader);
+        appendProseParagraphs({ append: (n) => nodes.push(n) }, picked.outcomeProse);
+        appendLedger({ append: (n) => nodes.push(n) }, picked.outcomeLedger);
+      }
+    } else if (room.choicePrompt && activeHotspot?.opensChoice) {
+      const choiceList = makeEl(doc, 'div', {
+        className: 'choice-list',
+        attrs: { role: 'group', 'aria-label': room.choicePrompt.heading },
+      });
+      for (const opt of room.choicePrompt.options) {
+        const btn = makeEl(doc, 'button', {
+          className: opt.kind === 'burdened' ? 'choice-btn choice-btn--burden' : 'choice-btn',
+          attrs: { type: 'button', 'data-choice': String(opt.option) },
+        });
+        const labelSpan = makeEl(doc, 'span', { className: 'choice-label', text: opt.tag });
+        btn.append(labelSpan, opt.summary);
+        btn.addEventListener('click', () => handlers.onChoice?.(opt.option));
+        choiceList.append(btn);
+      }
+      nodes.push(choiceList);
+    }
+
+    hudCol.replaceChildren(...nodes);
+  }
+
+  function update({ room, state, view, activeHotspot, notice, saveCode, soundOn, drawerOpen, saveMessage, tick, reducedMotion }) {
+    canvas.setAttribute('aria-label', room.canvasAriaLabel);
+    soundBtn.textContent = soundOn ? 'Sound: On' : 'Sound: Off';
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    saveBtn.textContent = `Save: ${saveCode}`;
+    saveBtn.setAttribute('aria-expanded', drawerOpen ? 'true' : 'false');
+    codeReadout.textContent = `Current save code: ${saveCode}`;
+
+    if (drawerOpen) {
+      drawer.hidden = false;
+      drawer.removeAttribute('hidden');
+    } else {
+      drawer.hidden = true;
+      drawer.setAttribute('hidden', '');
+    }
+
+    if (saveMessage !== undefined) {
+      saveStatus.textContent = saveMessage;
+    }
+
+    renderHotspots(room, activeHotspot?.id || null);
+    renderStatus(room, state, view);
+    renderHud({ room, state, view, activeHotspot, notice });
+    renderCanvas({ room, state, view, tick, reducedMotion });
+  }
+
+  function announce(message) {
+    liveRegion.textContent = '';
+    liveRegion.textContent = message;
+  }
+
+  function destroy() {
+    stageEl.replaceChildren();
+  }
+
+  return {
+    root,
+    canvas,
+    drawer,
+    saveBtn,
+    saveInput,
+    saveForm,
+    soundBtn,
+    liftBtn,
+    refreshPalette,
+    renderCanvas,
+    update,
+    announce,
+    destroy,
+  };
+}

@@ -1,678 +1,541 @@
-import { test } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mountSkateGame } from '../game.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { nextState } from '../../home-machine.js';
+import { initHomeGame } from '../../home-game.js';
+import { ROOM_IDS, CLUE_BITS } from '../engine.js';
+import { STORAGE_KEY, createStorage, encodeSaveCode } from '../storage.js';
+import {
+  CORP_NAME,
+  PRECINCT_CODE,
+  ROOMS,
+  ENDINGS,
+  BRIDGE_TEXT,
+  MIRROR_TEXT,
+} from '../content.js';
+import { mountVeilGame } from '../game.js';
 
-function fakeAudioContext(log) {
-  return class {
-    constructor() {
-      this.sampleRate = 8000;
-      this.currentTime = 0;
-      this.destination = { kind: 'destination' };
-    }
-    resume() { log.push('resume'); return Promise.resolve(); }
-    suspend() { log.push('suspend'); return Promise.resolve(); }
-    close() { log.push('close'); return Promise.resolve(); }
-    createGain() {
-      return {
-        gain: { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {} },
-        connect(n) { return n; },
-        disconnect() {},
-      };
-    }
-    createDynamicsCompressor() {
-      return { threshold: { value: 0 }, ratio: { value: 0 }, connect(n) { return n; } };
-    }
-    createBuffer(c, n) { return { numberOfChannels: c, length: n, getChannelData: () => new Float32Array(n) }; }
-    createBufferSource() {
-      return { buffer: null, loop: false, connect(n) { return n; }, start() { log.push('source.start'); }, stop() {}, disconnect() {} };
-    }
-    createBiquadFilter() { return { frequency: { value: 0 }, connect(n) { return n; } }; }
-    createOscillator() {
-      return { type: 'sine', frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect(n) { return n; }, start() {}, stop() {} };
-    }
-  };
-}
-
-function fakeElement(tag) {
-  const el = new EventTarget();
-  el.tagName = tag.toUpperCase();
-  el.children = [];
-  el.attrs = new Map();
-  el.textContent = '';
-  el.className = '';
-  el.parentElement = null;
-  el.setAttribute = (k, v) => el.attrs.set(k, String(v));
-  el.getAttribute = (k) => el.attrs.get(k) ?? null;
-  el.append = (...nodes) => {
-    for (const n of nodes) {
-      n.parentElement = el;
-      el.children.push(n);
-    }
-  };
-  el.after = (...nodes) => {
-    if (!el.parentElement) return;
-    for (const n of nodes) {
-      n.parentElement = el.parentElement;
-      el.parentElement.children.push(n);
-    }
-  };
-  el.remove = () => {
-    if (!el.parentElement) return;
-    const i = el.parentElement.children.indexOf(el);
-    if (i >= 0) el.parentElement.children.splice(i, 1);
-  };
-  el.focus = () => {};
-  el.setPointerCapture = () => {};
-  return el;
-}
-
-async function withFakeDom(fn, opts = {}) {
-  const prevDoc = globalThis.document;
-  const prevRaf = globalThis.requestAnimationFrame;
-  const prevCaf = globalThis.cancelAnimationFrame;
-  const prevIO = globalThis.IntersectionObserver;
-  const prevAudio = globalThis.AudioContext;
-  const prevFetch = globalThis.fetch;
-  const prevMatchMedia = globalThis.matchMedia;
-
-  const doc = new EventTarget();
-  doc.hidden = false;
-  doc.createElement = (tag) => fakeElement(tag);
-
-  let nextId = 1;
-  const rafs = new Map();
-  globalThis.document = doc;
-  globalThis.requestAnimationFrame = (cb) => {
-    const id = nextId++;
-    rafs.set(id, cb);
-    return id;
-  };
-  globalThis.cancelAnimationFrame = (id) => {
-    rafs.delete(id);
-  };
-
-  let ioCallback = null;
-  if (opts.intersectionObserver) {
-    globalThis.IntersectionObserver = class {
-      constructor(cb) { ioCallback = cb; }
-      observe() {}
-      disconnect() {}
+function createFakeDom() {
+  function makeClassList(el) {
+    const set = new Set();
+    return {
+      add(...names) {
+        for (const n of names) if (n) set.add(n);
+        el._className = [...set].join(' ');
+      },
+      remove(...names) {
+        for (const n of names) set.delete(n);
+        el._className = [...set].join(' ');
+      },
+      contains(name) {
+        return set.has(name);
+      },
+      toggle(name, force) {
+        const next = force === undefined ? !set.has(name) : Boolean(force);
+        if (next) set.add(name);
+        else set.delete(name);
+        el._className = [...set].join(' ');
+        return next;
+      },
+      sync(raw) {
+        set.clear();
+        for (const part of String(raw || '').split(/\s+/)) {
+          if (part) set.add(part);
+        }
+        el._className = [...set].join(' ');
+      },
     };
   }
-  if (opts.audioContext) {
-    globalThis.AudioContext = opts.audioContext;
-    globalThis.fetch = () => Promise.reject(new Error('offline'));
-  }
-  let mq = null;
-  if (opts.matchMedia !== undefined) {
-    mq = new EventTarget();
-    mq.matches = !!opts.matchMedia;
-    globalThis.matchMedia = () => mq;
-  }
 
-  const calls = [];
-  const root = fakeElement('div');
-  const canvas = fakeElement('canvas');
-  canvas.clientWidth = 800;
-  canvas.clientHeight = 400;
-  const ctx = new Proxy({}, {
-    get(t, k) {
-      if (k === 'measureText') return (s) => ({ width: String(s).length * 8 });
-      if (k in t) return t[k];
-      return (...args) => { calls.push([k, ...args]); };
-    },
-    set(t, k, v) { t[k] = v; return true; },
-  });
-  canvas.getContext = () => ctx;
-  root.append(canvas);
-
-  function stepFrames(count, startNow = 0) {
-    let now = startNow;
-    for (let i = 0; i < count; i++) {
-      now += 1000 / 60;
-      const entries = [...rafs.entries()];
-      rafs.clear();
-      for (const [, cb] of entries) cb(now);
-    }
-    return now;
-  }
-
-  try {
-    return await fn({
-      root,
-      canvas,
-      doc,
+  function makeCanvasCtx() {
+    const calls = [];
+    return {
       calls,
-      stepFrames,
-      setIntersecting: (v) => ioCallback && ioCallback([{ isIntersecting: v }]),
-      setReducedMotionMedia: (matches) => {
-        if (!mq) return;
-        mq.matches = !!matches;
-        const e = new Event('change');
-        e.matches = !!matches;
-        mq.dispatchEvent(e);
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      font: '',
+      globalAlpha: 1,
+      fillRect(...args) { calls.push(['fillRect', ...args]); },
+      strokeRect(...args) { calls.push(['strokeRect', ...args]); },
+      beginPath() { calls.push(['beginPath']); },
+      moveTo(x, y) { calls.push(['moveTo', x, y]); },
+      lineTo(x, y) { calls.push(['lineTo', x, y]); },
+      stroke() { calls.push(['stroke']); },
+      fillText(text, x, y) { calls.push(['fillText', text, x, y]); },
+      save() { calls.push(['save']); },
+      restore() { calls.push(['restore']); },
+    };
+  }
+
+  function createElement(tag) {
+    const el = new EventTarget();
+    el.tagName = tag.toUpperCase();
+    el.children = [];
+    el.parentElement = null;
+    el.attrs = new Map();
+    el.dataset = {};
+    el._className = '';
+    el.classList = makeClassList(el);
+    el._textContent = '';
+    el.value = '';
+    el.hidden = false;
+    el.disabled = false;
+    el.width = 480;
+    el.height = 300;
+    el.focusedCount = 0;
+
+    Object.defineProperty(el, 'id', {
+      get() { return el.attrs.get('id') || ''; },
+      set(v) { el.attrs.set('id', String(v)); },
+    });
+    Object.defineProperty(el, 'className', {
+      get() { return el._className; },
+      set(v) { el.classList.sync(v); },
+    });
+    Object.defineProperty(el, 'textContent', {
+      get() {
+        if (el.children.length === 0) return el._textContent;
+        return el._textContent + el.children.map((c) => c.textContent).join('');
+      },
+      set(v) {
+        el._textContent = String(v);
+        el.children = [];
       },
     });
-  } finally {
-    globalThis.document = prevDoc;
-    globalThis.requestAnimationFrame = prevRaf;
-    globalThis.cancelAnimationFrame = prevCaf;
-    if (prevIO === undefined) delete globalThis.IntersectionObserver;
-    else globalThis.IntersectionObserver = prevIO;
-    if (prevAudio === undefined) delete globalThis.AudioContext;
-    else globalThis.AudioContext = prevAudio;
-    if (prevFetch === undefined) delete globalThis.fetch;
-    else globalThis.fetch = prevFetch;
-    if (prevMatchMedia === undefined) delete globalThis.matchMedia;
-    else globalThis.matchMedia = prevMatchMedia;
+
+    el.setAttribute = (k, v) => {
+      if (k === 'style') throw new Error('Inline style attribute is forbidden');
+      const s = String(v);
+      el.attrs.set(k, s);
+      if (k === 'class') el.classList.sync(s);
+      if (k === 'hidden') el.hidden = true;
+      if (k.startsWith('data-')) {
+        const key = k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+        el.dataset[key] = s;
+      }
+    };
+    el.getAttribute = (k) => (el.attrs.has(k) ? el.attrs.get(k) : null);
+    el.hasAttribute = (k) => el.attrs.has(k);
+    el.removeAttribute = (k) => {
+      el.attrs.delete(k);
+      if (k === 'hidden') el.hidden = false;
+    };
+    el.append = (...nodes) => {
+      for (const n of nodes) {
+        if (typeof n === 'string') {
+          el._textContent += n;
+        } else if (n) {
+          n.parentElement = el;
+          el.children.push(n);
+        }
+      }
+    };
+    el.replaceChildren = (...nodes) => {
+      el.children = [];
+      el._textContent = '';
+      el.append(...nodes);
+    };
+    el.remove = () => {
+      if (!el.parentElement) return;
+      const idx = el.parentElement.children.indexOf(el);
+      if (idx >= 0) el.parentElement.children.splice(idx, 1);
+      el.parentElement = null;
+    };
+    el.focus = () => {
+      el.focusedCount += 1;
+      doc.activeElement = el;
+    };
+    el.click = () => {
+      el.dispatchEvent(new Event('click', { bubbles: true }));
+    };
+    el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 480, height: 300 });
+    if (el.tagName === 'CANVAS') {
+      const ctx = makeCanvasCtx();
+      el.getContext = () => ctx;
+    }
+    el.querySelector = (sel) => queryAll(el, sel)[0] || null;
+    el.querySelectorAll = (sel) => queryAll(el, sel);
+    return el;
   }
+
+  function matches(el, sel) {
+    const attrMatch = sel.match(/^([a-z0-9_-]*)(?:\.([a-z0-9_-]+))?\[([^=\]]+)(?:="([^"]*)")?\]$/i);
+    if (attrMatch) {
+      const [, tag, cls, attr, val] = attrMatch;
+      if (tag && el.tagName !== tag.toUpperCase()) return false;
+      if (cls && !el.classList.contains(cls)) return false;
+      if (!el.hasAttribute(attr)) return false;
+      if (val !== undefined && el.getAttribute(attr) !== val) return false;
+      return true;
+    }
+    if (sel.startsWith('#')) return el.id === sel.slice(1);
+    if (sel.startsWith('.')) return el.classList.contains(sel.slice(1));
+    return el.tagName === sel.toUpperCase();
+  }
+
+  function queryAll(root, sel, out = []) {
+    for (const child of root.children) {
+      if (matches(child, sel)) out.push(child);
+      queryAll(child, sel, out);
+    }
+    return out;
+  }
+
+  const doc = new EventTarget();
+  doc.activeElement = null;
+  doc.createElement = createElement;
+
+  const win = new EventTarget();
+  win.requestAnimationFrame = () => 1;
+  win.cancelAnimationFrame = () => {};
+  win.matchMedia = () => ({ matches: true });
+  win.getComputedStyle = () => ({
+    getPropertyValue: (prop) => {
+      const map = {
+        '--veil-void': 'rgb(6, 7, 11)',
+        '--veil-panel': 'rgb(23, 21, 32)',
+        '--veil-slab': 'rgb(26, 24, 54)',
+        '--veil-white': 'rgb(240, 246, 242)',
+        '--veil-green': 'rgb(80, 250, 123)',
+        '--veil-green-bright': 'rgb(0, 255, 102)',
+        '--veil-cyan': 'rgb(139, 233, 253)',
+        '--veil-pink': 'rgb(255, 121, 198)',
+        '--veil-amber': 'rgb(255, 184, 108)',
+        '--veil-violet': 'rgb(189, 147, 249)',
+        '--veil-red': 'rgb(255, 85, 85)',
+        '--veil-font-mono': 'monospace',
+      };
+      return map[prop] || '';
+    },
+  });
+
+  const stage = createElement('div');
+  return { doc, win, stage };
 }
 
-test('game controls render Kickflip, Shove-it, Grab, Grind in order and canvas aria-label names all tricks', async () => {
-  await withFakeDom(({ root, canvas }) => {
-    const game = mountSkateGame(canvas, { reducedMotion: false });
-    try {
-      const controls = root.children.find((el) => el.className === 'skate-controls');
-      assert.ok(controls, 'controls container created');
-      const labels = controls.children.map((b) => b.textContent);
-      assert.deepEqual(labels.slice(2), ['Auto-ride', 'Calm motion', 'Kickflip', 'Shove-it', 'Grab', 'Grind']);
+function createMockStore() {
+  const map = new Map();
+  let writeCount = 0;
+  return {
+    map,
+    get writeCount() { return writeCount; },
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => {
+      writeCount += 1;
+      map.set(k, String(v));
+    },
+    removeItem: (k) => { map.delete(k); },
+  };
+}
 
-      const aria = canvas.getAttribute('aria-label');
-      for (const name of ['Kickflip', 'Shove-it', 'Grab', 'Grind']) {
-        assert.ok(aria.includes(name), `canvas aria-label should mention ${name}`);
-      }
-    } finally {
-      game.destroy();
-    }
+function createMockAudio() {
+  let on = false;
+  const events = [];
+  return {
+    events,
+    async enable() { on = true; events.push('enable'); return true; },
+    disable() { on = false; events.push('disable'); },
+    isOn: () => on,
+    suspend() { events.push('suspend'); },
+    resume() { events.push('resume'); },
+    playTurnstile() { events.push('turnstile'); },
+    playBlip() { events.push('blip'); },
+    playCompliant() { events.push('compliant'); },
+    playVariance() { events.push('variance'); },
+    playBurden() { events.push('burden'); },
+    playLift() { events.push('lift'); },
+  };
+}
+
+test('escape lifts the Veil from game to site and does not bounce back from site', () => {
+  const fromGame = nextState('game', 'escape', { fromGame: false });
+  assert.equal(fromGame.state, 'site');
+  assert.equal(fromGame.historyOp, 'push-site');
+  assert.equal(fromGame.fromGame, true);
+
+  const fromSite = nextState('site', 'escape', { fromGame: true });
+  assert.equal(fromSite.state, 'site');
+  assert.equal(fromSite.historyOp, 'none');
+
+  const fromDirectSite = nextState('site', 'escape', { fromGame: false });
+  assert.equal(fromDirectSite.state, 'site');
+  assert.equal(fromDirectSite.historyOp, 'none');
+});
+
+test('content.js exports Halcyon-Turbator vertical slice constants, 5 rooms, and endings', () => {
+  assert.equal(CORP_NAME, 'Halcyon-Turbator');
+  assert.equal(PRECINCT_CODE, 'HT // PRECINCT 04');
+  assert.equal(ROOMS.length, ROOM_IDS.length);
+  assert.deepEqual(ROOMS.map((r) => r.id), ROOM_IDS);
+  assert.ok(ROOMS[0].hotspots.some((h) => h.clue === 'initials'));
+  assert.ok(ROOMS[1].hotspots.some((h) => h.clue === 'cadence'));
+  assert.equal(ROOMS[1].choicePrompt.options.length, 2);
+  assert.ok(ENDINGS.green && ENDINGS.standing && ENDINGS.seeing);
+  assert.ok(BRIDGE_TEXT.length > 20);
+  assert.ok(MIRROR_TEXT.length > 20);
+});
+
+test('mountVeilGame mounts frayed shell, defers storage writes, and enforces layered Escape', () => {
+  const { doc, win, stage } = createFakeDom();
+  const mockStore = createMockStore();
+  const storage = createStorage(mockStore);
+  const audio = createMockAudio();
+  let liftCount = 0;
+
+  const game = mountVeilGame(stage, {
+    doc,
+    win,
+    storage,
+    audio,
+    reducedMotion: true,
+    onLiftVeil: () => { liftCount += 1; },
   });
+
+  // Zero writes on passive mount
+  assert.equal(mockStore.writeCount, 0);
+  assert.equal(mockStore.map.has(STORAGE_KEY), false);
+
+  // Required accessibility elements exist
+  const root = stage.querySelector('.veil-root');
+  assert.ok(root, 'Expected .veil-root inside stage');
+  const label = stage.querySelector('label[for="veil-save-code"]');
+  const input = stage.querySelector('#veil-save-code');
+  assert.ok(label, 'Expected visible label for save-code input');
+  assert.ok(input, 'Expected save-code input');
+  assert.ok(input.getAttribute('aria-describedby'), 'Expected aria-describedby on save-code input');
+  const clearBtn = stage.querySelector('button[data-action="clear-save"]');
+  assert.ok(clearBtn, 'Expected Clear local save button');
+  const live = stage.querySelector('[aria-live="polite"]');
+  assert.ok(live, 'Expected ARIA live region');
+
+  // Layered Escape: open drawer first -> Escape closes drawer without lifting Veil
+  const saveToggle = stage.querySelector('button[data-action="toggle-save"]');
+  const drawer = stage.querySelector('.veil-drawer');
+  assert.equal(drawer.hidden, true);
+  saveToggle.click();
+  assert.equal(drawer.hidden, false);
+
+  game.handleEscape();
+  assert.equal(drawer.hidden, true);
+  assert.equal(liftCount, 0);
+
+  // Second Escape at Veil root lifts Veil
+  game.handleEscape();
+  assert.equal(liftCount, 1);
+
+  // Pause / resume / destroy lifecycle
+  assert.equal(game.isPaused(), false);
+  game.pause();
+  assert.equal(game.isPaused(), true);
+  assert.ok(audio.events.includes('suspend'));
+  game.resume();
+  assert.equal(game.isPaused(), false);
+  assert.ok(audio.events.includes('resume'));
+
+  game.destroy();
+  assert.ok(audio.events.includes('disable'));
+  assert.equal(stage.children.length, 0);
 });
 
-test('mountSkateGame uses options.rng for air taps and announces Clean <trick>. without a caption', async () => {
-  await withFakeDom(async ({ root, canvas, stepFrames }) => {
-    const tricks = [];
-    const game = mountSkateGame(canvas, {
-      reducedMotion: true,
-      phrases: [{ id: 'far', label: 'Far away', sentence: 'Far away phrase.' }],
-      rng: () => 0.9,
-      onTrick: (e) => tricks.push(e),
-    });
-    game.resume();
-    try {
-      const key = (type, code) => {
-        const e = new Event(type, { cancelable: true });
-        e.code = code;
-        e.repeat = false;
-        return e;
-      };
-      const doAirTapTrick = (startNow) => {
-        let t = startNow;
-        canvas.dispatchEvent(key('keydown', 'Space'));
-        t = stepFrames(2, t);
-        canvas.dispatchEvent(key('keyup', 'Space'));
-        t = stepFrames(2, t);
-        // Quick tap in air -> with rng () => 0.9 and not over grindable -> shoveit
-        canvas.dispatchEvent(key('keydown', 'Space'));
-        t = stepFrames(2, t);
-        canvas.dispatchEvent(key('keyup', 'Space'));
-        // Advance until rider lands cleanly
-        return stepFrames(60, t);
-      };
-      // At calm pace (300), the first landing (x ~ 275) lights the first obstacle at x = 800.
-      // A second trick right after lands around x ~ 610, well before obstacle 1 (x >= 1392) minus LOOKAHEAD (600),
-      // so no unlit obstacle is in range and the game announces "Clean shove-it." without a caption.
-      let now = stepFrames(1, 0);
-      now = doAirTapTrick(now);
-      now = doAirTapTrick(now);
+test('vertical slice gameplay unlocks clues, records Space 2 choice, and clears local save cleanly', () => {
+  const { doc, win, stage } = createFakeDom();
+  const mockStore = createMockStore();
+  const storage = createStorage(mockStore);
+  const audio = createMockAudio();
 
-      assert.ok(tricks.length >= 2, 'expected two clean trick landings');
-      assert.equal(tricks[0].trick, 'shoveit');
-      assert.equal(tricks[1].trick, 'shoveit');
-
-      // Wait for the 30 ms live-region timeout in a11y.announce
-      await new Promise((r) => setTimeout(r, 60));
-      const live = root.children.find((el) => el.getAttribute('role') === 'status');
-      assert.equal(live.textContent, 'Clean shove-it.');
-    } finally {
-      game.destroy();
-    }
+  const game = mountVeilGame(stage, {
+    doc,
+    win,
+    storage,
+    audio,
+    reducedMotion: true,
+    onLiftVeil: () => {},
   });
+
+  // Space 1: inspect Operating Charter Plaque -> unlocks initials clue & lazily persists
+  const plaqueBtn = stage.querySelector('button[data-hotspot="plaque"]');
+  assert.ok(plaqueBtn, 'Expected Space 1 Charter Plaque hotspot button');
+  plaqueBtn.click();
+  assert.ok(mockStore.writeCount >= 1, 'Expected lazy save write after explicit action');
+  assert.equal(Boolean(game.getState().clues & CLUE_BITS.initials), true);
+
+  // Space 1 -> Space 2 via turnstile exit
+  const turnstileBtn = stage.querySelector('button[data-hotspot="turnstile_exit"]');
+  assert.ok(turnstileBtn, 'Expected Space 1 Turnstile exit button');
+  turnstileBtn.click();
+  assert.equal(game.getState().room, 1);
+
+  // Space 2: inspect Queue Cadence -> unlocks cadence clue
+  const cadenceBtn = stage.querySelector('button[data-hotspot="cadence"]');
+  assert.ok(cadenceBtn, 'Expected Space 2 Queue Cadence hotspot button');
+  cadenceBtn.click();
+  assert.equal(Boolean(game.getState().clues & CLUE_BITS.cadence), true);
+
+  // Space 2: speak with Maren -> opens choice cards -> pick Burdened Virtue (option 2)
+  const marenBtn = stage.querySelector('button[data-hotspot="maren"]');
+  assert.ok(marenBtn, 'Expected Space 2 Maren hotspot button');
+  marenBtn.click();
+  const burdenBtn = stage.querySelector('button[data-choice="2"]');
+  assert.ok(burdenBtn, 'Expected Burdened Virtue choice button');
+  burdenBtn.click();
+  assert.equal(game.getState().choices[0], 2);
+  assert.equal(mockStore.map.has(STORAGE_KEY), true);
+
+  // Clear local save removes storage key and resets state
+  const clearBtn = stage.querySelector('button[data-action="clear-save"]');
+  clearBtn.click();
+  assert.equal(mockStore.map.has(STORAGE_KEY), false);
+  assert.equal(game.getState().room, 0);
+  assert.equal(game.getState().clues, 0);
+  assert.deepEqual(game.getState().choices, [0, 0, 0]);
+
+  game.destroy();
 });
 
-test('sound suspends on Pause button, P key, hidden and offscreen, and resumes when running again', async () => {
-  const log = [];
-  await withFakeDom(async ({ root, canvas, doc, setIntersecting }) => {
-    const game = mountSkateGame(canvas, { reducedMotion: false });
-    try {
-      const controls = root.children.find((el) => el.className === 'skate-controls');
-      const [pauseBtn, soundBtn] = controls.children;
+test('save-code restore validates input and restores shift state; Space 5 Replay preserves endingsSeen', () => {
+  const { doc, win, stage } = createFakeDom();
+  const mockStore = createMockStore();
+  const storage = createStorage(mockStore);
+  const audio = createMockAudio();
 
-      // Enable sound while running.
-      soundBtn.dispatchEvent(new Event('click'));
-      await new Promise((r) => setTimeout(r, 10));
-      assert.equal(soundBtn.textContent, 'Sound on');
+  const game = mountVeilGame(stage, {
+    doc,
+    win,
+    storage,
+    audio,
+    reducedMotion: true,
+    onLiftVeil: () => {},
+  });
 
-      const key = (type, code) => {
-        const e = new Event(type, { cancelable: true });
-        e.code = code;
-        e.repeat = false;
-        return e;
-      };
+  // Open drawer and submit invalid code
+  stage.querySelector('button[data-action="toggle-save"]').click();
+  const input = stage.querySelector('#veil-save-code');
+  input.value = 'BAD';
+  stage.querySelector('button[data-action="load-save"]').click();
+  const status = stage.querySelector('#veil-save-status');
+  assert.match(status.textContent, /six characters/i);
 
-      // Pause button
-      log.length = 0;
-      pauseBtn.dispatchEvent(new Event('click'));
-      assert.deepEqual(log, ['suspend'], 'Pause button suspends audio');
-      log.length = 0;
-      pauseBtn.dispatchEvent(new Event('click'));
-      assert.deepEqual(log, ['resume'], 'Resume button resumes audio');
+  // Submit valid code pointing at Space 4 (Alcove) with Floor choice = 2
+  const validCode = encodeSaveCode({
+    version: 1,
+    room: 3,
+    choices: [2, 0, 0],
+    clues: CLUE_BITS.initials | CLUE_BITS.cadence,
+    endingsSeen: 0,
+  });
+  input.value = validCode;
+  stage.querySelector('button[data-action="load-save"]').click();
+  assert.equal(game.getState().room, 3);
+  assert.equal(game.getState().choices[0], 2);
 
-      // P key
-      log.length = 0;
-      canvas.dispatchEvent(key('keydown', 'KeyP'));
-      assert.deepEqual(log, ['suspend'], 'P key suspends audio');
-      log.length = 0;
-      canvas.dispatchEvent(key('keydown', 'KeyP'));
-      assert.deepEqual(log, ['resume'], 'P key again resumes audio');
+  // Continue into Space 5 (The Glass Lift) -> records endingsSeen and renders Replay Shift
+  stage.querySelector('button[data-hotspot="alcove_stub_continue"]').click();
+  assert.equal(game.getState().room, 4);
+  assert.ok(game.getState().endingsSeen > 0, 'Expected endingsSeen bit set on reaching Space 5');
 
-      // Hidden
-      log.length = 0;
-      doc.hidden = true;
-      doc.dispatchEvent(new Event('visibilitychange'));
-      assert.deepEqual(log, ['suspend'], 'visibilitychange hidden suspends audio');
-      log.length = 0;
-      doc.hidden = false;
-      doc.dispatchEvent(new Event('visibilitychange'));
-      assert.deepEqual(log, ['resume'], 'visibilitychange visible resumes audio');
+  const endingsMask = game.getState().endingsSeen;
+  const replayBtn = stage.querySelector('button[data-action="replay-shift"]');
+  assert.ok(replayBtn, 'Expected Replay Shift button in Space 5');
+  replayBtn.click();
+  assert.equal(game.getState().room, 0);
+  assert.deepEqual(game.getState().choices, [0, 0, 0]);
+  assert.equal(game.getState().endingsSeen, endingsMask);
 
-      // Offscreen
-      log.length = 0;
-      setIntersecting(false);
-      assert.deepEqual(log, ['suspend'], 'offscreen suspends audio');
-      log.length = 0;
-      setIntersecting(true);
-      assert.deepEqual(log, ['resume'], 'back onscreen resumes audio');
-    } finally {
-      game.destroy();
-    }
-  }, { audioContext: fakeAudioContext(log), intersectionObserver: true });
+  game.destroy();
 });
 
-test('enabling sound while already paused suspends audio immediately', async () => {
-  const log = [];
-  await withFakeDom(async ({ root, canvas }) => {
-    const game = mountSkateGame(canvas, { reducedMotion: false });
-    try {
-      const controls = root.children.find((el) => el.className === 'skate-controls');
-      const [pauseBtn, soundBtn] = controls.children;
-
-      pauseBtn.dispatchEvent(new Event('click'));
-      soundBtn.dispatchEvent(new Event('click'));
-      await new Promise((r) => setTimeout(r, 10));
-      assert.equal(soundBtn.textContent, 'Sound on');
-      assert.equal(log.at(-1), 'suspend', 'audio enabled while paused must immediately suspend');
-    } finally {
-      game.destroy();
-    }
-  }, { audioContext: fakeAudioContext(log) });
-});
-
-test('releasing a grab during pause or on blur ends the grab so it does not stay active', async () => {
-  const key = (type, code) => {
-    const e = new Event(type, { cancelable: true });
-    e.code = code;
-    e.repeat = false;
-    return e;
+test('home-game.js mounts Veil shell, marks ready, injects .veil-link, and routes Escape cleanly', async () => {
+  const { doc, win } = createFakeDom();
+  const html = doc.createElement('html');
+  const body = doc.createElement('body');
+  const header = doc.createElement('header');
+  header.className = 'site-header';
+  const nav = doc.createElement('nav');
+  nav.className = 'container';
+  header.append(nav);
+  const main = doc.createElement('main');
+  const h1 = doc.createElement('h1');
+  h1.className = 'hero-headline';
+  main.append(h1);
+  body.append(header, main);
+  html.append(body);
+  doc.documentElement = html;
+  doc.body = body;
+  doc.querySelector = (sel) => {
+    if (sel === '.site-header nav.container') return nav;
+    if (sel === 'h1.hero-headline') return h1;
+    if (sel === 'main') return main;
+    if (sel === '.site-header') return header;
+    return body.querySelector(sel);
   };
 
-  async function runScenario(mode) {
-    const tricks = [];
-    await withFakeDom(({ root, canvas, stepFrames }) => {
-      const game = mountSkateGame(canvas, {
-        reducedMotion: true,
-        phrases: [{ id: 'far', label: 'Far away', sentence: 'Far away phrase.' }],
-        onTrick: (e) => tricks.push(e),
-      });
-      game.resume();
-      try {
-        const controls = root.children.find((el) => el.className === 'skate-controls');
-        const grabBtn = controls.children.find((b) => b.textContent === 'Grab');
+  let escapeCalls = 0;
+  let liftCallback = null;
+  const historyPushes = [];
+  const hist = {
+    state: null,
+    pushState(st, _t, url) {
+      hist.state = st;
+      historyPushes.push(url);
+    },
+    back() {},
+  };
 
-        // Ollie into the air.
-        let now = stepFrames(1, 0);
-        canvas.dispatchEvent(key('keydown', 'Space'));
-        now = stepFrames(2, now);
-        canvas.dispatchEvent(key('keyup', 'Space'));
-        now = stepFrames(2, now);
-
-        if (mode === 'keyC-keyup' || mode === 'keyC-blur' || mode === 'keyC-held') {
-          canvas.dispatchEvent(key('keydown', 'KeyC'));
-          now = stepFrames(6, now); // 0.1 s < 0.3 s threshold
-          game.pause();
-          if (mode === 'keyC-keyup') canvas.dispatchEvent(key('keyup', 'KeyC'));
-          if (mode === 'keyC-blur') canvas.dispatchEvent(new Event('blur'));
-        } else if (mode === 'btn-pointerup') {
-          grabBtn.dispatchEvent(new Event('pointerdown'));
-          now = stepFrames(6, now);
-          game.pause();
-          grabBtn.dispatchEvent(new Event('pointerup'));
-        } else if (mode === 'space-keyup' || mode === 'space-blur' || mode === 'space-held') {
-          canvas.dispatchEvent(key('keydown', 'Space'));
-          now = stepFrames(14, now); // ~0.233 s: grab active, progress ~0.78 < 1
-          game.pause();
-          if (mode === 'space-keyup') canvas.dispatchEvent(key('keyup', 'Space'));
-          if (mode === 'space-blur') canvas.dispatchEvent(new Event('blur'));
-        }
-
-        game.resume();
-        stepFrames(70, now);
-      } finally {
-        game.destroy();
-      }
-    });
-    return tricks;
-  }
-
-  // Control check: when not released during pause, resuming completes the grab on landing.
-  assert.equal((await runScenario('keyC-held')).length, 1, 'control: unreleased KeyC grab completes');
-  assert.equal((await runScenario('space-held')).length, 1, 'control: unreleased Space grab completes');
-
-  // Releasing during pause or on blur must end the grab early (cancelled < 0.3 s -> no clean trick).
-  assert.equal((await runScenario('keyC-keyup')).length, 0, 'KeyC keyup while paused must end grab');
-  assert.equal((await runScenario('keyC-blur')).length, 0, 'KeyC blur while paused must end grab');
-  assert.equal((await runScenario('btn-pointerup')).length, 0, 'Grab button pointerup while paused must end grab');
-  assert.equal((await runScenario('space-keyup')).length, 0, 'Space keyup while paused must end grab');
-  assert.equal((await runScenario('space-blur')).length, 0, 'Space blur while paused must end grab');
-});
-
-test('timers started by game.js are cleared on destroy and no callback fires after destroy', async () => {
-  const prevSet = globalThis.setTimeout;
-  const prevClear = globalThis.clearTimeout;
-  const pending = new Map();
-  let nextTimerId = 1;
-  let firedAfterDestroy = 0;
-  let isDestroyed = false;
-
-  globalThis.setTimeout = (fn, ms) => {
-    const id = nextTimerId++;
-    pending.set(id, {
-      ms,
-      fn: () => {
-        if (isDestroyed) firedAfterDestroy++;
-        fn();
+  const ctrl = initHomeGame({
+    win,
+    doc,
+    loc: { pathname: '/', search: '', hash: '' },
+    hist,
+    loadGame: async () => ({
+      mountVeilGame(_stage, opts) {
+        liftCallback = opts.onLiftVeil;
+        return {
+          pause() {},
+          resume() {},
+          isPaused: () => false,
+          destroy() {},
+          handleEscape() {
+            escapeCalls += 1;
+            liftCallback();
+          },
+        };
       },
-    });
-    return id;
-  };
-  globalThis.clearTimeout = (id) => {
-    pending.delete(id);
-  };
-
-  try {
-    await withFakeDom(async ({ root, canvas }) => {
-      delete globalThis.AudioContext;
-      delete globalThis.webkitAudioContext;
-      const game = mountSkateGame(canvas, { reducedMotion: false });
-      const controls = root.children.find((el) => el.className === 'skate-controls');
-      const soundBtn = controls.children.find((b) => b.textContent === 'Sound off');
-      const grabBtn = controls.children.find((b) => b.textContent === 'Grab');
-
-      // Keyboard activation of Grab button schedules the 450 ms grab-release timer.
-      const kbClick = new Event('click');
-      kbClick.detail = 0;
-      grabBtn.dispatchEvent(kbClick);
-      assert.ok([...pending.values()].some((t) => t.ms === 450), 'expected 450 ms grab-release timer');
-
-      // Trigger a11y.announce timer (30 ms) via unavailable sound click.
-      soundBtn.dispatchEvent(new Event('click'));
-      for (let i = 0; i < 6; i++) await Promise.resolve();
-      assert.ok([...pending.values()].some((t) => t.ms === 30), 'expected 30 ms a11y announce timer');
-
-      game.destroy();
-      isDestroyed = true;
-
-      // Flush any surviving timers to verify none were left behind.
-      for (const [, entry] of [...pending.entries()]) entry.fn();
-      assert.equal(pending.size, 0, `expected all timers cleared on destroy, ${pending.size} survived`);
-      assert.equal(firedAfterDestroy, 0, 'no timer callback should fire after destroy');
-    });
-  } finally {
-    globalThis.setTimeout = prevSet;
-    globalThis.clearTimeout = prevClear;
-  }
-});
-
-test('the Calm motion button reflects the initial reduced-motion state', async () => {
-  for (const initial of [false, true]) {
-    await withFakeDom(({ root, canvas }) => {
-      const game = mountSkateGame(canvas, { reducedMotion: initial });
-      try {
-        const controls = root.children.find((el) => el.className === 'skate-controls');
-        const autoIdx = controls.children.findIndex((b) => b.textContent === 'Auto-ride');
-        const motionBtn = controls.children[autoIdx + 1];
-        assert.ok(motionBtn, 'Calm motion button should sit immediately after Auto-ride');
-        assert.equal(motionBtn.textContent, 'Calm motion');
-        assert.equal(motionBtn.getAttribute('aria-pressed'), String(initial));
-      } finally {
-        game.destroy();
-      }
-    });
-  }
-
-  for (const matches of [false, true]) {
-    await withFakeDom(({ root, canvas }) => {
-      const game = mountSkateGame(canvas);
-      try {
-        const controls = root.children.find((el) => el.className === 'skate-controls');
-        const motionBtn = controls.children.find((b) => b.textContent === 'Calm motion');
-        assert.ok(motionBtn, 'Calm motion button present when using matchMedia');
-        assert.equal(motionBtn.getAttribute('aria-pressed'), String(matches));
-      } finally {
-        game.destroy();
-      }
-    }, { matchMedia: matches });
-  }
-});
-
-test('clicking Calm motion toggles opts and speed and changes aria-pressed', async () => {
-  await withFakeDom(({ root, canvas, calls, stepFrames }) => {
-    const game = mountSkateGame(canvas, {
-      reducedMotion: false,
-      phrases: [{ id: 'q', label: 'Quick test', sentence: 'Quick test phrase.' }],
-    });
-    try {
-      const controls = root.children.find((el) => el.className === 'skate-controls');
-      const motionBtn = controls.children.find((b) => b.textContent === 'Calm motion');
-      assert.equal(motionBtn.getAttribute('aria-pressed'), 'false');
-
-      function readFrame(now) {
-        calls.length = 0;
-        const next = stepFrames(1, now);
-        const fills = calls.filter((c) => c[0] === 'fill').length;
-        const qIdx = calls.findIndex((c) => c[0] === 'fillText' && c[1] === 'Q');
-        let camX = null;
-        if (qIdx >= 2 && calls[qIdx - 2][0] === 'translate') {
-          camX = 802 - (calls[qIdx - 2][1] - 240) / 1.25;
-        }
-        return { now: next, fills, camX };
-      }
-
-      // Advance until obstacle 0 (x = 800) is on screen (camX >= 336).
-      let now = stepFrames(36, 0);
-      const fullA = readFrame(now);
-      const fullB = readFrame(fullA.now);
-      now = fullB.now;
-      const fullSpeed = (fullB.camX - fullA.camX) * 60;
-      assert.equal(fullA.fills, 5, 'full motion draws 2 parallax layers + ground + 2 wheels');
-      assert.ok(fullSpeed >= 640 && fullSpeed < 700, `expected full speed >= 640, got ${fullSpeed}`);
-
-      // Toggle Calm motion ON.
-      motionBtn.dispatchEvent(new Event('click'));
-      assert.equal(motionBtn.textContent, 'Calm motion');
-      assert.equal(motionBtn.getAttribute('aria-pressed'), 'true');
-      now = stepFrames(1, now); // prime loop after refresh()
-      const calmA = readFrame(now);
-      const calmB = readFrame(calmA.now);
-      now = calmB.now;
-      const calmSpeed = (calmB.camX - calmA.camX) * 60;
-      assert.equal(calmA.fills, 4, 'calm motion draws 1 parallax layer + ground + 2 wheels');
-      assert.ok(Math.abs(calmSpeed - 300) < 1e-6, `expected calm speed 300, got ${calmSpeed}`);
-
-      // Toggle Calm motion OFF (back to Full motion).
-      motionBtn.dispatchEvent(new Event('click'));
-      assert.equal(motionBtn.textContent, 'Calm motion');
-      assert.equal(motionBtn.getAttribute('aria-pressed'), 'false');
-      now = stepFrames(1, now);
-      const backA = readFrame(now);
-      const backB = readFrame(backA.now);
-      const backSpeed = (backB.camX - backA.camX) * 60;
-      assert.equal(backA.fills, 5, 'full motion restores 2 parallax layers');
-      assert.ok(backSpeed >= 640, `expected full speed >= 640 after toggle back, got ${backSpeed}`);
-    } finally {
-      game.destroy();
-    }
+    }),
   });
+
+  await ctrl.ready;
+
+  assert.equal(html.hasAttribute('data-home-ready'), true);
+  assert.equal(ctrl.getState(), 'game');
+  const navLink = nav.querySelector('.veil-link');
+  assert.ok(navLink, 'Expected .veil-link injected in header nav');
+  assert.equal(navLink.textContent, 'Enter After the Veil');
+
+  // Escape in game forwards to game.handleEscape() -> transitions to site
+  const escInGame = new Event('keydown', { cancelable: true });
+  escInGame.key = 'Escape';
+  doc.dispatchEvent(escInGame);
+  assert.equal(escapeCalls, 1);
+  assert.equal(ctrl.getState(), 'site');
+  assert.equal(historyPushes[0], '/#site');
+
+  // Escape in site does NOT bounce back to game
+  const escInSite = new Event('keydown', { cancelable: true });
+  escInSite.key = 'Escape';
+  doc.dispatchEvent(escInSite);
+  assert.equal(escapeCalls, 1);
+  assert.equal(ctrl.getState(), 'site');
 });
 
-test('clicking it does not pause or unpause the game', async () => {
-  // Running in full motion: clicking Calm motion keeps running.
-  const log = [];
-  await withFakeDom(async ({ root, canvas, calls, stepFrames }) => {
-    const game = mountSkateGame(canvas, { reducedMotion: false });
-    try {
-      const controls = root.children.find((el) => el.className === 'skate-controls');
-      const [pauseBtn, soundBtn] = controls.children;
-      const motionBtn = controls.children.find((b) => b.textContent === 'Calm motion');
-
-      soundBtn.dispatchEvent(new Event('click'));
-      await new Promise((r) => setTimeout(r, 10));
-      log.length = 0;
-
-      motionBtn.dispatchEvent(new Event('click'));
-      assert.equal(pauseBtn.textContent, 'Pause', 'clicking Calm motion while running must not pause');
-      assert.ok(!log.includes('suspend'), 'clicking Calm motion while running must not suspend audio');
-
-      calls.length = 0;
-      stepFrames(2, 0);
-      assert.ok(calls.length > 0, 'game loop still advances frames');
-      assert.ok(
-        !calls.some((c) => c[0] === 'fillText' && c[1] === 'Press Space to ride'),
-        'paused overlay must not render while running',
-      );
-    } finally {
-      game.destroy();
-    }
-  }, { audioContext: fakeAudioContext(log) });
-
-  // Paused at start under reduced motion: clicking Calm motion off does not unpause.
-  await withFakeDom(({ root, canvas, calls, stepFrames }) => {
-    const game = mountSkateGame(canvas, { reducedMotion: true });
-    try {
-      const controls = root.children.find((el) => el.className === 'skate-controls');
-      const [pauseBtn] = controls.children;
-      const motionBtn = controls.children.find((b) => b.textContent === 'Calm motion');
-      assert.equal(pauseBtn.textContent, 'Resume', 'reduced-motion game starts paused');
-      assert.equal(motionBtn.getAttribute('aria-pressed'), 'true');
-
-      calls.length = 0;
-      motionBtn.dispatchEvent(new Event('click'));
-      assert.equal(motionBtn.getAttribute('aria-pressed'), 'false');
-      assert.equal(pauseBtn.textContent, 'Resume', 'turning off Calm motion while paused must not unpause');
-      assert.ok(
-        calls.some((c) => c[0] === 'fillText' && c[1] === 'Press Space to ride'),
-        'paused overlay remains drawn',
-      );
-
-      calls.length = 0;
-      stepFrames(5, 0);
-      assert.equal(calls.length, 0, 'no running frames scheduled while still paused');
-    } finally {
-      game.destroy();
-    }
-  });
-});
-
-test('a system media-query change updates the button', async () => {
-  await withFakeDom(({ root, canvas, setReducedMotionMedia }) => {
-    const game = mountSkateGame(canvas);
-    try {
-      const controls = root.children.find((el) => el.className === 'skate-controls');
-      const [pauseBtn] = controls.children;
-      const motionBtn = controls.children.find((b) => b.textContent === 'Calm motion');
-      assert.equal(motionBtn.getAttribute('aria-pressed'), 'false');
-      assert.equal(pauseBtn.textContent, 'Pause');
-
-      setReducedMotionMedia(true);
-      assert.equal(motionBtn.getAttribute('aria-pressed'), 'true');
-      assert.equal(pauseBtn.textContent, 'Resume', 'OS media-query reduce pauses the game');
-
-      setReducedMotionMedia(false);
-      assert.equal(motionBtn.getAttribute('aria-pressed'), 'false');
-      assert.equal(pauseBtn.textContent, 'Resume', 'OS media-query unreduce does not force unpause');
-    } finally {
-      game.destroy();
-    }
-  }, { matchMedia: false });
-});
-
-test('announces Calm motion on and Full motion on', async () => {
-  await withFakeDom(async ({ root, canvas }) => {
-    const game = mountSkateGame(canvas, { reducedMotion: false });
-    try {
-      const controls = root.children.find((el) => el.className === 'skate-controls');
-      const motionBtn = controls.children.find((b) => b.textContent === 'Calm motion');
-      const live = root.children.find((el) => el.getAttribute('role') === 'status');
-
-      motionBtn.dispatchEvent(new Event('click'));
-      await new Promise((r) => setTimeout(r, 60));
-      assert.equal(live.textContent, 'Calm motion on.');
-
-      motionBtn.dispatchEvent(new Event('click'));
-      await new Promise((r) => setTimeout(r, 60));
-      assert.equal(live.textContent, 'Full motion on.');
-    } finally {
-      game.destroy();
-    }
-  });
-});
-
-test('isPaused reflects the user-pause flag and ignores hidden/offscreen state', async () => {
-  await withFakeDom(({ root, canvas, doc, setIntersecting }) => {
-    const game = mountSkateGame(canvas, { reducedMotion: false });
-    try {
-      const controls = root.children.find((el) => el.className === 'skate-controls');
-      const [pauseBtn] = controls.children;
-
-      assert.equal(game.isPaused(), false, 'full motion starts unpaused');
-
-      game.pause();
-      assert.equal(game.isPaused(), true, 'pause() sets user-pause flag');
-
-      game.resume();
-      assert.equal(game.isPaused(), false, 'resume() clears user-pause flag');
-
-      pauseBtn.dispatchEvent(new Event('click'));
-      assert.equal(game.isPaused(), true, 'Pause button sets user-pause flag');
-
-      pauseBtn.dispatchEvent(new Event('click'));
-      assert.equal(game.isPaused(), false, 'Resume button clears user-pause flag');
-
-      doc.hidden = true;
-      doc.dispatchEvent(new Event('visibilitychange'));
-      setIntersecting(false);
-      assert.equal(game.isPaused(), false, 'hidden and offscreen do not change user-pause flag');
-    } finally {
-      game.destroy();
-    }
-  }, { intersectionObserver: true });
-
-  await withFakeDom(({ canvas }) => {
-    const game = mountSkateGame(canvas, { reducedMotion: true });
-    try {
-      assert.equal(game.isPaused(), true, 'reduced motion starts paused');
-      game.resume();
-      assert.equal(game.isPaused(), false, 'resume() clears initial reduced-motion pause');
-    } finally {
-      game.destroy();
-    }
-  });
+test('home-game.css removes legacy skateboard tokens and uses dimming scrim without blur', () => {
+  const cssPath = path.resolve(import.meta.dirname, '..', '..', 'home-game.css');
+  const css = fs.readFileSync(cssPath, 'utf8');
+  assert.equal(css.includes('visibility: hidden'), false, 'Forbidden visibility: hidden in home-game.css');
+  assert.equal(css.includes('#12082a'), false, 'Legacy #12082a in home-game.css');
+  assert.equal(css.includes('ui-monospace'), false, 'Legacy ui-monospace in home-game.css');
+  assert.equal(css.includes('min-height: 280px'), false, 'Legacy min-height: 280px in home-game.css');
+  assert.equal(css.includes('backdrop-filter'), false, 'Forbidden backdrop-filter in home-game.css');
+  assert.equal(css.includes('rgba(6, 7, 11, 0.82)'), true, 'Expected rgba(6, 7, 11, 0.82) dimming scrim');
 });

@@ -21,3 +21,23 @@ jobs:
       - name: Run Node test suite in game/
         working-directory: game
         run: node --test test/*.test.js
+      - name: Dry-run GitHub Pages _site allowlist staging
+        run: |
+          STAGE_DIR=$(mktemp -d)
+          trap 'rm -rf "$STAGE_DIR"' EXIT
+          python3 -c '
+          import pathlib, re, subprocess, sys
+          yml = pathlib.Path(".github/workflows/deploy-pages.yml").read_text()
+          m = re.search(r"Stage explicit public web allowlist into _site\n\s+run: \|\n((?:\s{10}.*\n)+)", yml)
+          if not m:
+              sys.exit("Could not locate _site staging step in deploy-pages.yml")
+          script = "\n".join(line[10:] for line in m.group(1).splitlines())
+          script = script.replace("_site", sys.argv[1])
+          subprocess.run(["bash", "-euo", "pipefail", "-c", script], check=True)
+          ' "$STAGE_DIR"
+          for f in game.js game.css engine.js storage.js render.js content.js audio.js; do
+            test -f "$STAGE_DIR/game/$f"
+          done
+          test ! -d "$STAGE_DIR/game/test"
+          test ! -d "$STAGE_DIR/game/lib"
+          test ! -f "$STAGE_DIR/game/package.json"

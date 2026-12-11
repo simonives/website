@@ -31,7 +31,7 @@ jobs:
       - name: Stage explicit public web allowlist into _site
         run: |
           rm -rf _site
-          mkdir -p _site/game/audio
+          mkdir -p _site/game
 
           # Root HTML, CSS, JS, SEO, AI discovery, icons
           cp \
@@ -45,10 +45,8 @@ jobs:
           # Public directories
           cp -R .well-known favicon fonts essays resume _site/
 
-          # Skateboard game runtime assets only (excludes test harness, tests, tools, package.json)
-          cp game/content.js game/game.css game/game.js _site/game/
-          cp -R game/lib _site/game/
-          cp game/audio/backing.m4a game/audio/backing.mp3 _site/game/audio/
+          # After the Veil runtime assets only (excludes standalone test page, tests, package.json)
+          cp game/game.js game/game.css game/engine.js game/storage.js game/render.js game/content.js game/audio.js _site/game/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

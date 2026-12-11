@@ -32,8 +32,8 @@ export function nextState(state, event, ctx = { fromGame: false }) {
       return { state: 'site', historyOp: 'none', fromGame };
 
     case 'escape':
-      if (state === 'site' && fromGame) {
-        return { state: 'game', historyOp: 'back', fromGame: false };
+      if (state === 'game') {
+        return { state: 'site', historyOp: 'push-site', fromGame: true };
       }
       return { state, historyOp: 'none', fromGame };
 
