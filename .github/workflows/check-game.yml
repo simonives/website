@@ -38,6 +38,11 @@ jobs:
           for f in game.js game.css engine.js storage.js render.js content.js audio.js; do
             test -f "$STAGE_DIR/game/$f"
           done
+          for f in veil-loop.m4a veil-loop.mp3 veil-keytar.m4a veil-keytar.mp3; do
+            test -f "$STAGE_DIR/game/audio/$f"
+          done
+          test ! -f "$STAGE_DIR/game/audio/veil-loop.strudel"
+          test ! -f "$STAGE_DIR/game/audio/README.md"
           test ! -d "$STAGE_DIR/game/test"
           test ! -d "$STAGE_DIR/game/lib"
           test ! -f "$STAGE_DIR/game/package.json"

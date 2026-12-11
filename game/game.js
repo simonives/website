@@ -10,7 +10,7 @@ import {
   deriveView,
 } from './engine.js';
 import { encodeSaveCode, decodeSaveCode, createStorage } from './storage.js';
-import { createVeilAudio, DEFAULT_MUSIC_URLS } from './audio.js';
+import { createVeilAudio, DEFAULT_MUSIC_URLS, DEFAULT_OVERLAY_URLS } from './audio.js';
 import { ROOMS, resolveHotspot, resolveChoiceOption } from './content.js';
 import { createVeilRenderer, CANVAS_WIDTH, CANVAS_HEIGHT } from './render.js';
 
@@ -48,7 +48,12 @@ export function mountVeilGame(stageEl, options = {}) {
   const doc = options.doc || globalThis.document;
   const win = options.win || globalThis.window;
   const storage = options.storage || createStorage();
-  const audio = options.audio || createVeilAudio({ musicUrls: DEFAULT_MUSIC_URLS });
+  const audio =
+    options.audio ||
+    createVeilAudio({
+      musicUrls: DEFAULT_MUSIC_URLS,
+      overlayUrls: DEFAULT_OVERLAY_URLS,
+    });
   const onLiftVeil = typeof options.onLiftVeil === 'function' ? options.onLiftVeil : () => {};
   const reducedMotion = resolveReducedMotion(win, options.reducedMotion);
 

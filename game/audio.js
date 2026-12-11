@@ -12,10 +12,22 @@ const MUSIC_GAIN = 0.28;
 const DUCK_FACTOR = 0.55;
 const DUCK_ATTACK_SECONDS = 0.015;
 const DUCK_RESTORE_SECONDS = 0.24;
+const START_LEAD_SECONDS = 0.04;
+const OVERLAY_LOOKAHEAD_SECONDS = 10.0;
+const OVERLAY_SCHEDULER_MS = 2000;
+
+export const BASE_LOOP_SECONDS = 45.0;
+export const OVERLAY_OFFSET_SECONDS = 45.0;
+export const MACRO_CYCLE_SECONDS = 120.0;
 
 export const DEFAULT_MUSIC_URLS = Object.freeze([
   new URL('./audio/veil-loop.m4a', import.meta.url).href,
   new URL('./audio/veil-loop.mp3', import.meta.url).href,
+]);
+
+export const DEFAULT_OVERLAY_URLS = Object.freeze([
+  new URL('./audio/veil-keytar.m4a', import.meta.url).href,
+  new URL('./audio/veil-keytar.mp3', import.meta.url).href,
 ]);
 
 function createPinkNoiseBuffer(ctx, seconds = 2) {
@@ -69,10 +81,19 @@ function safeContextCall(target, method) {
   }
 }
 
-export function createVeilAudio({ AudioContextCtor, musicUrl, fallbackMusicUrl, musicUrls } = {}) {
+export function createVeilAudio({
+  AudioContextCtor,
+  musicUrl,
+  fallbackMusicUrl,
+  musicUrls,
+  overlayUrls,
+} = {}) {
   const candidateUrls = Array.isArray(musicUrls)
     ? musicUrls.filter((u) => typeof u === 'string' && u.length > 0)
     : [musicUrl, fallbackMusicUrl].filter((u) => typeof u === 'string' && u.length > 0);
+  const candidateOverlayUrls = Array.isArray(overlayUrls)
+    ? overlayUrls.filter((u) => typeof u === 'string' && u.length > 0)
+    : [];
   let ctx = null;
   let master = null;
   let rainSource = null;
@@ -81,6 +102,11 @@ export function createVeilAudio({ AudioContextCtor, musicUrl, fallbackMusicUrl, 
   let humGain = null;
   let musicSource = null;
   let musicGain = null;
+  let musicAnchorTime = null;
+  let overlayBuffer = null;
+  let nextOverlayCycle = 0;
+  let overlayTimer = null;
+  const activeOverlaySources = new Set();
   let on = false;
   let pending = null;
   let generation = 0;
@@ -157,6 +183,101 @@ export function createVeilAudio({ AudioContextCtor, musicUrl, fallbackMusicUrl, 
     osc.stop(t + duration);
   }
 
+  function clearOverlayScheduler() {
+    if (overlayTimer !== null) {
+      clearInterval(overlayTimer);
+      overlayTimer = null;
+    }
+    for (const src of activeOverlaySources) {
+      src.onended = null;
+      stopAndDisconnect(src);
+    }
+    activeOverlaySources.clear();
+    overlayBuffer = null;
+    musicAnchorTime = null;
+    nextOverlayCycle = 0;
+  }
+
+  function scheduleUpcomingOverlays() {
+    if (!on || !ctx || !musicGain || !overlayBuffer || musicAnchorTime === null) return;
+    const now = ctx.currentTime || 0;
+    const horizon = now + OVERLAY_LOOKAHEAD_SECONDS;
+    while (true) {
+      const triggerAt =
+        musicAnchorTime + nextOverlayCycle * MACRO_CYCLE_SECONDS + OVERLAY_OFFSET_SECONDS;
+      if (triggerAt > horizon) break;
+      nextOverlayCycle += 1;
+
+      let src = null;
+      try {
+        if (triggerAt >= now) {
+          src = ctx.createBufferSource();
+          src.buffer = overlayBuffer;
+          src.connect(musicGain);
+          const tracked = src;
+          activeOverlaySources.add(tracked);
+          tracked.onended = () => {
+            activeOverlaySources.delete(tracked);
+          };
+          tracked.start(triggerAt);
+        } else {
+          const offset = now - triggerAt;
+          const dur = overlayBuffer.duration;
+          if (typeof dur === 'number' && Number.isFinite(dur) && offset < dur) {
+            src = ctx.createBufferSource();
+            src.buffer = overlayBuffer;
+            src.connect(musicGain);
+            const tracked = src;
+            activeOverlaySources.add(tracked);
+            tracked.onended = () => {
+              activeOverlaySources.delete(tracked);
+            };
+            tracked.start(now, offset);
+          }
+        }
+      } catch {
+        if (src) {
+          activeOverlaySources.delete(src);
+          stopAndDisconnect(src);
+        }
+      }
+    }
+  }
+
+  async function loadOverlay(token) {
+    if (candidateOverlayUrls.length === 0 || typeof globalThis.fetch !== 'function') return false;
+    if (!ctx || typeof ctx.decodeAudioData !== 'function') return false;
+    for (const url of candidateOverlayUrls) {
+      if (!on || token !== generation || !ctx || !musicGain) return false;
+      try {
+        const response = await globalThis.fetch(url);
+        if (!on || token !== generation || !ctx || !musicGain) return false;
+        if (!response || !response.ok) continue;
+        const bytes = await response.arrayBuffer();
+        if (!on || token !== generation || !ctx || !musicGain) return false;
+        const decoded = await ctx.decodeAudioData(bytes);
+        if (!on || token !== generation || !ctx || !musicGain) return false;
+        if (!decoded) continue;
+
+        overlayBuffer = decoded;
+        nextOverlayCycle = 0;
+        scheduleUpcomingOverlays();
+        if (overlayTimer !== null) {
+          clearInterval(overlayTimer);
+          overlayTimer = null;
+        }
+        overlayTimer = setInterval(scheduleUpcomingOverlays, OVERLAY_SCHEDULER_MS);
+        if (overlayTimer && typeof overlayTimer.unref === 'function') {
+          overlayTimer.unref();
+        }
+        return true;
+      } catch {
+        /* try next fallback overlay URL */
+      }
+    }
+    return false;
+  }
+
   async function loadMusic(token) {
     if (candidateUrls.length === 0 || typeof globalThis.fetch !== 'function') return false;
     if (!ctx || typeof ctx.decodeAudioData !== 'function') return false;
@@ -174,6 +295,8 @@ export function createVeilAudio({ AudioContextCtor, musicUrl, fallbackMusicUrl, 
         if (!on || token !== generation || !ctx || !master) return false;
         if (!decoded) continue;
 
+        const anchorTime = (ctx.currentTime || 0) + START_LEAD_SECONDS;
+
         gainNode = ctx.createGain();
         gainNode.gain.value = MUSIC_GAIN;
         gainNode.connect(master);
@@ -181,10 +304,22 @@ export function createVeilAudio({ AudioContextCtor, musicUrl, fallbackMusicUrl, 
         src = ctx.createBufferSource();
         src.buffer = decoded;
         src.loop = true;
+        const loopEnd =
+          typeof decoded.duration === 'number' && Number.isFinite(decoded.duration) && decoded.duration > 0
+            ? Math.min(BASE_LOOP_SECONDS, decoded.duration)
+            : null;
+        if (loopEnd !== null) {
+          src.loopStart = 0;
+          src.loopEnd = loopEnd;
+        }
         src.connect(gainNode);
-        src.start(0);
+        src.start(anchorTime);
         musicGain = gainNode;
         musicSource = src;
+        musicAnchorTime = anchorTime;
+        if (candidateOverlayUrls.length > 0) {
+          void loadOverlay(token);
+        }
         return true;
       } catch {
         stopAndDisconnect(src);
@@ -196,6 +331,7 @@ export function createVeilAudio({ AudioContextCtor, musicUrl, fallbackMusicUrl, 
   }
 
   function clearNodes() {
+    clearOverlayScheduler();
     stopAndDisconnect(rainSource);
     stopAndDisconnect(humOsc);
     stopAndDisconnect(musicSource);

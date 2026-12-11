@@ -2,7 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createVeilAudio, DEFAULT_MUSIC_URLS } from '../audio.js';
+import {
+  createVeilAudio,
+  DEFAULT_MUSIC_URLS,
+  DEFAULT_OVERLAY_URLS,
+  BASE_LOOP_SECONDS,
+  OVERLAY_OFFSET_SECONDS,
+  MACRO_CYCLE_SECONDS,
+} from '../audio.js';
 
 function createFakeAudioContext({
   deferResume = false,
@@ -11,6 +18,7 @@ function createFakeAudioContext({
   rejectSuspend = false,
   rejectClose = false,
   rejectResumeAfterFirst = false,
+  decodeResolver = null,
 } = {}) {
   const instances = [];
   class FakeAudioContext {
@@ -127,15 +135,22 @@ function createFakeAudioContext({
         kind: 'bufferSource',
         buffer: null,
         loop: false,
+        loopStart: 0,
+        loopEnd: 0,
         started: false,
+        startTime: null,
+        startOffset: null,
         stopped: false,
         disconnected: false,
+        onended: null,
         connect(target) {
           this.connectedTo = target;
           return target;
         },
-        start() {
+        start(when = 0, offset = 0) {
           this.started = true;
+          this.startTime = when;
+          this.startOffset = offset;
         },
         stop() {
           this.stopped = true;
@@ -208,6 +223,9 @@ function createFakeAudioContext({
 
     decodeAudioData(bytes) {
       this.decodeAttempts += 1;
+      if (typeof decodeResolver === 'function') {
+        return decodeResolver(bytes, this.decodeAttempts);
+      }
       if (failDecode || this.decodeAttempts <= failDecodeCount) {
         return Promise.reject(new Error('decode failed'));
       }
@@ -688,7 +706,14 @@ test('playVariance(), playBurden(), and playLift() each duck the active Layer 2 
 test('Layer 2 audio artefacts exist and encoded stems stay <= 500 KB each', () => {
   const audioDir = path.resolve(import.meta.dirname, '..', 'audio');
   const MAX_BYTES = 500_000;
-  for (const name of ['veil-loop.m4a', 'veil-loop.mp3', 'veil-loop.strudel', 'README.md']) {
+  for (const name of [
+    'veil-loop.m4a',
+    'veil-loop.mp3',
+    'veil-keytar.m4a',
+    'veil-keytar.mp3',
+    'veil-loop.strudel',
+    'README.md',
+  ]) {
     const filePath = path.join(audioDir, name);
     assert.equal(fs.existsSync(filePath), true, `Expected ${name} in game/audio/`);
     const stat = fs.statSync(filePath);
@@ -730,4 +755,216 @@ test('disable() mid-fetch aborts fallback loop and prevents fetching .mp3', asyn
       assert.equal(audio.isOn(), false);
     },
   );
+});
+
+function withStubIntervals(fn) {
+  const prevSet = globalThis.setInterval;
+  const prevClear = globalThis.clearInterval;
+  const timers = new Map();
+  let nextId = 1;
+  let clearedCount = 0;
+
+  globalThis.setInterval = (cb, ms) => {
+    const id = nextId++;
+    const handle = {
+      id,
+      cb,
+      ms,
+      unreffed: false,
+      unref() {
+        this.unreffed = true;
+        return this;
+      },
+    };
+    timers.set(id, handle);
+    return handle;
+  };
+  globalThis.clearInterval = (handle) => {
+    const key = typeof handle === 'object' && handle !== null ? handle.id : handle;
+    if (timers.delete(key)) clearedCount += 1;
+  };
+
+  const controller = {
+    timers,
+    get clearedCount() {
+      return clearedCount;
+    },
+    tickAll() {
+      for (const h of [...timers.values()]) h.cb();
+    },
+  };
+
+  return Promise.resolve()
+    .then(() => fn(controller))
+    .finally(() => {
+      globalThis.setInterval = prevSet;
+      globalThis.clearInterval = prevClear;
+    });
+}
+
+test('DEFAULT_OVERLAY_URLS and timing constants resolve keytar stems with zero fetch before enable()', async () => {
+  assert.equal(BASE_LOOP_SECONDS, 45.0);
+  assert.equal(OVERLAY_OFFSET_SECONDS, 45.0);
+  assert.equal(MACRO_CYCLE_SECONDS, 120.0);
+  assert.ok(Array.isArray(DEFAULT_OVERLAY_URLS), 'Expected DEFAULT_OVERLAY_URLS array');
+  assert.equal(DEFAULT_OVERLAY_URLS.length, 2);
+  assert.match(DEFAULT_OVERLAY_URLS[0], /\/game\/audio\/veil-keytar\.m4a$/);
+  assert.match(DEFAULT_OVERLAY_URLS[1], /\/game\/audio\/veil-keytar\.mp3$/);
+
+  const FakeAudioContext = createFakeAudioContext();
+  const fetchedUrls = [];
+  await withStubFetch(
+    async (url) => {
+      fetchedUrls.push(url);
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(16) };
+    },
+    async () => {
+      const audio = createVeilAudio({
+        AudioContextCtor: FakeAudioContext,
+        musicUrls: DEFAULT_MUSIC_URLS,
+        overlayUrls: DEFAULT_OVERLAY_URLS,
+      });
+      assert.equal(fetchedUrls.length, 0, 'Must perform zero fetch() calls before enable()');
+      assert.equal(await audio.enable(), true);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      assert.deepEqual(fetchedUrls, [DEFAULT_MUSIC_URLS[0], DEFAULT_OVERLAY_URLS[0]]);
+      audio.disable();
+    },
+  );
+});
+
+test('two-stem scheduler sets base loopEnd to 45.0s, schedules Pass 1 (+45s) and Pass 3 (+165s) skipping Pass 2, ducks both stems, and cleans up on disable()', async () => {
+  const FakeAudioContext = createFakeAudioContext({
+    decodeResolver: (_bytes, attempt) => {
+      if (attempt === 1) {
+        return Promise.resolve({ duration: 45.05, length: 1986705, sampleRate: 44100, stem: 'base' });
+      }
+      return Promise.resolve({ duration: 16.2, length: 714420, sampleRate: 44100, stem: 'keytar' });
+    },
+  });
+
+  await withStubIntervals(async (intervals) => {
+    await withStubFetch(
+      async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(16) }),
+      async () => {
+        const audio = createVeilAudio({
+          AudioContextCtor: FakeAudioContext,
+          musicUrls: ['/game/audio/veil-loop.m4a'],
+          overlayUrls: ['/game/audio/veil-keytar.m4a'],
+        });
+
+        assert.equal(await audio.enable(), true);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+
+        const ctx = FakeAudioContext.instances[0];
+        const baseSrc = ctx.sources.find((s) => s.buffer?.stem === 'base');
+        assert.ok(baseSrc, 'Expected base loop buffer source');
+        assert.equal(baseSrc.loop, true);
+        assert.equal(baseSrc.loopStart, 0);
+        assert.equal(baseSrc.loopEnd, 45.0);
+        const anchorTime = baseSrc.startTime;
+        assert.ok(Math.abs(anchorTime - 1.04) < 1e-6, `Expected base anchor near 1.04, got ${anchorTime}`);
+
+        assert.equal(intervals.timers.size, 1, 'Expected one active lookahead interval');
+        const overlaySources = () => ctx.sources.filter((s) => s.buffer?.stem === 'keytar');
+        assert.equal(overlaySources().length, 0, 'Overlay should not schedule before lookahead window reaches +45s');
+
+        // Advance into Pass 1 lookahead window -> Pass 1 overlay scheduled at anchor + 45.0
+        ctx.currentTime = 40.0;
+        intervals.tickAll();
+        assert.equal(overlaySources().length, 1);
+        const pass1Src = overlaySources()[0];
+        assert.ok(
+          Math.abs(pass1Src.startTime - (anchorTime + 45.0)) < 1e-6,
+          `Expected Pass 1 overlay at ${anchorTime + 45.0}, got ${pass1Src.startTime}`,
+        );
+        assert.equal(pass1Src.connectedTo, baseSrc.connectedTo, 'Overlay must share musicGain with base loop');
+
+        // Ducking dips shared musicGain covering both base and overlay
+        const musicGain = baseSrc.connectedTo;
+        const eventsBefore = musicGain.events.length;
+        audio.playBurden();
+        const added = musicGain.events.slice(eventsBefore);
+        assert.ok(added.some((e) => e.op === 'linear' && e.v < 0.28), 'Expected duck() to dip shared musicGain');
+        assert.ok(added.some((e) => e.op === 'linear' && Math.abs(e.v - 0.28) < 1e-6));
+
+        // Simulate Pass 1 keytar ending naturally
+        pass1Src.onended();
+
+        // Pass 2 (1:00-2:00) stays pure base: zero new overlay sources scheduled across 60..150s
+        for (const t of [65.0, 95.0, 125.0, 150.0]) {
+          ctx.currentTime = t;
+          intervals.tickAll();
+        }
+        assert.equal(overlaySources().length, 1, 'Pass 2 (1:00-2:00) must stay pure base without keytar');
+
+        // Advance into Pass 3 lookahead window -> Pass 3 overlay scheduled at anchor + 165.0
+        ctx.currentTime = 160.0;
+        intervals.tickAll();
+        assert.equal(overlaySources().length, 2);
+        const pass3Src = overlaySources()[1];
+        assert.ok(
+          Math.abs(pass3Src.startTime - (anchorTime + 165.0)) < 1e-6,
+          `Expected Pass 3 overlay at ${anchorTime + 165.0}, got ${pass3Src.startTime}`,
+        );
+
+        // disable() stops & disconnects active overlay sources and clears the lookahead timer
+        audio.disable();
+        assert.equal(pass3Src.stopped, true);
+        assert.equal(pass3Src.disconnected, true);
+        assert.equal(intervals.timers.size, 0, 'Expected lookahead interval cleared on disable()');
+        assert.equal(intervals.clearedCount, 1);
+      },
+    );
+  });
+});
+
+test('overlayUrls falls back from .m4a to .mp3 on overlay decodeAudioData failure', async () => {
+  const FakeAudioContext = createFakeAudioContext({
+    decodeResolver: (_bytes, attempt) => {
+      if (attempt === 1) {
+        return Promise.resolve({ duration: 45.0, length: 1984500, sampleRate: 44100, stem: 'base' });
+      }
+      if (attempt === 2) {
+        return Promise.reject(new Error('m4a overlay decode failed'));
+      }
+      return Promise.resolve({ duration: 16.2, length: 714420, sampleRate: 44100, stem: 'keytar-mp3' });
+    },
+  });
+  const fetchedUrls = [];
+
+  await withStubIntervals(async (intervals) => {
+    await withStubFetch(
+      async (url) => {
+        fetchedUrls.push(url);
+        return { ok: true, arrayBuffer: async () => new ArrayBuffer(16) };
+      },
+      async () => {
+        const audio = createVeilAudio({
+          AudioContextCtor: FakeAudioContext,
+          musicUrls: ['/game/audio/veil-loop.m4a'],
+          overlayUrls: ['/game/audio/veil-keytar.m4a', '/game/audio/veil-keytar.mp3'],
+        });
+
+        assert.equal(await audio.enable(), true);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+
+        assert.deepEqual(fetchedUrls, [
+          '/game/audio/veil-loop.m4a',
+          '/game/audio/veil-keytar.m4a',
+          '/game/audio/veil-keytar.mp3',
+        ]);
+
+        const ctx = FakeAudioContext.instances[0];
+        ctx.currentTime = 40.0;
+        intervals.tickAll();
+
+        const keytarSrc = ctx.sources.find((s) => s.buffer?.stem === 'keytar-mp3');
+        assert.ok(keytarSrc, 'Expected fallback .mp3 keytar overlay to schedule after .m4a decode error');
+        assert.equal(keytarSrc.started, true);
+
+        audio.disable();
+      },
+    );
+  });
 });

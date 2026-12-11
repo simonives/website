@@ -849,8 +849,9 @@ test('mountVeilGame wires Layer 2 default stem lazily with zero fetch until Soun
     stage.querySelector('button[data-action="toggle-sound"]').click();
     await new Promise((resolve) => setTimeout(resolve, 10));
 
-    assert.equal(fetchedUrls.length, 1);
+    assert.equal(fetchedUrls.length, 2);
     assert.match(fetchedUrls[0], /\/game\/audio\/veil-loop\.m4a$/);
+    assert.match(fetchedUrls[1], /\/game\/audio\/veil-keytar\.m4a$/);
   } finally {
     if (game) game.destroy();
     if (prevFetch === undefined) delete globalThis.fetch;
