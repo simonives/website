@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createVeilAudio } from '../audio.js';
 
-function createFakeAudioContext({ deferResume = false, failDecode = false } = {}) {
+function createFakeAudioContext({
+  deferResume = false,
+  failDecode = false,
+  rejectSuspend = false,
+  rejectClose = false,
+  rejectResumeAfterFirst = false,
+} = {}) {
   const instances = [];
   class FakeAudioContext {
     constructor() {
@@ -17,13 +23,20 @@ function createFakeAudioContext({ deferResume = false, failDecode = false } = {}
       this.filters = [];
       this.oscillators = [];
       this.sources = [];
+      this._resolveResume = null;
+      this._rejectResume = null;
       instances.push(this);
     }
 
     resume() {
       this.resumedCount += 1;
+      if (rejectResumeAfterFirst && this.resumedCount > 1) {
+        return Promise.reject(new Error('resume failed'));
+      }
       if (deferResume) {
-        return new Promise((resolve) => {
+        return new Promise((resolve, reject) => {
+          this._resolveResume = resolve;
+          this._rejectResume = reject;
           FakeAudioContext._releaseResume = resolve;
         });
       }
@@ -32,11 +45,13 @@ function createFakeAudioContext({ deferResume = false, failDecode = false } = {}
 
     suspend() {
       this.suspendedCount += 1;
+      if (rejectSuspend) return Promise.reject(new Error('suspend failed'));
       return Promise.resolve();
     }
 
     close() {
       this.closed = true;
+      if (rejectClose) return Promise.reject(new Error('close failed'));
       return Promise.resolve();
     }
 
@@ -376,8 +391,8 @@ test('musicUrl lazy-loads strictly inside enable(), ducks on SFX, and cleans up 
 
       const musicGain = musicSource.connectedTo;
       audio.playBurden();
-      assert.ok(musicGain.events.some((e) => e.op === 'set' && e.v < 0.28));
-      assert.ok(musicGain.events.some((e) => e.op === 'linear' || e.op === 'exp'));
+      assert.ok(musicGain.events.some((e) => e.op === 'linear' && e.v < 0.28 && Math.abs(e.t - 1.015) < 1e-6));
+      assert.ok(musicGain.events.some((e) => e.op === 'linear' && Math.abs(e.v - 0.28) < 1e-6 && Math.abs(e.t - 1.24) < 1e-6));
 
       audio.disable();
       assert.equal(musicSource.stopped, true);
@@ -440,4 +455,105 @@ test('createVeilAudio() resolves globalThis.AudioContext when AudioContextCtor i
     if (prevCtor === undefined) delete globalThis.AudioContext;
     else globalThis.AudioContext = prevCtor;
   }
+});
+
+test('rapid enable() -> disable() -> enable() keeps second context active even if first attempt rejects late', async () => {
+  const FakeAudioContext = createFakeAudioContext({ deferResume: true });
+  const audio = createVeilAudio({ AudioContextCtor: FakeAudioContext });
+
+  const firstEnable = audio.enable();
+  await Promise.resolve();
+  assert.equal(FakeAudioContext.instances.length, 1);
+  const firstCtx = FakeAudioContext.instances[0];
+
+  audio.disable();
+  const secondEnable = audio.enable();
+  await Promise.resolve();
+  assert.equal(FakeAudioContext.instances.length, 2);
+  const secondCtx = FakeAudioContext.instances[1];
+
+  secondCtx._resolveResume();
+  assert.equal(await secondEnable, true);
+  assert.equal(audio.isOn(), true);
+
+  firstCtx._rejectResume(new Error('late stale resume rejection'));
+  assert.equal(await firstEnable, false);
+
+  assert.equal(audio.isOn(), true);
+  assert.equal(firstCtx.closed, true);
+  assert.equal(secondCtx.closed, false);
+
+  audio.disable();
+  assert.equal(secondCtx.closed, true);
+  assert.equal(audio.isOn(), false);
+});
+
+test('async rejections from close(), suspend(), and resume() are caught without unhandledRejection', async () => {
+  const FakeAudioContext = createFakeAudioContext({
+    rejectSuspend: true,
+    rejectClose: true,
+    rejectResumeAfterFirst: true,
+  });
+  const unhandled = [];
+  const onUnhandled = (reason) => unhandled.push(reason);
+  process.on('unhandledRejection', onUnhandled);
+
+  try {
+    const audio = createVeilAudio({ AudioContextCtor: FakeAudioContext });
+    assert.equal(await audio.enable(), true);
+    audio.suspend();
+    audio.resume();
+    audio.disable();
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(unhandled, []);
+    assert.equal(audio.isOn(), false);
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+  }
+});
+
+test('each of the six procedural cues synthesises its expected oscillator profile', async () => {
+  const FakeAudioContext = createFakeAudioContext();
+  const audio = createVeilAudio({ AudioContextCtor: FakeAudioContext });
+  assert.equal(await audio.enable(), true);
+
+  const ctx = FakeAudioContext.instances[0];
+  const takeNewOscs = (fn) => {
+    const start = ctx.oscillators.length;
+    fn();
+    return ctx.oscillators.slice(start);
+  };
+
+  const turnstileOscs = takeNewOscs(() => audio.playTurnstile());
+  assert.equal(turnstileOscs.length, 2);
+  assert.deepEqual(turnstileOscs.map((o) => o.type), ['square', 'triangle']);
+  assert.deepEqual(turnstileOscs.map((o) => o.frequency.value), [240, 880]);
+
+  const blipOscs = takeNewOscs(() => audio.playBlip());
+  assert.equal(blipOscs.length, 1);
+  assert.equal(blipOscs[0].type, 'sine');
+  assert.equal(blipOscs[0].frequency.value, 620);
+
+  const compliantOscs = takeNewOscs(() => audio.playCompliant());
+  assert.equal(compliantOscs.length, 2);
+  assert.deepEqual(compliantOscs.map((o) => o.type), ['sine', 'sine']);
+  assert.deepEqual(compliantOscs.map((o) => o.frequency.value), [523.25, 783.99]);
+
+  const varianceOscs = takeNewOscs(() => audio.playVariance());
+  assert.equal(varianceOscs.length, 2);
+  assert.deepEqual(varianceOscs.map((o) => o.type), ['sawtooth', 'triangle']);
+  assert.deepEqual(varianceOscs.map((o) => o.frequency.value), [311.13, 440]);
+
+  const burdenOscs = takeNewOscs(() => audio.playBurden());
+  assert.equal(burdenOscs.length, 2);
+  assert.deepEqual(burdenOscs.map((o) => o.type), ['triangle', 'triangle']);
+  assert.deepEqual(burdenOscs.map((o) => o.frequency.value), [220, 261.63]);
+
+  const liftOscs = takeNewOscs(() => audio.playLift());
+  assert.equal(liftOscs.length, 3);
+  assert.deepEqual(liftOscs.map((o) => o.type), ['sine', 'sine', 'triangle']);
+  assert.deepEqual(liftOscs.map((o) => o.frequency.value), [329.63, 440, 659.25]);
+
+  audio.disable();
 });

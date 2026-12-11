@@ -10,6 +10,7 @@ const HUM_HZ = 58;
 const HUM_GAIN = 0.025;
 const MUSIC_GAIN = 0.28;
 const DUCK_FACTOR = 0.55;
+const DUCK_ATTACK_SECONDS = 0.015;
 const DUCK_RESTORE_SECONDS = 0.24;
 
 function createPinkNoiseBuffer(ctx, seconds = 2) {
@@ -54,6 +55,15 @@ function stopAndDisconnect(node) {
   }
 }
 
+function safeContextCall(target, method) {
+  if (!target || typeof target[method] !== 'function') return;
+  try {
+    Promise.resolve(target[method]()).catch(() => {});
+  } catch {
+    /* ignore synchronous context lifecycle errors */
+  }
+}
+
 export function createVeilAudio({ AudioContextCtor, musicUrl } = {}) {
   let ctx = null;
   let master = null;
@@ -78,12 +88,17 @@ export function createVeilAudio({ AudioContextCtor, musicUrl } = {}) {
     const param = musicGain.gain;
     const dipped = MUSIC_GAIN * DUCK_FACTOR;
     if (typeof param.cancelScheduledValues === 'function') param.cancelScheduledValues(t);
-    if (typeof param.setValueAtTime === 'function') param.setValueAtTime(dipped, t);
-    else param.value = dipped;
+    if (typeof param.setValueAtTime === 'function') {
+      param.setValueAtTime(param.value ?? MUSIC_GAIN, t);
+    }
     if (typeof param.linearRampToValueAtTime === 'function') {
+      param.linearRampToValueAtTime(dipped, t + DUCK_ATTACK_SECONDS);
       param.linearRampToValueAtTime(MUSIC_GAIN, t + DUCK_RESTORE_SECONDS);
     } else if (typeof param.exponentialRampToValueAtTime === 'function') {
+      param.exponentialRampToValueAtTime(Math.max(0.0001, dipped), t + DUCK_ATTACK_SECONDS);
       param.exponentialRampToValueAtTime(Math.max(0.0001, MUSIC_GAIN), t + DUCK_RESTORE_SECONDS);
+    } else {
+      param.value = dipped;
     }
   }
 
@@ -110,7 +125,7 @@ export function createVeilAudio({ AudioContextCtor, musicUrl } = {}) {
     }
 
     const param = gain.gain;
-    if (attack > 0.01 && typeof param.setValueAtTime === 'function') {
+    if (attack > 0 && typeof param.setValueAtTime === 'function') {
       param.setValueAtTime(0.0001, t);
       if (typeof param.linearRampToValueAtTime === 'function') {
         param.linearRampToValueAtTime(peak, t + attack);
@@ -139,6 +154,7 @@ export function createVeilAudio({ AudioContextCtor, musicUrl } = {}) {
     if (!ctx || typeof ctx.decodeAudioData !== 'function') return false;
     try {
       const response = await globalThis.fetch(musicUrl);
+      if (!on || token !== generation || !ctx) return false;
       if (!response || !response.ok) return false;
       const bytes = await response.arrayBuffer();
       if (!on || token !== generation || !ctx) return false;
@@ -184,11 +200,7 @@ export function createVeilAudio({ AudioContextCtor, musicUrl } = {}) {
         await candidate.resume();
       }
       if (token !== generation) {
-        try {
-          if (typeof candidate.close === 'function') candidate.close();
-        } catch {
-          /* already closed */
-        }
+        safeContextCall(candidate, 'close');
         return false;
       }
 
@@ -230,16 +242,12 @@ export function createVeilAudio({ AudioContextCtor, musicUrl } = {}) {
       }
       return true;
     } catch {
-      on = false;
-      clearNodes();
-      ctx = null;
-      if (candidate) {
-        try {
-          if (typeof candidate.close === 'function') candidate.close();
-        } catch {
-          /* already closed */
-        }
+      if (token === generation) {
+        on = false;
+        clearNodes();
+        ctx = null;
       }
+      safeContextCall(candidate, 'close');
       return false;
     }
   }
@@ -248,25 +256,23 @@ export function createVeilAudio({ AudioContextCtor, musicUrl } = {}) {
     if (on) return Promise.resolve(true);
     if (!pending) {
       const token = generation;
-      pending = build(token).finally(() => {
-        pending = null;
+      const p = build(token).finally(() => {
+        if (pending === p) pending = null;
       });
+      pending = p;
     }
     return pending;
   }
 
   function disable() {
     generation += 1;
+    pending = null;
     on = false;
     clearNodes();
     if (!ctx) return;
     const current = ctx;
     ctx = null;
-    try {
-      if (typeof current.close === 'function') current.close();
-    } catch {
-      /* already closed */
-    }
+    safeContextCall(current, 'close');
   }
 
   return {
@@ -274,10 +280,10 @@ export function createVeilAudio({ AudioContextCtor, musicUrl } = {}) {
     disable,
     isOn: () => on,
     suspend() {
-      if (on && ctx && typeof ctx.suspend === 'function') ctx.suspend();
+      if (on && ctx) safeContextCall(ctx, 'suspend');
     },
     resume() {
-      if (on && ctx && typeof ctx.resume === 'function') ctx.resume();
+      if (on && ctx) safeContextCall(ctx, 'resume');
     },
     playTurnstile() {
       duck();
